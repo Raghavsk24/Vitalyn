@@ -1,5 +1,7 @@
 import { Page, Placeholder } from '../../ui';
 
+export { AlertsRuntime } from './AlertsRuntime';
+
 /** Family: alert list. Shown at `/family/alerts`. */
 export function AlertsPage() {
   return (
@@ -13,13 +15,5 @@ export function AlertsPage() {
 
 /** Mounted above the family dashboard. Renders nothing until alerts are built. */
 export function AlertsBanner() {
-  return null;
-}
-
-/**
- * Mounted once at the app root while anyone (patient or family) is signed in;
- * renders nothing. The place to watch for missed doses and red flags.
- */
-export function AlertsRuntime() {
   return null;
 }
