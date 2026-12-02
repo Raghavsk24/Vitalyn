@@ -1,0 +1,22 @@
+.med-week ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.med-week li + li {
+  margin-top: var(--space-3);
+}
+
+.med-week__name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.med-week__today {
+  display: block;
+}
+
+.med-week tr[aria-current='date'] {
+  background: var(--color-info-bg);
+}
