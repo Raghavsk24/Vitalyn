@@ -2,10 +2,8 @@
  * `CallBackend` over Supabase's REST APIs, using the schema in
  * `supabase/migrations`. Not yet run against a real project.
  */
-import type { CallBackend, StoredCall } from './backend.ts';
+import type { CallBackend, Claim, StoredCall } from './backend.ts';
 import type { SupabaseSettings } from './config.ts';
-
-const DEFAULT_COOLDOWN_MINUTES = 30;
 
 type Query = Record<string, string>;
 
@@ -33,6 +31,17 @@ export function createSupabaseBackend(
     });
     if (!response.ok) throw new Error(`Database request on ${table} failed: ${response.status}`);
     return (await response.json()) as Row[];
+  }
+
+  /** Calls a database function that only the service role may run. */
+  async function rpc<Result>(name: string, args: Record<string, string>): Promise<Result> {
+    const response = await fetcher(`${base}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: { ...asService, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    if (!response.ok) throw new Error(`Database function ${name} failed: ${response.status}`);
+    return (await response.json()) as Result;
   }
 
   return {
@@ -67,64 +76,10 @@ export function createSupabaseBackend(
       };
     },
 
-    async getCallTarget(patientId) {
-      const [links, settings] = await Promise.all([
-        request<{ family_id: string }>(
-          'care_links',
-          { select: 'family_id', patient_id: `eq.${patientId}`, order: 'created_at.asc' },
-          asService,
-        ),
-        request<{ call_cooldown_minutes: number }>(
-          'settings',
-          { select: 'call_cooldown_minutes', patient_id: `eq.${patientId}` },
-          asService,
-        ),
-      ]);
-      const ids = links.map((link) => link.family_id);
-      const profiles = ids.length
-        ? await request<{ id: string; phone: string | null }>(
-            'profiles',
-            { select: 'id,phone', id: `in.(${ids.join(',')})`, role: 'eq.family' },
-            asService,
-          )
-        : [];
-      return {
-        phones: ids.flatMap((id) => profiles.find((profile) => profile.id === id)?.phone ?? []),
-        cooldownMinutes: settings[0]?.call_cooldown_minutes ?? DEFAULT_COOLDOWN_MINUTES,
-      };
-    },
+    getRecipient: (patientId) => rpc<string | null>('call_recipient', { p_patient: patientId }),
 
-    async hasCallSince(patientId, since, redFlagsOnly) {
-      const rows = await request(
-        'alerts',
-        {
-          select: 'id',
-          patient_id: `eq.${patientId}`,
-          ...(redFlagsOnly ? { type: 'eq.red_flag' } : {}),
-          'call->>status': 'in.(queued,failed)',
-          'call->>at': `gte.${since}`,
-          limit: '1',
-        },
-        asService,
-      );
-      return rows.length > 0;
-    },
-
-    async claimCall(patientId, alertId, call) {
-      // A filtered update is a single statement, so only one request can win.
-      const rows = await request(
-        'alerts',
-        {
-          patient_id: `eq.${patientId}`,
-          id: `eq.${alertId}`,
-          call: 'is.null',
-          acknowledged_at: 'is.null',
-        },
-        asService,
-        { call },
-      );
-      return rows.length === 1;
-    },
+    claimCall: (patientId, alertId) =>
+      rpc<Claim>('claim_alert_call', { p_patient: patientId, p_alert_id: alertId }),
 
     async recordCall(patientId, alertId, call) {
       await request(
