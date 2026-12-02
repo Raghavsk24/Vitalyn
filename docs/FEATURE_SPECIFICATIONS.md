@@ -125,7 +125,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.4 Family dashboard
 
-**Status:** planned
+**Status:** in review ([pull request #15](https://github.com/Raghavsk24/Vitalyn/pull/15))
 
 - Today's doses and their status, updating live.
 - Seven-day adherence: taken, skipped, missed.
@@ -133,6 +133,30 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - Placeholder cards for health data and the pill organizer.
 
 **Done when:** a patient action in one tab appears on the dashboard in another without a reload.
+
+**What was built** (all in `src/features/family`, read-only: the dashboard writes nothing)
+
+| Part | Notes |
+|---|---|
+| Today's doses | Each dose reads Marked taken, Skipped, Missed, Not due yet, Due now or Overdue (past the grace period with nothing recorded) |
+| Last 7 days | Today and the 6 days before: totals, a percentage, and a table of taken, skipped and missed counts per day |
+| Percentage | Doses marked taken divided by doses marked taken, skipped or missed. Doses with nothing recorded, including those not due yet, are left out. With nothing recorded there is no percentage |
+| Check-ins | The last 7 days, newest first: the 5 newest plus every red flag, with "Show all" for the rest. Skipped questions are labelled as such |
+| Placeholders | Health data and the 3D-printed pill organizer, with no health readings or design files |
+
+**How to try it**
+
+1. Run `npm run dev`, open `http://localhost:5173` and sign in as the made-up family member.
+2. "Reset demo data" lays out sample doses and check-ins around the current time.
+3. For live updates, keep the dashboard open and sign in as the patient in a second tab. Recording a dose there needs the patient check-in feature (4.3).
+
+**Known limits**
+
+- "Marked taken" means the patient tapped it. Nothing confirms that medicine was swallowed.
+- The dashboard never marks a dose missed. An untouched dose reads Overdue, outside the percentage, until the alerts feature (4.5) records it as missed.
+- Check-ins older than 7 days are not shown.
+- Updates reach other tabs of the same browser only ([issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13)).
+- Cross-tab updates are tested with a simulated browser storage event. In a desktop browser, a dose marked taken in a patient tab appeared on the dashboard without a reload, and the dashboard did not scroll sideways at 375px. It has not been tried on a real phone.
 
 ### 4.5 Alerts and phone calls
 
