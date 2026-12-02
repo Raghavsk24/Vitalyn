@@ -66,7 +66,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.1 Website foundation
 
-**Status:** planned
+**Status:** in review
 
 - App shell with routes for patient and family, and a mock login that picks one of the seeded users.
 - Shared data types and `DataStore` (read, subscribe, update), persisted in the browser, with a "reset demo data" control.
@@ -74,6 +74,31 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - Database schema with row-level security so a family member can read only their linked patient, tested against an embedded Postgres.
 
 **Done when:** the app builds, tests pass, and both seeded users can sign in and see their placeholder screens.
+
+**What was built**
+
+| Area | Where | Notes |
+|---|---|---|
+| App shell | `src/app` | Routes `/`, `/patient`, `/family`, `/family/medications`, `/family/alerts`, with a role guard |
+| Data layer | `src/data` | Types, `DataStore`, React hooks, date and dose helpers, demo seed; test helpers in `src/data/testing.tsx` |
+| Components | `src/ui` | `Button`, `ButtonLink`, `Card`, `Page`, `Placeholder`, `StatusBadge`, global styles |
+| Feature entry points | `src/features/*/index.tsx` | Pages, the alerts banner, and two background components (`MedicationsRuntime`, `AlertsRuntime`) that run while anyone is signed in |
+| Database | `supabase/migrations/0001_init.sql` | Adds profiles, family links and a `patient_id` on every record; family cannot record doses or check-ins |
+
+**How to try it** (Node 22.12 or newer)
+
+1. Run `npm install`, then `npm run dev`, and open `http://localhost:5173`.
+2. Sign in as the made-up patient in one tab and the family member in a second tab. The sign-in is kept per tab; the data is shared.
+3. "Reset demo data" at the bottom of any screen lays the sample doses out around the current time.
+4. Run `npm test` and `npm run build` to check a change.
+
+**Known limits**
+
+- Data lives in one browser and covers one patient. Connecting a real database is tracked in [issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13).
+- The sign-in is a mock with no passwords or protection.
+- Seeded doses run six days ahead; the foundation does not add later ones.
+- Two tabs writing at exactly the same moment are not locked against each other.
+- The database rules are tested against an embedded Postgres with a stand-in for Supabase sign-in, not against a Supabase project.
 
 ### 4.2 Medication schedule
 
