@@ -147,7 +147,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - The patient view never marks a dose missed or places a call; that belongs to the alerts feature (4.5).
 - "I took it" is the patient's own report. The website cannot confirm it, and the 911 link only works on a device that can place calls.
 - Leaving a check-in before the third question keeps nothing, apart from a red flag, which only that question can raise.
-- Tested with Vitest in a simulated browser; the layout has not been checked on a real phone.
+- Tested with Vitest. The today, check-in, dose guide, saved and missed-dose screens were also viewed in a desktop browser at 375px width. The emergency advice screen has not been viewed, and nothing has been tried on a real phone.
 
 ### 4.4 Family dashboard
 
