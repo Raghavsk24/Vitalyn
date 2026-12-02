@@ -48,11 +48,12 @@ export function createSupabaseBackend(
       // Row-level security returns only alerts of the user or a linked patient.
       const rows = await request<{
         patient_id: string;
+        type: 'missed_dose' | 'red_flag';
         acknowledged_at: string | null;
         call: unknown;
       }>(
         'alerts',
-        { select: 'patient_id,acknowledged_at,call', id: `eq.${alertId}` },
+        { select: 'patient_id,type,acknowledged_at,call', id: `eq.${alertId}` },
         asUser(token),
       );
       const [row, ...others] = rows;
@@ -60,6 +61,7 @@ export function createSupabaseBackend(
       if (!row || others.length > 0) return null;
       return {
         patientId: row.patient_id,
+        type: row.type,
         acknowledged: row.acknowledged_at !== null,
         hasCall: row.call !== null,
       };
@@ -92,12 +94,13 @@ export function createSupabaseBackend(
       };
     },
 
-    async hasCallSince(patientId, since) {
+    async hasCallSince(patientId, since, redFlagsOnly) {
       const rows = await request(
         'alerts',
         {
           select: 'id',
           patient_id: `eq.${patientId}`,
+          ...(redFlagsOnly ? { type: 'eq.red_flag' } : {}),
           'call->>status': 'in.(queued,failed)',
           'call->>at': `gte.${since}`,
           limit: '1',

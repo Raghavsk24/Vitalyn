@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CallBackend, StoredCall } from './backend.ts';
+import type { AlertRecord, CallBackend, StoredCall } from './backend.ts';
 import { readConfig, readSupabaseSettings, type Config } from './config.ts';
 import { createHandler } from './handler.ts';
 import { CALL_MESSAGE } from './message.ts';
@@ -17,8 +17,11 @@ interface FakeOptions {
   phones?: string[];
   cooldownMinutes?: number;
   acknowledged?: boolean;
-  /** Earlier calls of the same patient, by time. */
+  /** Earlier calls of the same patient about missed doses, by time. */
   earlierCalls?: string[];
+  /** Earlier calls of the same patient about red flags, by time. */
+  earlierRedFlagCalls?: string[];
+  type?: AlertRecord['type'];
 }
 
 /** An in-memory database with one alert, `alert-1`. */
@@ -27,16 +30,20 @@ function fakeBackend({
   cooldownMinutes = 30,
   acknowledged = false,
   earlierCalls = [],
+  earlierRedFlagCalls = [],
+  type = 'missed_dose',
 }: FakeOptions = {}) {
   const calls: StoredCall[] = [];
   const backend = {
     isSignedIn: vi.fn<CallBackend['isSignedIn']>(async (token) => token === TOKEN),
     findAlert: vi.fn<CallBackend['findAlert']>(async (_token, id) =>
-      id === 'alert-1' ? { patientId: 'patient-1', acknowledged, hasCall: calls.length > 0 } : null,
+      id === 'alert-1'
+        ? { patientId: 'patient-1', type, acknowledged, hasCall: calls.length > 0 }
+        : null,
     ),
     getCallTarget: vi.fn<CallBackend['getCallTarget']>(async () => ({ phones, cooldownMinutes })),
-    hasCallSince: vi.fn<CallBackend['hasCallSince']>(async (_patient, since) =>
-      earlierCalls.some((at) => at >= since),
+    hasCallSince: vi.fn<CallBackend['hasCallSince']>(async (_patient, since, redFlagsOnly) =>
+      [...earlierRedFlagCalls, ...(redFlagsOnly ? [] : earlierCalls)].some((at) => at >= since),
     ),
     claimCall: vi.fn<CallBackend['claimCall']>(async (_patient, _id, call) => {
       if (calls.length > 0) return false;
@@ -245,6 +252,23 @@ describe('live call', () => {
     expect(JSON.parse((await send(handler)).text)).toEqual({ outcome });
     expect(calls[0]?.status).toBe(outcome);
     expect(fetcher).toHaveBeenCalledTimes(outcome === 'queued' ? 1 : 0);
+  });
+
+  it.each<[string, FakeOptions, string]>([
+    [
+      'a red flag after a missed-dose call',
+      { type: 'red_flag', earlierCalls: [minutesAgo(1)] },
+      'queued',
+    ],
+    [
+      'a red flag after a red-flag call',
+      { type: 'red_flag', earlierRedFlagCalls: [minutesAgo(1)] },
+      'cooldown',
+    ],
+    ['a missed dose after a red-flag call', { earlierRedFlagCalls: [minutesAgo(1)] }, 'cooldown'],
+  ])('handles %s', async (_label, options, outcome) => {
+    const { handler } = setUp(LIVE, options);
+    expect(JSON.parse((await send(handler)).text)).toEqual({ outcome });
   });
 
   it('records a failure when no number is usable', async () => {

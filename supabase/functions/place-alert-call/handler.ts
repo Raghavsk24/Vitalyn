@@ -100,7 +100,8 @@ export function createHandler({
 
     const cooldown = Math.max(target.cooldownMinutes, MIN_COOLDOWN_MINUTES);
     const since = new Date(at.getTime() - cooldown * 60_000).toISOString();
-    if (await database.hasCallSince(patientId, since)) {
+    // A red flag is not held back by calls about missed doses.
+    if (await database.hasCallSince(patientId, since, alert.type === 'red_flag')) {
       const held = call(
         'cooldown',
         `No call: another call was requested in the last ${cooldown} minutes.`,

@@ -42,10 +42,11 @@ describe('sign-in and access', () => {
 
   it('reads the alert with the user token, so row-level security applies', async () => {
     const { backend, seen } = fakeRest({
-      alerts: [{ patient_id: 'patient-1', acknowledged_at: null, call: null }],
+      alerts: [{ patient_id: 'patient-1', type: 'red_flag', acknowledged_at: null, call: null }],
     });
     await expect(backend.findAlert('user-token', 'alert:red_flag:c1')).resolves.toEqual({
       patientId: 'patient-1',
+      type: 'red_flag',
       acknowledged: false,
       hasCall: false,
     });
@@ -90,12 +91,19 @@ describe('call data', () => {
 
   it('looks for recent calls of that patient only', async () => {
     const { backend, seen } = fakeRest({ alerts: [{ id: 'a' }] });
-    await expect(backend.hasCallSince('patient-1', CALL.at)).resolves.toBe(true);
+    await expect(backend.hasCallSince('patient-1', CALL.at, false)).resolves.toBe(true);
     expect(query(seen[0]!.url)).toMatchObject({
       patient_id: 'eq.patient-1',
       'call->>status': 'in.(queued,failed)',
       'call->>at': `gte.${CALL.at}`,
     });
+    expect(query(seen[0]!.url).type).toBeUndefined();
+  });
+
+  it('can count red-flag calls only', async () => {
+    const { backend, seen } = fakeRest({});
+    await backend.hasCallSince('patient-1', CALL.at, true);
+    expect(query(seen[0]!.url).type).toBe('eq.red_flag');
   });
 
   it.each([
