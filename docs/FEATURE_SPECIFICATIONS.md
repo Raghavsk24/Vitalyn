@@ -102,13 +102,36 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.2 Medication schedule
 
-**Status:** planned
+**Status:** in review ([pull request #16](https://github.com/Raghavsk24/Vitalyn/pull/16))
 
 - Family adds, edits and removes medications: name, instructions, days of the week, morning and/or evening.
 - Doses are generated for the next 7 days. Editing a medication changes only future doses that have not been acted on.
 - A weekly grid shows the schedule.
 
 **Done when:** a new medication appears as correct doses on the right days, and past or taken doses are never rewritten.
+
+**What was built** (in `src/features/medications`)
+
+| Area | File | Notes |
+|---|---|---|
+| Schedule rules | `schedule.ts` | A change may only alter or delete a dose that is `scheduled`, has no `actedAt` or `checkInId`, and is due in the future. New doses are created only for future times, from today through the next 6 days |
+| Top-up | `MedicationsRuntime.tsx` | Adds missing doses on load, when medications change and every 30 seconds, so a new day appears after midnight. Safe to run in several tabs |
+| Management page | `MedicationsPage.tsx` | Add, edit, stop, start again and remove, with validation and a confirmation before removal. Removing a medication keeps its dose history |
+| Weekly grid | `WeekGrid.tsx` | Today and the next 6 days by morning and evening, with each dose's status |
+
+**How to try it**
+
+1. Sign in as the family member and open "Medications" (`/family/medications`).
+2. Add a medication, choosing days and morning or evening. It appears in "Next 7 days"; times that have already passed today are not added.
+3. Edit, stop or remove it and compare the grid: upcoming doses change, while past, due and acted-on doses stay.
+
+**Known limits**
+
+- Doses are created only while the website is open in a browser. If it stays closed for longer than the 7-day window, the uncovered days get no doses and are not filled in later ([issue #17](https://github.com/Raghavsk24/Vitalyn/issues/17)).
+- A dose that is already due, or already linked to a check-in, is left alone when its medication changes: it keeps the old name, and after a stop or removal it can still be taken or become missed.
+- Morning and evening times cannot be changed in the website.
+- If two tabs edit the same medication, the last save wins.
+- Adding a medication was also checked in a desktop browser, and the page did not scroll sideways at 375px. Editing, stopping and removing are covered by automated tests only.
 
 ### 4.3 Patient check-in and dose guide
 
