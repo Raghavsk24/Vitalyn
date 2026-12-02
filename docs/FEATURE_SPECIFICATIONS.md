@@ -136,7 +136,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.5 Alerts and phone calls
 
-**Status:** in progress
+**Status:** in review ([pull request #23](https://github.com/Raghavsk24/Vitalyn/pull/23))
 
 - A missed dose (not acted on within the grace period) and a red-flag check-in each create exactly one alert.
 - Family sees unacknowledged alerts on the dashboard and can acknowledge them.
