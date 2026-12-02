@@ -1,0 +1,56 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { DataProvider, useCurrentUser, type DataStore } from '../data';
+import { AlertsPage, AlertsRuntime } from '../features/alerts';
+import { MedicationsPage, MedicationsRuntime } from '../features/medications';
+import { PatientPage } from '../features/patient';
+import { AppShell } from './AppShell';
+import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
+import { LoginPage } from './LoginPage';
+import { RequireRole } from './RequireRole';
+
+/** Background work of the features, mounted once whenever someone is signed in. */
+function Runtimes() {
+  const user = useCurrentUser();
+  if (!user) return null;
+  return (
+    <>
+      <MedicationsRuntime />
+      <AlertsRuntime />
+    </>
+  );
+}
+
+/** Everything below the router and data provider; tests render this. */
+export function AppRoutes() {
+  return (
+    <>
+      <Runtimes />
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<LoginPage />} />
+          <Route element={<RequireRole role="patient" />}>
+            <Route path="patient" element={<PatientPage />} />
+          </Route>
+          <Route element={<RequireRole role="family" />}>
+            <Route path="family" element={<FamilyLayout />}>
+              <Route index element={<FamilyDashboardRoute />} />
+              <Route path="medications" element={<MedicationsPage />} />
+              <Route path="alerts" element={<AlertsPage />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </>
+  );
+}
+
+export function App({ store }: { store: DataStore }) {
+  return (
+    <DataProvider store={store}>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </DataProvider>
+  );
+}
