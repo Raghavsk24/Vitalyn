@@ -58,3 +58,45 @@
   display: block;
   font-weight: 400;
 }
+
+.family-item h3 {
+  margin: 0;
+}
+
+.family-checkin > p {
+  margin: var(--space-2) 0 0;
+}
+
+/* Red flags and skipped questions are also named in text; borders only repeat it. */
+.family-checkin--flagged {
+  border: 2px solid var(--color-danger);
+  border-left-width: 8px;
+  background: var(--color-danger-bg);
+}
+
+.family-checkin--skipped {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
+.family-checkin__alert,
+.family-answers__concern {
+  color: var(--color-danger-text);
+  font-weight: 700;
+}
+
+.family-answers {
+  margin: var(--space-2) 0 0;
+}
+
+.family-answers dt {
+  color: var(--color-muted);
+}
+
+.family-answers dd {
+  margin: 0 0 var(--space-2);
+}
+
+.family-more {
+  margin-top: var(--space-3);
+}

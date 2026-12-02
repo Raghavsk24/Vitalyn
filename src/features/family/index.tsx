@@ -1,6 +1,7 @@
 import { useNow, usePatient } from '../../data';
 import { Page } from '../../ui';
 import { AdherenceCard } from './AdherenceCard';
+import { CheckInsCard } from './CheckInsCard';
 import { TodayCard } from './TodayCard';
 import './family.css';
 
@@ -28,6 +29,7 @@ export function FamilyDashboardPage() {
         <TodayCard now={now} />
         <AdherenceCard now={now} />
       </div>
+      <CheckInsCard now={now} />
     </Page>
   );
 }

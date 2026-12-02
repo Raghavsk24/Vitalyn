@@ -116,6 +116,94 @@ describe('seven-day adherence', () => {
   });
 });
 
+describe('recent check-ins', () => {
+  const items = () => within(card('Recent check-ins')).getAllByRole('listitem');
+  const item = (text: string) => {
+    const found = items().find((candidate) => candidate.textContent?.includes(text));
+    if (!found) throw new Error(`No check-in containing ${text}`);
+    return found;
+  };
+
+  it('shows answers newest first, with the doses they were for', () => {
+    renderDashboard();
+    const newest = items()[0]!;
+    expect(newest).toHaveTextContent('Mon, Mar 9');
+    expect(newest).toHaveTextContent('For: Sample blood pressure tablet (evening)');
+    expect(newest).toHaveTextContent('Feeling4 of 5 (good)');
+    expect(newest).toHaveTextContent('Had eatenYes');
+    expect(newest).toHaveTextContent('StrugglesNothing entered');
+    expect(newest).not.toHaveTextContent('Red flag');
+  });
+
+  it('highlights a red flag in words', () => {
+    renderDashboard();
+    const flagged = item('Red flag');
+    expect(flagged).toHaveTextContent('Reported a fall, dizziness or chest pain.');
+    expect(flagged).toHaveTextContent('Feeling2 of 5 (bad)');
+    expect(flagged).toHaveTextContent('Felt dizzy getting up.');
+  });
+
+  it('tells skipped questions apart from answers', async () => {
+    const { actions } = renderDashboard();
+    expect(card('Recent check-ins')).toHaveTextContent(/1 red-flagged, 1 with the questions/);
+    expect(items()).toHaveLength(5);
+    const button = screen.getByRole('button', { name: /Show all \d+ check-ins/ });
+    await actions.click(button);
+    const skipped = item('Questions skipped');
+    expect(skipped).toHaveTextContent('there are no answers');
+    expect(skipped).not.toHaveTextContent('Feeling');
+    await actions.click(screen.getByRole('button', { name: 'Show fewer check-ins' }));
+    expect(items()).toHaveLength(5);
+  });
+
+  it('never folds a red flag away', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) => {
+          const oldest = [...draft.checkIns].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+          draft.checkIns.forEach((checkIn) => {
+            checkIn.redFlag = checkIn.id === oldest[0]!.id;
+          });
+        },
+      }),
+    );
+    expect(items()).toHaveLength(6);
+    expect(items()[5]).toHaveTextContent('Red flag');
+  });
+
+  it('says so when there are none', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) => {
+          draft.checkIns = [];
+        },
+      }),
+    );
+    expect(card('Recent check-ins')).toHaveTextContent('No check-ins in the last 7 days.');
+  });
+
+  it('shows a new check-in as soon as it is saved', () => {
+    const { store } = renderDashboard();
+    act(() => {
+      store.update((draft) => {
+        draft.checkIns.push({
+          id: 'checkin-new',
+          createdAt: NOW.toISOString(),
+          doseIds: [MORNING_VITAMIN],
+          skipped: false,
+          answers: { feeling: 1, ate: false, fallDizzyOrChestPain: true, struggles: 'I fell.' },
+          redFlag: true,
+        });
+      });
+    });
+    expect(items()[0]).toHaveTextContent('Today, 12:00 PM');
+    expect(items()[0]).toHaveTextContent('Red flag');
+    expect(items()[0]).toHaveTextContent('I fell.');
+  });
+});
+
 describe('live updates', () => {
   it('shows a change made through the same store', () => {
     const { store } = renderDashboard();
