@@ -156,12 +156,12 @@ module blue_part() {
 }
 module green_part() {
     inlay_at() pills();
-    if (!test) raised() logo_pos() import("logo_plus.svg");
+    if (!test) raised() logo_pos() import("../assets/logo_plus.svg");
 }
 module white_part() { if (!test) inlay_at() nameplate(); }
 module navy_part() {
     raised() labels();
-    if (!test) raised() logo_pos() import("logo_word.svg");
+    if (!test) raised() logo_pos() import("../assets/logo_word.svg");
 }
 
 if (part == "blue") blue_part();
