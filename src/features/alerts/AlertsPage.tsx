@@ -11,8 +11,19 @@ const GRACE_CHOICES = [
 ];
 
 function CallCard() {
+  const { remote } = useStore();
   const { users, settings } = useAppData();
   const recipient = findRecipient(users);
+  if (remote) {
+    return (
+      <Card title="Phone calls" tone="info">
+        <p>
+          <strong>Phone calls are not connected: nobody is called.</strong> Check this page for new
+          alerts. Vitalyn cannot contact emergency services.
+        </p>
+      </Card>
+    );
+  }
   return (
     <Card title="Phone calls" tone="info">
       <p>
@@ -40,8 +51,10 @@ function GracePeriodCard() {
     <Card title="Demo control: grace period">
       <p>
         A dose counts as missed when it is not marked taken or skipped within{' '}
-        <strong>{graceMinutes} minutes</strong> of being due. This is checked only while Vitalyn is
-        open and signed in.
+        <strong>{graceMinutes} minutes</strong> of being due.{' '}
+        {store.remote
+          ? 'The server checks this every minute.'
+          : 'This is checked only while Vitalyn is open and signed in.'}
       </p>
       <div className="row" role="group" aria-label="Grace period">
         {GRACE_CHOICES.map((choice) => (

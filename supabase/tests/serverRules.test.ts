@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -19,7 +19,7 @@ const SUPABASE_STUB = `
   alter default privileges in schema public grant all on functions to anon, authenticated;
 `;
 
-/** In order. `0002` comes with the database store and is applied when present. */
+/** In order, without the ones that need `pg_cron`. */
 const MIGRATIONS = [
   '0001_init.sql',
   '0002_server_alerts.sql',
@@ -48,8 +48,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(SUPABASE_STUB);
   for (const file of MIGRATIONS) {
-    const url = new URL(`../migrations/${file}`, import.meta.url);
-    if (existsSync(url)) await db.exec(readFileSync(url, 'utf8'));
+    await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
   }
   await db.exec(FIXTURES);
 });

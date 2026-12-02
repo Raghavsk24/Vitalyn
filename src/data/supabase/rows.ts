@@ -59,6 +59,7 @@ export const toDoseRow = (d: Dose): Row => ({
   status: d.status,
   acted_at: d.actedAt ?? null,
   check_in_id: d.checkInId ?? null,
+  correction: d.correction ?? null,
 });
 
 const toDose = (r: Row): Dose => ({
@@ -71,6 +72,7 @@ const toDose = (r: Row): Dose => ({
   status: r.status as Dose['status'],
   ...optional('actedAt', r.acted_at == null ? null : iso(r.acted_at)),
   ...optional('checkInId', r.check_in_id as string | null),
+  ...optional('correction', r.correction as Dose['correction'] | null),
 });
 
 export const toCheckInRow = (c: CheckIn): Row => ({
