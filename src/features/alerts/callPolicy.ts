@@ -2,8 +2,9 @@
  * When a phone call may be placed:
  * - at most one call per alert: once an alert has a `call` record, whatever its
  *   status, it is never called again, so failures cannot loop;
- * - no two calls within `settings.callCooldownMinutes`; an alert raised during
- *   the cooldown is recorded as such and is not called later;
+ * - no two calls within `settings.callCooldownMinutes`, except that a red flag
+ *   waits only for earlier red-flag calls; an alert raised during the cooldown
+ *   is recorded as such and is not called later;
  * - nothing for an alert that was already acknowledged.
  */
 import type { Alert, AppData, IsoDateTime } from '../../data';
@@ -17,10 +18,17 @@ export interface CallClaim {
   at: IsoDateTime;
 }
 
-/** The time of the latest call that was requested, whether or not it worked. */
-function lastCallAt(alerts: readonly Alert[]): number | undefined {
+/**
+ * The time of the latest requested call, whether or not it worked, that the call
+ * for `next` has to be spaced from.
+ */
+function lastCallAt(alerts: readonly Alert[], next: Alert): number | undefined {
   const times = alerts.flatMap((alert) =>
-    alert.call && alert.call.status !== 'cooldown' ? [Date.parse(alert.call.at)] : [],
+    alert.call &&
+    alert.call.status !== 'cooldown' &&
+    (next.type !== 'red_flag' || alert.type === 'red_flag')
+      ? [Date.parse(alert.call.at)]
+      : [],
   );
   return times.length > 0 ? Math.max(...times) : undefined;
 }
@@ -49,7 +57,7 @@ export function claimCalls(draft: AppData, now: Date): CallClaim[] {
   const at = now.toISOString();
 
   for (const alert of waiting) {
-    const last = lastCallAt(draft.alerts);
+    const last = lastCallAt(draft.alerts, alert);
     const coolingDown =
       cooldownMinutes > 0 && last !== undefined && now.getTime() - last < cooldownMinutes * MINUTE;
     if (coolingDown) {

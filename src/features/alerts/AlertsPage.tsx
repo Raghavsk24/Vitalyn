@@ -26,7 +26,8 @@ function CallCard() {
       <blockquote className="alert-script">{CALL_MESSAGE}</blockquote>
       <p>
         Each alert gets at most one call, with at least {settings.callCooldownMinutes} minutes
-        between calls. Vitalyn cannot contact emergency services.
+        between calls. A red flag only waits for an earlier red-flag call. Vitalyn cannot contact
+        emergency services.
       </p>
     </Card>
   );

@@ -58,6 +58,26 @@ describe('claimCalls', () => {
     },
   );
 
+  it('calls for a red flag during the cooldown after a missed-dose call', () => {
+    const draft = data([
+      alert('old', { call: call('mocked', 1) }),
+      alert('new', { type: 'red_flag' }),
+    ]);
+    expect(claimCalls(draft, NOW).map((claim) => claim.alertId)).toEqual(['new']);
+  });
+
+  it.each(['red_flag', 'missed_dose'] as const)(
+    'holds back a %s alert during the cooldown after a red-flag call',
+    (type) => {
+      const draft = data([
+        alert('old', { type: 'red_flag', call: call('mocked', 1) }),
+        alert('new', { type }),
+      ]);
+      expect(claimCalls(draft, NOW)).toEqual([]);
+      expect(statuses(draft).new).toBe('cooldown');
+    },
+  );
+
   it('calls again once the cooldown has passed', () => {
     const draft = data([alert('old', { call: call('mocked', 30) }), alert('new')]);
     expect(claimCalls(draft, NOW).map((claim) => claim.alertId)).toEqual(['new']);
