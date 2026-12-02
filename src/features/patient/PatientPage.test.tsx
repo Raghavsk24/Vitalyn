@@ -459,3 +459,26 @@ describe('fall, dizziness or chest pain', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('could not be saved');
   });
 });
+
+describe('correcting a record', () => {
+  it('can undo a mistaken tap and then warns against taking it twice', async () => {
+    const view = setUp();
+    await press(view, 'Skip and show my medicine');
+    await press(view, 'I took it');
+    await press(view, 'Undo');
+    expect(morningDoses(view).map((dose) => dose.status)).toEqual(['scheduled', 'scheduled']);
+    expect(screen.getAllByText(/do not take it again/)).toHaveLength(2);
+  });
+
+  it('records a missed dose as already taken only after a second tap', async () => {
+    const view = setUp({ clock: atLocalTime(TODAY, '11:00'), mutate: setMorning('missed') });
+    await view.actions.click(
+      screen.getByRole('button', { name: new RegExp(`I already took this: ${VITAMIN}`) }),
+    );
+    expect(screen.getByText(/Do not take any/)).toBeInTheDocument();
+    expect(morningDoses(view)[1]).toMatchObject({ status: 'missed' });
+    await press(view, 'Yes, I had already taken it');
+    expect(morningDoses(view)[1]).toMatchObject({ status: 'taken' });
+    expect(screen.getByText(/recorded as taken late/)).toBeInTheDocument();
+  });
+});

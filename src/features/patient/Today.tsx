@@ -1,8 +1,16 @@
-import { formatDate, formatTime, useAppData, type User } from '../../data';
+import {
+  describeCorrection,
+  formatDate,
+  formatTime,
+  useAppData,
+  type Dose,
+  type User,
+} from '../../data';
 import { Button, Card, Page, Placeholder, StatusBadge } from '../../ui';
+import { TakenLate, UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
-import { latestCheckInFor } from './records';
+import { canRecordLate, canUndo, latestCheckInFor } from './records';
 import {
   opensAt,
   type DoseGroup,
@@ -21,12 +29,22 @@ interface DueActions {
 export interface TodayProps extends DueActions {
   user: User | null;
   schedule: TodaySchedule;
+  now: Date;
+  graceMinutes: number;
   contacts: readonly User[];
   emergency: boolean;
 }
 
 /** The patient's home screen: what to do now, then the rest of the day. */
-export function Today({ user, schedule, contacts, emergency, ...actions }: TodayProps) {
+export function Today({
+  user,
+  schedule,
+  now,
+  graceMinutes,
+  contacts,
+  emergency,
+  ...actions
+}: TodayProps) {
   const greeting = user ? `Hello, ${user.name}. ` : '';
   return (
     <Page title="My medicine today" description={`${greeting}${formatDate(schedule.date)}`}>
@@ -42,11 +60,12 @@ export function Today({ user, schedule, contacts, emergency, ...actions }: Today
             {schedule.missed.map((dose) => (
               <li key={dose.id}>
                 {dose.medicationName}, {formatTime(dose.dueAt)}
+                {canRecordLate(dose, now, graceMinutes) && <TakenLate dose={dose} />}
               </li>
             ))}
           </ul>
           <p>
-            <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, tell your family.
+            <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, record that here.
           </p>
         </Card>
       )}
@@ -54,7 +73,7 @@ export function Today({ user, schedule, contacts, emergency, ...actions }: Today
         <Card title={schedule.next ? 'Also today' : "Today's list"}>
           <ul className="patient-list">
             {schedule.others.map((item) => (
-              <DoseRow key={item.dose.id} {...item} />
+              <DoseRow key={item.dose.id} {...item} now={now} />
             ))}
           </ul>
         </Card>
@@ -136,7 +155,8 @@ const WAITING_BADGE = {
   late: { tone: 'warning', label: 'Time passed' },
 } as const;
 
-function DoseRow({ dose, state }: TimedDose) {
+function DoseRow({ dose, state, now }: TimedDose & { now: Date }) {
+  const correction = describeCorrection(dose);
   return (
     <li>
       <span>
@@ -148,6 +168,12 @@ function DoseRow({ dose, state }: TimedDose) {
       ) : (
         <StatusBadge status={state} />
       )}
+      {correction && <span className="muted">{correction}</span>}
+      {canUndo(dose, now) && <Undo dose={dose} />}
     </li>
   );
+}
+
+function Undo({ dose }: { dose: Dose }) {
+  return <UndoButton doseIds={[dose.id]} label={`Undo ${dose.medicationName}`} />;
 }

@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import {
+  describeCorrection,
   formatDate,
   formatTime,
   toLocalDateString,
@@ -62,6 +63,7 @@ export function AlertDetails({ alert }: { alert: Alert }) {
         {dose && <>Due {formatDateTime(dose.dueAt)}. </>}
         Alert raised {formatDateTime(alert.createdAt)}.
       </p>
+      {dose?.correction && <p>{describeCorrection(dose)}</p>}
       <p>
         {callSummary(alert)}
         {alert.call?.detail && <span className="alert-item__detail">{alert.call.detail}</span>}

@@ -56,6 +56,8 @@ export function PatientPage() {
           {...help}
           user={user}
           schedule={schedule}
+          now={now}
+          graceMinutes={settings.graceMinutes}
           onCheckIn={(group) => setScreen({ name: 'questions', group })}
           onSkipCheckIn={skipCheckIn}
           onShowMedicine={showMedicine}

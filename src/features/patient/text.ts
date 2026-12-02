@@ -2,6 +2,10 @@ import { WEEKDAY_NAMES, weekdayOf, type LocalDate, type Slot } from '../../data'
 
 export const SLOT_NAMES: Record<Slot, string> = { morning: 'Morning', evening: 'Evening' };
 
+/** Shown with a medicine whose record was undone. */
+export const UNDONE_WARNING =
+  'You undid an earlier record. If you already swallowed this, do not take it again.';
+
 export const weekdayName = (date: LocalDate) => WEEKDAY_NAMES[weekdayOf(date)];
 
 /** Shown wherever a missed dose is mentioned. */

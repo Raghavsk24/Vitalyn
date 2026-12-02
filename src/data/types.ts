@@ -43,6 +43,18 @@ export interface Medication {
 
 export type DoseStatus = 'scheduled' | 'taken' | 'skipped' | 'missed';
 
+/**
+ * The latest change the patient made to an earlier record, kept so that family
+ * can see the record was corrected.
+ */
+export interface DoseCorrection {
+  /** `undone`: a taken or skipped tap was reversed. `taken_late`: taken after all. */
+  kind: 'undone' | 'taken_late';
+  /** What the record said before. */
+  from: Exclude<DoseStatus, 'scheduled'> | 'scheduled';
+  at: IsoDateTime;
+}
+
 export interface Dose {
   /** Always `doseId(medicationId, date, slot)`. */
   id: string;
@@ -56,6 +68,7 @@ export interface Dose {
   /** When the dose was taken or skipped. */
   actedAt?: IsoDateTime;
   checkInId?: string;
+  correction?: DoseCorrection;
 }
 
 /** 1 = very bad ... 5 = very good. */

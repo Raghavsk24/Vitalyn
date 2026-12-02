@@ -138,7 +138,7 @@ interface SkipConfirmationProps {
   onCancel: () => void;
 }
 
-/** Skipping cannot be undone, so it takes a second tap. */
+/** Skipping takes a second tap, so it is not done by accident. */
 function SkipConfirmation({ onConfirm, onCancel }: SkipConfirmationProps) {
   const question = useRef<HTMLHeadingElement>(null);
   // Focus without jumping to the top: this appears where the buttons were.
@@ -148,7 +148,7 @@ function SkipConfirmation({ onConfirm, onCancel }: SkipConfirmationProps) {
       <h2 ref={question} tabIndex={-1}>
         Are you sure you are skipping it?
       </h2>
-      <p>It will be recorded as skipped. You cannot change this later.</p>
+      <p>It will be recorded as skipped. You can undo this for a few minutes.</p>
       <Button block onClick={onConfirm}>
         Yes, I am skipping it
       </Button>
@@ -186,7 +186,7 @@ function NothingToRecord({ doses, onExit }: { doses: Dose[]; onExit: () => void 
       )}
       {doses.some((dose) => dose.status === 'missed') && (
         <p>
-          <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, tell your family.
+          <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, record that on today's list.
         </p>
       )}
       <Button block onClick={onExit}>

@@ -1,4 +1,11 @@
-import { dosesOn, formatTime, toLocalDateString, useAppData, type Dose } from '../../data';
+import {
+  describeCorrection,
+  dosesOn,
+  formatTime,
+  toLocalDateString,
+  useAppData,
+  type Dose,
+} from '../../data';
 import { Card, StatusBadge } from '../../ui';
 import { doseState, tallyDoses, type DoseState } from './adherence';
 
@@ -64,6 +71,7 @@ export function TodayCard({ now }: { now: Date }) {
                   </div>
                   <div>{dose.medicationName}</div>
                   <div className="muted">{detail(dose, state, settings.graceMinutes)}</div>
+                  {dose.correction && <div>{describeCorrection(dose)}</div>}
                 </li>
               );
             })}

@@ -1,8 +1,9 @@
 import { formatTime, useAppData, type User } from '../../data';
 import { Button, Card, Page } from '../../ui';
+import { UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
-import type { RecordResult } from './records';
+import { UNDO_MINUTES, type RecordResult } from './records';
 import type { DoseGroup } from './schedule';
 import { SLOT_NAMES } from './text';
 import { useScreenFocus } from './useScreenFocus';
@@ -43,6 +44,8 @@ export function Confirmation({ group, result, contacts, emergency, onDone }: Con
       <Button block onClick={onDone}>
         Done
       </Button>
+      <p>Tapped by mistake? You can undo this for {UNDO_MINUTES} minutes.</p>
+      <UndoButton doseIds={result.doseIds} label="Undo" onUndone={onDone} />
     </Page>
   );
 }

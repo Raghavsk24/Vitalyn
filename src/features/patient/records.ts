@@ -3,8 +3,9 @@
  * "is there already a check-in?") happens inside the recipe, against the latest
  * data, because another tab may have changed it.
  *
- * The patient view only ever moves a dose from `scheduled` to `taken` or
- * `skipped`.
+ * The patient view records a `scheduled` dose as `taken` or `skipped`, and can
+ * correct a record: undo a fresh tap, or say that a missed dose was taken late.
+ * Every correction is kept on the dose. Alerts and calls already made stay.
  */
 import {
   createId,
@@ -12,6 +13,7 @@ import {
   type CheckIn,
   type CheckInAnswers,
   type DataStore,
+  type Dose,
   type LocalDate,
 } from '../../data';
 
@@ -129,4 +131,52 @@ export function recordDoses(
     changed = waiting.map((dose) => dose.id);
   });
   return { status, at, doseIds: changed };
+}
+
+/** How long after a tap it can be undone. */
+export const UNDO_MINUTES = 10;
+/** How long after its due time a missed dose can be recorded as taken. */
+export const LATE_RECORD_HOURS = 24;
+
+export function canUndo(dose: Dose, now: Date): boolean {
+  if ((dose.status !== 'taken' && dose.status !== 'skipped') || !dose.actedAt) return false;
+  return now.getTime() - Date.parse(dose.actedAt) <= UNDO_MINUTES * 60_000;
+}
+
+/** Takes back a fresh "taken" or "skipped". Returns the ids that changed. */
+export function undoDoses(store: DataStore, doseIds: readonly string[], now = new Date()): string[] {
+  let changed: string[] = [];
+  store.update((draft) => {
+    const undone = draft.doses.filter((dose) => doseIds.includes(dose.id) && canUndo(dose, now));
+    for (const dose of undone) {
+      dose.correction = { kind: 'undone', from: dose.status, at: now.toISOString() };
+      // The alert rules mark it missed again if its time has already run out.
+      dose.status = 'scheduled';
+      delete dose.actedAt;
+    }
+    changed = undone.map((dose) => dose.id);
+  });
+  return changed;
+}
+
+/** True for a dose, missed or past its time, that can still be recorded as taken. */
+export function canRecordLate(dose: Dose, now: Date, graceMinutes: number): boolean {
+  const late = now.getTime() - Date.parse(dose.dueAt);
+  if (late > LATE_RECORD_HOURS * 60 * 60_000) return false;
+  return dose.status === 'missed' || (dose.status === 'scheduled' && late > graceMinutes * 60_000);
+}
+
+/** Notes that a missed dose had been swallowed. Returns false if nothing changed. */
+export function recordTakenLate(store: DataStore, doseId: string, now = new Date()): boolean {
+  let changed = false;
+  store.update((draft) => {
+    const dose = draft.doses.find((candidate) => candidate.id === doseId);
+    if (!dose || !canRecordLate(dose, now, draft.settings.graceMinutes)) return;
+    const at = now.toISOString();
+    dose.correction = { kind: 'taken_late', from: dose.status, at };
+    dose.status = 'taken';
+    dose.actedAt = at;
+    changed = true;
+  });
+  return changed;
 }

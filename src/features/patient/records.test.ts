@@ -2,7 +2,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { atLocalTime, doseId, SEED_IDS, type CheckInAnswers, type DataStore } from '../../data';
 import { createTestStore } from '../../data/testing';
-import { recordDoses, recordSkippedCheckIn, saveCheckInAnswers } from './records';
+import {
+  recordDoses,
+  recordSkippedCheckIn,
+  recordTakenLate,
+  saveCheckInAnswers,
+  undoDoses,
+} from './records';
 
 const NOW = atLocalTime('2026-03-10', '08:30');
 const LATER = atLocalTime('2026-03-10', '08:45');
@@ -102,5 +108,55 @@ describe('saveCheckInAnswers', () => {
     recordDoses(store, MORNING, 'taken', NOW);
     saveCheckInAnswers(store, { doseIds: MORNING, answers: FELL }, LATER);
     expect(newCheckIns(store)).toEqual([expect.objectContaining({ redFlag: true })]);
+  });
+});
+
+describe('corrections', () => {
+  const at = (time: string) => atLocalTime('2026-03-10', time);
+
+  it('undoes a fresh record and keeps what it said', () => {
+    const store = setUp();
+    recordDoses(store, MORNING, 'taken', NOW);
+    expect(undoDoses(store, MORNING, at('08:40'))).toEqual(MORNING);
+    for (const dose of doses(store)) {
+      expect(dose.status).toBe('scheduled');
+      expect(dose).not.toHaveProperty('actedAt');
+      expect(dose.correction).toEqual({
+        kind: 'undone',
+        from: 'taken',
+        at: at('08:40').toISOString(),
+      });
+    }
+  });
+
+  it('does not undo after 10 minutes', () => {
+    const store = setUp();
+    recordDoses(store, MORNING, 'skipped', NOW);
+    expect(undoDoses(store, MORNING, at('08:41'))).toEqual([]);
+    expect(doses(store)[0]).toMatchObject({ status: 'skipped' });
+  });
+
+  it('records a missed dose as taken late, with the time, and can undo that', () => {
+    const store = setUp();
+    store.update((draft) => {
+      draft.doses.find((dose) => dose.id === MORNING[0])!.status = 'missed';
+    });
+    const late = at('11:00');
+    expect(recordTakenLate(store, MORNING[0]!, late)).toBe(true);
+    expect(doses(store)[0]).toMatchObject({
+      status: 'taken',
+      actedAt: late.toISOString(),
+      correction: { kind: 'taken_late', from: 'missed', at: late.toISOString() },
+    });
+    expect(undoDoses(store, [MORNING[0]!], at('11:05'))).toHaveLength(1);
+    expect(doses(store)[0]).toMatchObject({ status: 'scheduled', correction: { from: 'taken' } });
+  });
+
+  it('cannot record as late a dose still in time, recorded, or more than a day old', () => {
+    const store = setUp();
+    expect(recordTakenLate(store, MORNING[0]!, NOW)).toBe(false);
+    expect(recordTakenLate(store, MORNING[0]!, atLocalTime('2026-03-11', '09:00'))).toBe(false);
+    recordDoses(store, MORNING, 'skipped', NOW);
+    expect(recordTakenLate(store, MORNING[0]!, at('11:00'))).toBe(false);
   });
 });
