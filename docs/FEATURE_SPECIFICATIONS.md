@@ -112,7 +112,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.3 Patient check-in and dose guide
 
-**Status:** in review
+**Status:** in review ([pull request #22](https://github.com/Raghavsk24/Vitalyn/pull/22))
 
 - Today's doses, with the next one first.
 - Tap check-in before a dose: how do you feel (1 to 5), have you eaten, any fall, dizziness or chest pain, any struggles.
