@@ -112,7 +112,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.3 Patient check-in and dose guide
 
-**Status:** planned
+**Status:** in review
 
 - Today's doses, with the next one first.
 - Tap check-in before a dose: how do you feel (1 to 5), have you eaten, any fall, dizziness or chest pain, any struggles.
@@ -122,6 +122,32 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - Placeholder for the voice agent and weekly memory test.
 
 **Done when:** a due dose can go from check-in to taken on a phone-sized screen.
+
+**What was built** (in `src/features/patient`)
+
+| Area | Notes |
+|---|---|
+| Today | The due compartment comes first with all its due medicines; then the rest of the day. Covers upcoming, all done, nothing scheduled and missed |
+| When a dose can be opened | From 60 minutes before it is due until the grace period ends. After that it shows as "Time passed" or "Missed", is not offered, and the patient is told not to take two doses at once |
+| Check-in | One question per step. Skipping is recorded as a skipped check-in; skipping only the optional last question keeps the three answers |
+| Red flag | Saved as soon as "Yes" is tapped and kept even if the answer is changed. Advice with `tel:` links to 911 and the family member stays on screen for the rest of that day; the medicine is still shown |
+| Dose guide | A 7-day by morning and evening diagram with the compartment marked in words and color. Skipping asks for a second tap. A dose already recorded elsewhere is not recorded again |
+| Voice check-in and memory test | Labelled placeholder only |
+
+**How to try it**
+
+1. Run `npm run dev`, sign in as Rose Sample and narrow the window to phone width.
+2. "Reset demo data" makes one compartment due now. Choose "Start check-in", answer, then "I took it".
+3. Reset again to try "Skip and show my medicine", "I am skipping it", or answering "Yes" to the fall, dizziness or chest pain question.
+
+**Known limits**
+
+- A recorded dose cannot be undone, and a missed dose cannot be recorded as taken late.
+- A compartment is recorded as a whole; one medicine in it cannot be taken while another is skipped.
+- The patient view never marks a dose missed or places a call; that belongs to the alerts feature (4.5).
+- "I took it" is the patient's own report. The website cannot confirm it, and the 911 link only works on a device that can place calls.
+- Leaving a check-in before the third question keeps nothing, apart from a red flag, which only that question can raise.
+- Tested with Vitest in a simulated browser; the layout has not been checked on a real phone.
 
 ### 4.4 Family dashboard
 
