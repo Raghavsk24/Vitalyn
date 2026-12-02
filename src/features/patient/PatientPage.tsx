@@ -7,7 +7,6 @@ import './patient.css';
 import { hasRedFlagOn, recordSkippedCheckIn, type RecordResult } from './records';
 import { todaySchedule, type DoseGroup } from './schedule';
 import { Today } from './Today';
-import { scrollToContent } from './useScreenFocus';
 
 type Screen =
   | { name: 'today' }
@@ -23,6 +22,8 @@ export function PatientPage() {
   const patient = usePatient();
   const now = useNow(15_000);
   const [screen, setScreen] = useState<Screen>({ name: 'today' });
+  /** True after coming back from another screen, not on first load. */
+  const [returned, setReturned] = useState(false);
   /** Set on a worrying answer, so the advice shows even if saving it failed. */
   const [reported, setReported] = useState(false);
 
@@ -35,8 +36,8 @@ export function PatientPage() {
   const help = { contacts, emergency };
 
   const showToday = () => {
+    setReturned(true);
     setScreen({ name: 'today' });
-    scrollToContent()?.focus({ preventScroll: true });
   };
   const showMedicine = (group: DoseGroup) => setScreen({ name: 'guide', group });
   const skipCheckIn = (group: DoseGroup) => {
@@ -55,6 +56,7 @@ export function PatientPage() {
         <Today
           {...help}
           user={user}
+          focusOnArrival={returned}
           schedule={schedule}
           now={now}
           graceMinutes={settings.graceMinutes}

@@ -33,7 +33,7 @@ export function UndoButton({ doseIds, label, onUndone }: UndoButtonProps) {
 }
 
 /** A missed dose with the way to say it was already swallowed, in two taps. */
-export function TakenLate({ dose }: { dose: Dose }) {
+export function TakenLate({ dose, onSaved }: { dose: Dose; onSaved: () => void }) {
   const store = useStore();
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -45,7 +45,7 @@ export function TakenLate({ dose }: { dose: Dose }) {
 
   const save = () => {
     try {
-      recordTakenLate(store, dose.id);
+      if (recordTakenLate(store, dose.id)) onSaved();
     } catch (error) {
       console.error('The record could not be corrected.', error);
       setFailed(true);

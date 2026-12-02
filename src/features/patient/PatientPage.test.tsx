@@ -482,3 +482,19 @@ describe('correcting a record', () => {
     expect(screen.getByText(/recorded as taken late/)).toBeInTheDocument();
   });
 });
+
+describe('coming back to today', () => {
+  it('does not take focus on first load', () => {
+    setUp();
+    expect(heading('My medicine today')).not.toHaveFocus();
+  });
+
+  it.each([
+    ['Done', ['Skip and show my medicine', 'I took it', 'Done']],
+    ['Back to today', ['Skip and show my medicine', 'Back to today']],
+  ])('focuses the heading after "%s"', async (_label, buttons) => {
+    const view = setUp();
+    for (const name of buttons) await press(view, name);
+    expect(heading('My medicine today')).toHaveFocus();
+  });
+});

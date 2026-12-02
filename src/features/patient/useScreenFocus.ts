@@ -12,11 +12,17 @@ export function scrollToContent(): HTMLElement | null {
  * For a step that replaces the previous one: scrolls to the top of the page's
  * content and moves keyboard and screen reader focus to the step's heading.
  */
-export function useScreenFocus<T extends HTMLElement>() {
+export function useScreenFocus<T extends HTMLElement>(enabled = true) {
   const ref = useRef<T>(null);
+  // Only on arrival: `enabled` is read once.
+  const onArrival = useRef(enabled);
   useEffect(() => {
-    scrollToContent();
-    ref.current?.focus({ preventScroll: true });
+    if (onArrival.current) focusHeading(ref.current);
   }, []);
   return ref;
+}
+
+export function focusHeading(heading: HTMLElement | null): void {
+  scrollToContent();
+  heading?.focus({ preventScroll: true });
 }
