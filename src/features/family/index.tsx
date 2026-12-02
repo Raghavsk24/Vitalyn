@@ -1,5 +1,6 @@
 import { useNow, usePatient } from '../../data';
 import { Page } from '../../ui';
+import { AdherenceCard } from './AdherenceCard';
 import { TodayCard } from './TodayCard';
 import './family.css';
 
@@ -23,7 +24,10 @@ export function FamilyDashboardPage() {
         "Marked taken" means the patient tapped it in Vitalyn. It does not confirm that any medicine
         was swallowed.
       </p>
-      <TodayCard now={now} />
+      <div className="family-grid">
+        <TodayCard now={now} />
+        <AdherenceCard now={now} />
+      </div>
     </Page>
   );
 }

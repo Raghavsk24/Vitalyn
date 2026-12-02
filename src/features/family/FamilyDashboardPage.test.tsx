@@ -69,6 +69,53 @@ describe("today's doses", () => {
   });
 });
 
+describe('seven-day adherence', () => {
+  const dayRows = () => within(card('Last 7 days')).getAllByRole('row').slice(1);
+  const cells = (row: HTMLElement) =>
+    within(row)
+      .getAllByRole('cell')
+      .map((cell) => cell.textContent);
+
+  it('shows totals and the percentage of the seeded week', () => {
+    renderDashboard();
+    // 18 doses over the six past days, with one evening dose missed and one skipped.
+    const totals = within(card('Last 7 days')).getByRole('list', { name: 'Seven-day totals' });
+    expect(totals).toHaveTextContent('Taken: 16');
+    expect(totals).toHaveTextContent('Skipped: 1');
+    expect(totals).toHaveTextContent('Missed: 1');
+    expect(card('Last 7 days')).toHaveTextContent('89% marked taken (16 of 18 recorded doses).');
+  });
+
+  it('breaks the week down by day in numbers, with open doses in words', () => {
+    renderDashboard();
+    expect(dayRows()).toHaveLength(7);
+    expect(within(dayRows()[0]!).getByRole('rowheader')).toHaveTextContent(
+      'Today2 due, nothing recorded; 1 not due yet',
+    );
+    expect(cells(dayRows()[0]!)).toEqual(['0', '0', '0']);
+    // Four days ago the evening dose was missed.
+    expect(within(dayRows()[4]!).getByRole('rowheader')).toHaveTextContent('Fri, Mar 6');
+    expect(cells(dayRows()[4]!)).toEqual(['2', '0', '1']);
+    expect(card('Last 7 days')).toHaveTextContent(
+      '2 doses past the due time with nothing recorded, not counted yet.',
+    );
+  });
+
+  it('shows no percentage when nothing has been recorded', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) => {
+          draft.doses = [];
+        },
+      }),
+    );
+    expect(card('Last 7 days')).toHaveTextContent('there is no percentage');
+    expect(card('Last 7 days')).not.toHaveTextContent('%');
+    expect(dayRows()[0]).toHaveTextContent('No doses scheduled');
+  });
+});
+
 describe('live updates', () => {
   it('shows a change made through the same store', () => {
     const { store } = renderDashboard();
@@ -82,6 +129,7 @@ describe('live updates', () => {
     expect(vitaminRow()).toHaveTextContent('Marked taken');
     expect(vitaminRow()).toHaveTextContent('The patient tapped "taken" at 12:00 PM.');
     expect(card("Today's doses")).toHaveTextContent('1 of 3 marked taken');
+    expect(card('Last 7 days')).toHaveTextContent('17 of 19 recorded doses');
   });
 
   it('shows what another tab saved, without a reload', () => {
