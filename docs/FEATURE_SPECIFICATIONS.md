@@ -131,7 +131,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - A dose that is already due, or already linked to a check-in, is left alone when its medication changes: it keeps the old name, and after a stop or removal it can still be taken or become missed.
 - Morning and evening times cannot be changed in the website.
 - If two tabs edit the same medication, the last save wins.
-- Checked with automated tests only; layout has not been reviewed in a browser.
+- Adding a medication was also checked in a desktop browser, and the page did not scroll sideways at 375px. Editing, stopping and removing are covered by automated tests only.
 
 ### 4.3 Patient check-in and dose guide
 
