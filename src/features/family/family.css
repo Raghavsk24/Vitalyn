@@ -47,7 +47,7 @@
 /* Tighter than the shared table so four columns fit on a phone. */
 .family-days th,
 .family-days td {
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-1);
 }
 
 .family-days tbody th {
