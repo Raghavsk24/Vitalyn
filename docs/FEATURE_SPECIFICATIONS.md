@@ -142,7 +142,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 **Known limits**
 
-- A recorded dose cannot be undone, and a missed dose cannot be recorded as taken late.
+- A recorded dose cannot be undone, and a missed dose cannot be recorded as taken late ([issue #25](https://github.com/Raghavsk24/Vitalyn/issues/25)).
 - A compartment is recorded as a whole; one medicine in it cannot be taken while another is skipped.
 - The patient view never marks a dose missed or places a call; that belongs to the alerts feature (4.5).
 - "I took it" is the patient's own report. The website cannot confirm it, and the 911 link only works on a device that can place calls.
