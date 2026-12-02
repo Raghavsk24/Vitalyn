@@ -183,7 +183,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.5 Alerts and phone calls
 
-**Status:** planned
+**Status:** in review ([pull request #23](https://github.com/Raghavsk24/Vitalyn/pull/23))
 
 - A missed dose (not acted on within the grace period) and a red-flag check-in each create exactly one alert.
 - Family sees unacknowledged alerts on the dashboard and can acknowledge them.
@@ -192,6 +192,37 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - In the website the call is mocked. The AgentPhone server function is written and unit-tested but not connected to an account.
 
 **Done when:** letting a dose lapse produces one alert and one mocked call, and reloading does not duplicate either.
+
+**What was built**
+
+| Area | Where | Notes |
+|---|---|---|
+| Alert rules | `src/features/alerts/evaluate.ts` | Marks an untouched dose `missed` once `dueAt` plus the grace period has passed; one alert per missed dose and per red-flag check-in |
+| Call policy | `src/features/alerts/callPolicy.ts` | At most one call per alert and 30 minutes between calls, except that a red flag waits only for earlier red-flag calls. The alert is claimed in the store before calling. A failed call is recorded and not retried. An alert raised during the cooldown is marked as held back and never called later |
+| Background check | `src/features/alerts/AlertsRuntime.tsx` | Runs on sign-in, every 10 seconds and after data changes; uses a browser lock between tabs where available |
+| Family screens | `AlertsBanner.tsx`, `AlertsPage.tsx` | Unacknowledged alerts on the dashboard (three shown, red flags first), history with call status, and a demo control for a 2 or 60 minute grace period |
+| Server function | `supabase/functions/place-alert-call` | AgentPhone call for one alert. Not deployed or connected |
+
+The call says only: "This is an automated call from Vitalyn. Please open your Vitalyn family dashboard. This is not an emergency service."
+
+The server function accepts a signed-in user's token and an alert id, nothing else. It looks the alert up under that user's database permissions, picks the linked family member's number itself and sends the fixed message. It is a dry run (no call, nothing written) unless `AGENTPHONE_LIVE_CALLS` is `true`; secrets come from `AGENTPHONE_API_KEY` and `AGENTPHONE_AGENT_ID`. It applies the same cooldown rule as the website, and keeps at least 5 minutes between those calls whatever the settings say.
+
+**How to try it**
+
+1. Run `npm run dev`, sign in as the family member and use "Reset demo data".
+2. Open the Alerts tab and choose "2 minutes (quick demo)". Doses that were due at the reset lapse about two minutes after it.
+3. Each lapsed dose appears once on the dashboard and the Alerts tab. One shows a mocked call; any others raised with it show that the cooldown held them back.
+4. Reload, or open a second tab: no alert or call is added.
+
+**Known limits**
+
+- Every call in the website is mocked. No real call has been placed, and the server function has only been tested against fake responses; its database requests have not been run against a Supabase project. Connecting an account is tracked in [issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20).
+- Missed doses are noticed only while the website is open and signed in somewhere ([issue #18](https://github.com/Raghavsk24/Vitalyn/issues/18)).
+- Call limits cannot be guaranteed yet: the browser store does not lock simultaneous writes on every browser, and the database lets the patient's session change call records. This must be fixed before live calls ([issue #19](https://github.com/Raghavsk24/Vitalyn/issues/19)).
+- The database rules do not let family change the grace period ([issue #21](https://github.com/Raghavsk24/Vitalyn/issues/21)).
+- A held-back alert is never called later. This includes a second red flag raised within the cooldown after a red-flag call; it still appears on the dashboard.
+- Calls go to the first linked family member with a phone number; there is no fallback to a second one.
+- Vitalyn cannot contact emergency services.
 
 ## 5. Build order
 
