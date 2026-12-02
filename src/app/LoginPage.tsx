@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router';
-import { useAppData, useSession, type Role, type User } from '../data';
+import { Navigate, useNavigate } from 'react-router';
+import { useAppData, useSession, useStore, type Role, type User } from '../data';
 import { Button, Card, Page } from '../ui';
 import { HOME_PATH } from './paths';
 
@@ -10,13 +10,17 @@ const ROLE_LABEL: Record<Role, string> = {
 
 export function LoginPage() {
   const { users } = useAppData();
-  const { signIn } = useSession();
+  const { user: signedIn, signIn } = useSession();
+  const { remote } = useStore();
   const navigate = useNavigate();
 
   const enter = (user: User) => {
     signIn(user.id);
     navigate(HOME_PATH[user.role]);
   };
+
+  // With a real sign-in there is nobody else to pick.
+  if (remote && signedIn) return <Navigate to={HOME_PATH[signedIn.role]} replace />;
 
   return (
     <Page

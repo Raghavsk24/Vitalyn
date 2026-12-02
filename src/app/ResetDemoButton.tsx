@@ -3,6 +3,7 @@ import { Button } from '../ui';
 
 export function ResetDemoButton() {
   const store = useStore();
+  if (store.remote) return null;
   const reset = () => {
     if (window.confirm('Reset demo data? All changes made in this browser will be lost.')) {
       store.reset();
