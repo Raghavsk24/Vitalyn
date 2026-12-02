@@ -156,7 +156,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 - The dashboard never marks a dose missed. An untouched dose reads Overdue, outside the percentage, until the alerts feature (4.5) records it as missed.
 - Check-ins older than 7 days are not shown.
 - Updates reach other tabs of the same browser only ([issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13)).
-- Cross-tab updates are tested with a simulated browser storage event, and the phone and laptop layouts have not been checked in a real browser.
+- Cross-tab updates are tested with a simulated browser storage event. In a desktop browser, a dose marked taken in a patient tab appeared on the dashboard without a reload, and the dashboard did not scroll sideways at 375px. It has not been tried on a real phone.
 
 ### 4.5 Alerts and phone calls
 
