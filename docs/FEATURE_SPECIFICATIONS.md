@@ -66,7 +66,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.1 Website foundation
 
-**Status:** in review
+**Status:** in review ([pull request #14](https://github.com/Raghavsk24/Vitalyn/pull/14))
 
 - App shell with routes for patient and family, and a mock login that picks one of the seeded users.
 - Shared data types and `DataStore` (read, subscribe, update), persisted in the browser, with a "reset demo data" control.
