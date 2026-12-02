@@ -231,7 +231,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 The call says only: "This is an automated call from Vitalyn. Please open your Vitalyn family dashboard. This is not an emergency service."
 
-The server function accepts a signed-in user's token and an alert id, nothing else. It looks the alert up under that user's database permissions, picks the linked family member's number itself and sends the fixed message. It is a dry run (no call, nothing written) unless `AGENTPHONE_LIVE_CALLS` is `true`; secrets come from `AGENTPHONE_API_KEY` and `AGENTPHONE_AGENT_ID`. It applies the same cooldown rule as the website, and keeps at least 5 minutes between those calls whatever the settings say.
+The server function accepts a signed-in user's token and an alert id, nothing else. It looks the alert up under that user's database permissions, picks the linked family member's number itself and sends the fixed message. It is a dry run (no call, nothing written) unless `AGENTPHONE_LIVE_CALLS` is `true`; secrets come from `AGENTPHONE_API_KEY` and `AGENTPHONE_AGENT_ID`. The database function `claim_alert_call` decides and records each call in one transaction: the same cooldown rule as the website (at least 5 minutes), at most 6 missed-dose calls and 10 calls in all per patient in 24 hours, a dose or check-in that still supports the alert, and a family number with recorded, verified consent (`call_consents`).
 
 **How to try it**
 
@@ -243,12 +243,30 @@ The server function accepts a signed-in user's token and an alert id, nothing el
 **Known limits**
 
 - Every call in the website is mocked. No real call has been placed, and the server function has only been tested against fake responses; its database requests have not been run against a Supabase project. Connecting an account is tracked in [issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20).
-- Missed doses are noticed only while the website is open and signed in somewhere ([issue #18](https://github.com/Raghavsk24/Vitalyn/issues/18)).
-- Call limits cannot be guaranteed yet: the browser store does not lock simultaneous writes on every browser, and the database lets the patient's session change call records. This must be fixed before live calls ([issue #19](https://github.com/Raghavsk24/Vitalyn/issues/19)).
-- The database rules do not let family change the grace period ([issue #21](https://github.com/Raghavsk24/Vitalyn/issues/21)).
+- Without Supabase, missed doses are noticed only while the website is open and signed in somewhere. With it, the server checks every minute.
+- With Supabase, no calls are placed: nothing invokes the server function yet, and verifying that a family member controls a number is a manual server-side step ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)). The website has no consent screen.
 - A held-back alert is never called later. This includes a second red flag raised within the cooldown after a red-flag call; it still appears on the dashboard.
 - Calls go to the first linked family member with a phone number; there is no fallback to a second one.
 - Vitalyn cannot contact emergency services.
+
+### 4.6 Correcting a dose record
+
+- The patient can undo "I took it" or a skip for 10 minutes. The dose goes back to waiting, with a warning not to take it again if it was already swallowed. If its time has run out, the alert rules mark it missed.
+- A missed dose, or one past its time, can be recorded as already taken for 24 hours after it was due, with a second tap to confirm. The screen says not to take any medicine now.
+- The dose keeps what it said before and when it was corrected. Family see this on the dashboard (today's doses) and on the dose's alert.
+- Alerts and calls already made are kept, so family still acknowledge them. No second alert is raised for the same dose, and the server places no call for an alert whose dose is no longer missed.
+- Only the patient can correct a record.
+- Checked in a desktop browser at 375px: undo, recording a missed dose as taken late, and the family dashboard showing both corrections. Not tried on a real phone.
+
+### 4.7 Server rules (Supabase)
+
+Apply every file in `supabase/migrations/` in order before running the website against a project.
+
+| Migration | What it does |
+|---|---|
+| `0004_server_calls.sql` | Users can only read and acknowledge alerts; call consent; `claim_alert_call` |
+| `0005_family_grace_period.sql` | Family can change the grace period and no other setting |
+| `0006_server_doses.sql`, `0007_schedule_doses.sql` | The database creates the next 7 days of doses every hour on the patient's time zone, which their browser reports on sign-in |
 
 ## 5. Build order
 
