@@ -1,0 +1,142 @@
+# Vitalyn feature specifications and build plan
+
+Vitalyn helps adults 65+ who live alone keep to their medication schedule and keeps chosen family members informed. This document is the single source of truth for what is being built now, how it fits together and what is done.
+
+## 1. Scope of the current phase
+
+**Building now: the website.** A patient view (used on a phone browser) and a family view (used on a laptop), in one web app.
+
+**Not built in this phase.** Each appears in the website only as a labelled placeholder or mock:
+
+| Area | In the website now | Later |
+|---|---|---|
+| Voice check-in agent and weekly memory tests | Tap-only check-in plus a "coming soon" placeholder | Browser speech plus Gemma 4 (section 6) |
+| Health data (Apple Health, charts, anomaly detection) | Placeholder card | Section 6 |
+| 3D-printed pill organizer (CAD) | On-screen diagram of the slot to open | Section 6 |
+
+**Safety limits that apply to everything.** This is a prototype. It is not a medical device, gives no medical advice, cannot contact emergency services, cannot lock medication or confirm that pills were swallowed, and does not offer end-to-end encryption. Use made-up data only.
+
+## 2. Architecture
+
+| Part | Choice |
+|---|---|
+| Web app | React, TypeScript, Vite, React Router |
+| Tests | Vitest and Testing Library |
+| Data (this phase) | `DataStore` interface with a browser `localStorage` implementation, seeded with made-up users; syncs across tabs of the same browser |
+| Data (later) | Supabase (Postgres with row-level security); the schema is kept in `supabase/migrations/` and tested locally |
+| Phone alerts | AgentPhone outbound calls from a server function; mocked in the website until an account is connected |
+| Hosting (later) | Vercel |
+
+Code layout:
+
+```text
+src/
+  app/         shell, routes, mock login
+  data/        types, DataStore, seed data, React hooks
+  ui/          shared components and styles
+  features/
+    medications/
+    patient/
+    family/
+    alerts/
+supabase/      migrations, server functions
+```
+
+Each feature owns its folder. Shared folders (`app`, `data`, `ui`) are set up by the foundation and change only when a feature cannot work without it.
+
+Accessibility targets for every screen: base text 18px or larger, touch targets at least 48px, one main action per patient screen, visible keyboard focus, and WCAG AA contrast.
+
+## 3. Branches and workflow
+
+| Branch | Feature | Base |
+|---|---|---|
+| `feat/web-foundation` | Website foundation | `main` |
+| `feat/medications` | Medication schedule | `feat/web-foundation` |
+| `feat/patient-checkin` | Patient check-in and dose guide | `feat/web-foundation` |
+| `feat/family-dashboard` | Family dashboard | `feat/web-foundation` |
+| `feat/alerts-calls` | Alerts and phone calls | `feat/web-foundation` |
+
+- One branch and one pull request per feature. Fixes go into the branch of the feature they belong to, so the repository stays below 8 branches.
+- Commits follow Conventional Commits.
+- Problems that need follow-up are filed as GitHub issues and closed by the pull request that fixes them.
+- Each feature updates only its own part of section 4, which keeps parallel edits from colliding.
+- Merge `feat/web-foundation` first, then the feature pull requests.
+
+## 4. Features
+
+### 4.1 Website foundation
+
+**Status:** planned
+
+- App shell with routes for patient and family, and a mock login that picks one of the seeded users.
+- Shared data types and `DataStore` (read, subscribe, update), persisted in the browser, with a "reset demo data" control.
+- Route and widget stubs for every feature, so features can be built in parallel without editing shared files.
+- Database schema with row-level security so a family member can read only their linked patient, tested against an embedded Postgres.
+
+**Done when:** the app builds, tests pass, and both seeded users can sign in and see their placeholder screens.
+
+### 4.2 Medication schedule
+
+**Status:** planned
+
+- Family adds, edits and removes medications: name, instructions, days of the week, morning and/or evening.
+- Doses are generated for the next 7 days. Editing a medication changes only future doses that have not been acted on.
+- A weekly grid shows the schedule.
+
+**Done when:** a new medication appears as correct doses on the right days, and past or taken doses are never rewritten.
+
+### 4.3 Patient check-in and dose guide
+
+**Status:** planned
+
+- Today's doses, with the next one first.
+- Tap check-in before a dose: how do you feel (1 to 5), have you eaten, any fall, dizziness or chest pain, any struggles.
+- "Skip and show my medicine" is always available. The check-in never blocks medication.
+- Dose guide highlights the organizer slot (day, morning or evening), then "I took it" or "I am skipping it".
+- A worrying answer is saved as a red flag and the patient is told to call 911 or someone nearby.
+- Placeholder for the voice agent and weekly memory test.
+
+**Done when:** a due dose can go from check-in to taken on a phone-sized screen.
+
+### 4.4 Family dashboard
+
+**Status:** planned
+
+- Today's doses and their status, updating live.
+- Seven-day adherence: taken, skipped, missed.
+- Recent check-in answers, with red flags highlighted.
+- Placeholder cards for health data and the pill organizer.
+
+**Done when:** a patient action in one tab appears on the dashboard in another without a reload.
+
+### 4.5 Alerts and phone calls
+
+**Status:** planned
+
+- A missed dose (not acted on within the grace period) and a red-flag check-in each create exactly one alert.
+- Family sees unacknowledged alerts on the dashboard and can acknowledge them.
+- Each new alert places at most one call, with a cooldown between calls.
+- The call message carries no health details; it asks the family member to open the dashboard.
+- In the website the call is mocked. The AgentPhone server function is written and unit-tested but not connected to an account.
+
+**Done when:** letting a dose lapse produces one alert and one mocked call, and reloading does not duplicate either.
+
+## 5. Build order
+
+1. Foundation (one agent). Everything else depends on it.
+2. In parallel: medication schedule, patient check-in, family dashboard, alerts and calls.
+3. Merge all feature branches together locally, test the whole loop, and fix problems in the owning branch.
+4. Review and merge the pull requests.
+
+Demo script: family adds a medication, the patient checks in and takes the dose, the dashboard updates, a second dose lapses, and the family sees one alert and one mocked call.
+
+## 6. Later phases
+
+| Order | Work | Notes |
+|---|---|---|
+| 1 | Connect Supabase and deploy to Vercel | Replace the browser store with a Supabase one; real logins and cross-device sync |
+| 2 | Live AgentPhone calls | Needs an account and a number; record consent; test with your own number; AgentPhone cannot call 911 |
+| 3 | Health data | Sample data first, then Apple Health export upload; simple anomaly rule |
+| 4 | Pill organizer | 7 days by morning and evening, one printed piece |
+| 5 | Voice agent | Browser speech in and out, Gemma 4 through a server function, tap fallback; daily questions and a weekly 3-word recall. Google's free tier bars personal information and medical advice, so it is for made-up data only |
+| 6 | Documents the agent can refer to | Family uploads documents; short ones go straight into the prompt, search is added when they grow |
