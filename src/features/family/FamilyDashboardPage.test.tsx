@@ -204,6 +204,25 @@ describe('recent check-ins', () => {
   });
 });
 
+describe('placeholders', () => {
+  it.each(['Health data', '3D-printed pill organizer'])('labels %s as not built', (name) => {
+    renderDashboard();
+    expect(card(name)).toHaveTextContent('Coming soon');
+  });
+
+  it('says plainly when no patient is linked', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) => {
+          delete draft.users.find((user) => user.id === SEED_IDS.family)!.patientId;
+        },
+      }),
+    );
+    expect(screen.getByText('No patient is linked to this account.')).toBeInTheDocument();
+  });
+});
+
 describe('live updates', () => {
   it('shows a change made through the same store', () => {
     const { store } = renderDashboard();

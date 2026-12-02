@@ -1,5 +1,5 @@
 import { useNow, usePatient } from '../../data';
-import { Page } from '../../ui';
+import { Page, Placeholder } from '../../ui';
 import { AdherenceCard } from './AdherenceCard';
 import { CheckInsCard } from './CheckInsCard';
 import { TodayCard } from './TodayCard';
@@ -30,6 +30,20 @@ export function FamilyDashboardPage() {
         <AdherenceCard now={now} />
       </div>
       <CheckInsCard now={now} />
+      <div className="family-grid">
+        <Placeholder title="Health data">
+          <p>
+            Nothing is connected. Vitalyn does not read Apple Health or any other source yet, and
+            shows no health readings.
+          </p>
+        </Placeholder>
+        <Placeholder title="3D-printed pill organizer">
+          <p>
+            There is no design file or printed organizer yet. It will not lock medicine or sense
+            whether a pill was taken out.
+          </p>
+        </Placeholder>
+      </div>
     </Page>
   );
 }
