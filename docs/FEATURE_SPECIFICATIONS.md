@@ -127,7 +127,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 **Known limits**
 
-- Doses are created only while the website is open in a browser. If it stays closed for longer than the 7-day window, the uncovered days get no doses and are not filled in later.
+- Doses are created only while the website is open in a browser. If it stays closed for longer than the 7-day window, the uncovered days get no doses and are not filled in later ([issue #17](https://github.com/Raghavsk24/Vitalyn/issues/17)).
 - A dose that is already due, or already linked to a check-in, is left alone when its medication changes: it keeps the old name, and after a stop or removal it can still be taken or become missed.
 - Morning and evening times cannot be changed in the website.
 - If two tabs edit the same medication, the last save wins.
