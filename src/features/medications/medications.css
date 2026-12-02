@@ -1,0 +1,77 @@
+.med-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Stays in the page so it is announced, without leaving a gap while empty. */
+.med-status:empty {
+  margin-top: calc(-1 * var(--space-4));
+}
+
+.med-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.med-list > li + li {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.med-name,
+.med-instructions {
+  overflow-wrap: anywhere;
+}
+
+.med-instructions {
+  white-space: pre-line;
+}
+
+.med-confirm {
+  padding: var(--space-3);
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-danger-bg);
+}
+
+.med-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+.med-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger-text);
+  font-weight: 600;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.med-week ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.med-week li + li {
+  margin-top: var(--space-3);
+}
+
+.med-week__name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.med-week__today {
+  display: block;
+}
+
+.med-week tr[aria-current='date'] {
+  background: var(--color-info-bg);
+}
