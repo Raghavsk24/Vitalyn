@@ -125,7 +125,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.4 Family dashboard
 
-**Status:** in review
+**Status:** in review ([pull request #15](https://github.com/Raghavsk24/Vitalyn/pull/15))
 
 - Today's doses and their status, updating live.
 - Seven-day adherence: taken, skipped, missed.
