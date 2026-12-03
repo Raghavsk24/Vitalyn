@@ -18,7 +18,7 @@ The current phase turns the prototype into a public-facing website.
 | Landing page | `feat/landing-page` | Not started |
 | Public accounts; demo data removed | `feat/public-accounts` | Not started |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
-| Patient companion screen and voice agent placeholder | `feat/patient-companion` | Not started |
+| Patient companion screen and voice agent placeholder | `feat/patient-companion` | In review |
 | Apply the backend to the live Supabase project and Vercel | none (configuration) | Waits for review of the above ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
 ## 2. Requirements for this phase
@@ -169,12 +169,14 @@ Conventions for the other branches:
 
 ### 5.5 Patient companion (`feat/patient-companion`)
 
-**Status:** not started
+**Status:** in review
 
-- Phone-first screen for the organizer's phone stand: the dose due now, the organizer compartment, "I took it" and skip.
-- Voice agent placeholder: clearly "coming soon", with no microphone use. It shows where check-ins and "tell us about a problem" will happen.
-- Until then the tap check-in stays, plus a way to note a problem or something about the day, saved as a check-in note that family can see.
-- The check-in never blocks medication. Emergency advice for red flags stays.
+- Phone-first screen for the organizer's phone stand: the dose due now, a diagram of the organizer with its compartment marked (laid out as the printed tray: AM row next to the phone, Monday to Sunday), "I took it" and skip (skip takes a second tap). The rest of today is listed below, with the existing corrections.
+- The tap check-in is offered beside the due dose, and again after the dose if it was not done. It never blocks medication.
+- "Write a note" saves a problem or something about the day, without a dose, as a check-in note that family can see. The screen says notes are not watched in real time and shows who to call in an emergency. A note never counts as a tap check-in.
+- Voice agent placeholder: clearly "coming soon", as text only, with no microphone or speech use. It shows where voice check-ins and "tell us about a problem" will happen.
+- Emergency advice for red flags stays.
+- With no medicines yet, the screen says so and who can add them.
 
 **Done when:** a due dose goes from check-in to taken at 360px, and a note written by the patient appears for family.
 
