@@ -109,6 +109,7 @@ docs/               this document and the organizer 3D viewer
 - Tailwind CSS and shadcn/ui with the theme from section 3, and every package the other branches need.
 - Folder layout and routes from section 4, with a placeholder for each page still to be built.
 - Shared components of the first phase rebuilt on shadcn/ui so existing screens keep working.
+- Check-ins can hold an optional note from the patient of up to 1000 characters (migration `0008_checkin_notes.sql`), saved with `addCheckInNote` from `@/data` and shown to family. A note on its own does not count as skipped questions. The patient screen for writing one belongs to section 5.5.
 
 Conventions for the other branches:
 
