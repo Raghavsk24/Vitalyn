@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckIn } from '../../data';
-import { previewCheckIns, recentCheckIns } from './checkInList';
+import { isNoteOnly, previewCheckIns, recentCheckIns } from './checkInList';
 
 const NOW = new Date(2026, 2, 10, 12, 0);
 
@@ -29,5 +29,13 @@ describe('previewCheckIns', () => {
       '6-8',
       '4-8',
     ]);
+  });
+});
+
+describe('isNoteOnly', () => {
+  it('is a note without answers, not a plain skip or an answered check-in', () => {
+    expect(isNoteOnly({ ...checkIn(10), note: 'Fine.' })).toBe(true);
+    expect(isNoteOnly(checkIn(10))).toBe(false);
+    expect(isNoteOnly({ ...checkIn(10), skipped: false, note: 'Fine.' })).toBe(false);
   });
 });

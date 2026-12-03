@@ -10,7 +10,7 @@ import {
   type Feeling,
 } from '../../data';
 import { Button, Card, StatusBadge } from '@/components';
-import { previewCheckIns, recentCheckIns } from './checkInList';
+import { isNoteOnly, previewCheckIns, recentCheckIns } from './checkInList';
 
 const FEELINGS: Record<Feeling, string> = {
   1: 'very bad',
@@ -54,7 +54,9 @@ function CheckInItem({
   const about = checkIn.doseIds
     .flatMap((id) => doses.filter((dose) => dose.id === id))
     .map((dose) => `${dose.medicationName} (${dose.slot})`);
-  const kind = checkIn.redFlag ? 'flagged' : checkIn.skipped ? 'skipped' : 'answered';
+  const noteOnly = isNoteOnly(checkIn);
+  const skipped = checkIn.skipped && !noteOnly;
+  const kind = checkIn.redFlag ? 'flagged' : skipped ? 'skipped' : noteOnly ? 'note' : 'answered';
   return (
     <li className={`family-item family-checkin family-checkin--${kind}`}>
       <div className="family-item__head">
@@ -63,7 +65,9 @@ function CheckInItem({
         </h3>
         <span className="row">
           {checkIn.redFlag && <StatusBadge tone="danger">Red flag</StatusBadge>}
-          {checkIn.skipped ? (
+          {noteOnly ? (
+            <StatusBadge tone="info">Note</StatusBadge>
+          ) : skipped ? (
             <StatusBadge tone="warning">Questions skipped</StatusBadge>
           ) : (
             <StatusBadge tone="neutral">Answered</StatusBadge>
@@ -78,12 +82,17 @@ function CheckInItem({
             : 'This check-in was flagged for attention.'}
         </p>
       )}
-      {checkIn.skipped ? (
+      {noteOnly ? null : skipped ? (
         <p>The patient skipped the questions, so there are no answers.</p>
       ) : checkIn.answers ? (
         <Answers answers={checkIn.answers} />
       ) : (
         <p>No answers were saved.</p>
+      )}
+      {checkIn.note && (
+        <p className="mt-2 mb-0 whitespace-pre-line">
+          <strong>Patient's note:</strong> {checkIn.note}
+        </p>
       )}
     </li>
   );
@@ -96,7 +105,8 @@ export function CheckInsCard({ now }: { now: Date }) {
   const preview = previewCheckIns(recent);
   const shown = showAll ? recent : preview;
   const flagged = recent.filter((checkIn) => checkIn.redFlag).length;
-  const skipped = recent.filter((checkIn) => checkIn.skipped).length;
+  const notesOnly = recent.filter(isNoteOnly).length;
+  const skipped = recent.filter((checkIn) => checkIn.skipped).length - notesOnly;
   return (
     <Card title="Recent check-ins">
       {recent.length === 0 ? (
@@ -105,7 +115,7 @@ export function CheckInsCard({ now }: { now: Date }) {
         <>
           <p>
             {recent.length} in the last 7 days: {flagged} red-flagged, {skipped} with the questions
-            skipped.
+            skipped{notesOnly > 0 && `, ${notesOnly} with only a note`}.
           </p>
           <ul className="family-list" aria-label="Check-ins, newest first">
             {shown.map((checkIn) => (
@@ -131,7 +141,8 @@ export function CheckInsCard({ now }: { now: Date }) {
         </>
       )}
       <p className="muted">
-        Answers are what the patient entered. Vitalyn does not assess them or give medical advice.
+        Answers and notes are what the patient entered. Vitalyn does not assess them or give medical
+        advice.
       </p>
     </Card>
   );

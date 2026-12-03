@@ -1,6 +1,12 @@
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SEED_IDS, STORAGE_KEY, createLocalStorageStore, createSeedData } from '../../data';
+import {
+  SEED_IDS,
+  STORAGE_KEY,
+  createLocalStorageStore,
+  createSeedData,
+  type AppData,
+} from '../../data';
 import { createTestStore, renderWithStore } from '../../data/testing';
 import { FamilyDashboardPage } from '.';
 
@@ -32,7 +38,9 @@ describe("today's doses", () => {
   it('names the patient and says what "taken" means', () => {
     renderDashboard();
     expect(screen.getByText('Following Rose Sample.')).toBeInTheDocument();
-    expect(screen.getByText(/does not confirm that any medicine was swallowed/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/does not confirm that any medicine was swallowed/),
+    ).toBeInTheDocument();
   });
 
   it('lists each dose of today with a worded status', () => {
@@ -201,6 +209,49 @@ describe('recent check-ins', () => {
     expect(items()[0]).toHaveTextContent('Today, 12:00 PM');
     expect(items()[0]).toHaveTextContent('Red flag');
     expect(items()[0]).toHaveTextContent('I fell.');
+  });
+});
+
+describe('check-in notes', () => {
+  const items = () => within(card('Recent check-ins')).getAllByRole('listitem');
+
+  const addNote = (draft: AppData, extra: Partial<AppData['checkIns'][number]> = {}) => {
+    draft.checkIns.push({
+      id: 'checkin-note',
+      createdAt: NOW.toISOString(),
+      doseIds: [],
+      skipped: true,
+      redFlag: false,
+      note: 'The lid is stiff.',
+      ...extra,
+    });
+  };
+
+  it('shows a note on its own without calling the questions skipped', () => {
+    renderDashboard(createTestStore({ now: NOW, mutate: (draft) => addNote(draft) }));
+    const entry = items()[0]!;
+    expect(entry).toHaveTextContent('Note');
+    expect(entry).toHaveTextContent("Patient's note: The lid is stiff.");
+    expect(entry).not.toHaveTextContent(/skipped|no answers/i);
+    expect(card('Recent check-ins')).toHaveTextContent(
+      '1 with the questions skipped, 1 with only a note.',
+    );
+  });
+
+  it('shows a note beside the answers of a check-in', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) =>
+          addNote(draft, {
+            skipped: false,
+            answers: { feeling: 4, ate: true, fallDizzyOrChestPain: false, struggles: '' },
+          }),
+      }),
+    );
+    expect(items()[0]).toHaveTextContent('Answered');
+    expect(items()[0]).toHaveTextContent('Feeling');
+    expect(items()[0]).toHaveTextContent('The lid is stiff.');
   });
 });
 
