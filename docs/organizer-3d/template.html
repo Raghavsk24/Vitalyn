@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitalyn pill organizer: labelled 3D model</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9edf2; color: #282938; font: 15px Arial, sans-serif; }
+  canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas { touch-action: none; cursor: grab; }
+  svg { pointer-events: none; }
+  header { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0 auto 0 0; }
+  button { font: inherit; min-height: 40px; padding: 0 14px; border: 1px solid #282938; border-radius: 8px; background: #fff; color: inherit; }
+  .label { position: absolute; width: 220px; padding: 7px 10px; background: #fff; border: 1px solid #282938; border-radius: 8px; box-sizing: border-box; line-height: 1.3; }
+  .label b { display: block; }
+  .label span { font-size: 12.5px; }
+  footer { position: absolute; bottom: 8px; left: 16px; font-size: 12.5px; }
+  .still button, .still footer { display: none; }
+  @media (max-width: 700px) { .label { width: 128px; font-size: 12px; } .label span { display: none; } }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<svg></svg>
+<div id="labels"></div>
+<header>
+  <h1>Vitalyn smart pill organizer</h1>
+  <button data-view="front">Front</button>
+  <button data-view="back">Back</button>
+  <button data-view="top">Top</button>
+  <button id="toggle">Hide labels</button>
+</header>
+<footer>Drag to rotate, scroll to zoom. CAD model only: no electronics or locking. Not food-safe or medical grade.</footer>
+<script>
+const PARTS = __PARTS__, LABELS = __LABELS__, SCALE = __SCALE__;
+const VIEWS = { front: [-0.45, 0.72], back: [2.6, 0.45], top: [0, 1.5707] };
+const query = new URLSearchParams(location.search);
+const still = query.has("still");
+let view = VIEWS[query.get("view")] ? query.get("view") : "front";
+let [yaw, pitch] = VIEWS[view];
+let zoom = 1, showLabels = true;
+if (still) document.body.classList.add("still");
+
+const canvas = document.querySelector("canvas"), svg = document.querySelector("svg");
+const gl = canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+
+function shader(type, source) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, source);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const program = gl.createProgram();
+gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+  attribute vec3 p, n; uniform mat3 r; uniform vec3 c; uniform vec2 s, o; varying vec3 vn;
+  void main() { vec3 q = r * (p - c); vn = r * n; gl_Position = vec4(q.xy * s + o, -q.z / 600.0, 1.0); }`));
+gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+  precision mediump float; uniform vec3 color; varying vec3 vn;
+  void main() { float d = max(dot(normalize(vn), normalize(vec3(-0.35, 0.55, 0.75))), 0.0);
+    gl_FragColor = vec4(color * (0.45 + 0.58 * d), 1.0); }`));
+gl.linkProgram(program);
+gl.useProgram(program);
+const loc = (name) => gl.getUniformLocation(program, name);
+
+const meshes = PARTS.map(({ color, data }) => {
+  const bytes = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));
+  const raw = new Int16Array(bytes.buffer);
+  const out = new Float32Array(raw.length * 2);
+  for (let t = 0; t < raw.length; t += 9) {
+    const v = Array.from(raw.subarray(t, t + 9), (x) => x / SCALE);
+    const a = [v[3] - v[0], v[4] - v[1], v[5] - v[2]], b = [v[6] - v[0], v[7] - v[1], v[8] - v[2]];
+    const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const len = Math.hypot(...n) || 1;
+    for (let k = 0; k < 3; k++) out.set([...v.slice(k * 3, k * 3 + 3), ...n.map((x) => x / len)], t * 2 + k * 6);
+  }
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
+  return { buffer, count: raw.length / 3, color: [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255) };
+});
+
+const CENTER = [89.9, 72, 32];
+
+function draw() {
+  const w = innerWidth, h = innerHeight, ratio = devicePixelRatio || 1;
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  // Rows: screen right, screen up, toward the viewer. Model axes are x right, y back, z up.
+  const rows = [[cy, sy, 0], [-sy * sp, cy * sp, cp], [sy * cp, -cy * cp, sp]];
+  const narrow = w <= 700;
+  const side = narrow ? 8 : 250;
+  const scale = Math.min(Math.max(w - 2 * side, w * 0.6) / 215, (h - 130) / 170) * zoom;
+  const offsetY = -14;
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0.914, 0.929, 0.949, 1);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix3fv(loc("r"), false, [0, 1, 2].flatMap((col) => rows.map((row) => row[col])));
+  gl.uniform3fv(loc("c"), CENTER);
+  gl.uniform2f(loc("s"), (2 * scale) / w, (2 * scale) / h);
+  gl.uniform2f(loc("o"), 0, (2 * offsetY) / h);
+  for (const mesh of meshes) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+    ["p", "n"].forEach((name, i) => {
+      const a = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 24, i * 12);
+    });
+    gl.uniform3fv(loc("color"), mesh.color);
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  const box = document.getElementById("labels");
+  box.innerHTML = "";
+  svg.innerHTML = "";
+  if (!showLabels) return;
+  const points = LABELS.map((label, i) => {
+    const d = label.at.map((v, k) => v - CENTER[k]);
+    const dot = (row) => row[0] * d[0] + row[1] * d[1] + row[2] * d[2];
+    return { label, number: i + 1, x: w / 2 + dot(rows[0]) * scale, y: h / 2 - offsetY - dot(rows[1]) * scale };
+  }).filter((p) => !still || p.label.views.includes(view));
+  // Split labels into a left and a right column, then spread each column vertically.
+  points.sort((a, b) => a.x - b.x);
+  const half = Math.ceil(points.length / 2);
+  [points.slice(0, half), points.slice(half)].forEach((column, rightSide) => {
+    column.sort((a, b) => a.y - b.y);
+    let floor = 70;
+    column.forEach((p, i) => {
+      const el = document.createElement("div");
+      el.className = "label";
+      el.innerHTML = `<b>${p.number}. ${p.label.name}</b><span>${p.label.note}</span>`;
+      box.append(el);
+      const slot = 70 + ((i + 0.5) * (h - 110)) / column.length - el.offsetHeight / 2;
+      const top = Math.max(floor, slot);
+      floor = top + el.offsetHeight + 8;
+      const left = rightSide ? w - el.offsetWidth - 12 : 12;
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+      const edge = rightSide ? left : left + el.offsetWidth;
+      svg.innerHTML += `<line x1="${edge}" y1="${top + el.offsetHeight / 2}" x2="${p.x}" y2="${p.y}" stroke="#282938" stroke-width="1.5"/>` +
+        `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#e0483e" stroke="#fff" stroke-width="2"/>`;
+    });
+  });
+}
+
+let last = null;
+canvas.onpointerdown = (e) => { last = e; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointerup = canvas.onpointercancel = () => { last = null; };
+canvas.onpointermove = (e) => {
+  if (!last) return;
+  yaw -= (e.clientX - last.clientX) * 0.008;
+  pitch = Math.max(-0.2, Math.min(1.5707, pitch + (e.clientY - last.clientY) * 0.008));
+  last = e;
+  draw();
+};
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  zoom = Math.max(0.5, Math.min(4, zoom * Math.exp(-e.deltaY * 0.001)));
+  draw();
+}, { passive: false });
+document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => {
+  view = b.dataset.view;
+  [yaw, pitch] = VIEWS[view];
+  zoom = 1;
+  draw();
+}));
+document.getElementById("toggle").onclick = (e) => {
+  showLabels = !showLabels;
+  e.target.textContent = showLabels ? "Hide labels" : "Show labels";
+  draw();
+};
+addEventListener("resize", draw);
+draw();
+</script>
+</body>
+</html>
