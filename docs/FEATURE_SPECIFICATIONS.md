@@ -17,7 +17,7 @@ The current phase turns the prototype into a public-facing website.
 | Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | Merged |
 | Landing page | `feat/landing-page` | In review |
 | Public accounts; demo data removed | `feat/public-accounts` | Merged |
-| Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
+| Family health dashboard and synthetic data | `feat/health-dashboard` | In review |
 | Patient companion screen and voice agent placeholder | `feat/patient-companion` | Merged |
 | Apply the backend to the live Supabase project and Vercel | none (configuration) | Migrations and Vercel variables done; settings and live testing remain ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
@@ -152,9 +152,9 @@ Conventions for the other branches:
 
 ### 5.4 Family health dashboard (`feat/health-dashboard`)
 
-**Status:** not started
+**Status:** in review
 
-`synthetic-data/` holds a deterministic generator, its JSON output (at least 30 days) and a README saying the data is invented.
+`synthetic-data/` holds a deterministic generator, its JSON output (35 days) and a README saying the data is invented. The website imports only the JSON.
 
 | Group | Apple Watch data |
 |---|---|
@@ -166,9 +166,12 @@ Conventions for the other branches:
 | Environment and mind | Noise exposure, time in daylight, mindful minutes |
 | Blood pressure | **The watch does not measure blood pressure.** It can notify of possible hypertension. Systolic and diastolic readings come from a separate cuff recorded in Apple Health, and the dashboard says so |
 
-- Dashboard: summary cards, trend charts with text equivalents, notable changes from simple stated rules (no diagnosis), and the existing today's doses, adherence and check-ins.
-- Conversation insights (mood, sleep, appetite, pain, concerns, follow-ups) from synthetic transcripts, labelled as a preview of the voice agent.
-- Restyle the medications and alerts pages.
+- `/family` shows the family's own records first (today's doses, seven-day adherence, check-ins with patient notes, alerts), marked "Your records", then the sample health data in tabs, one for each group above plus an overview and conversations.
+- Overview: summary cards and notable changes. The rules compare the last 7 days with the days before, are stated on screen and are not medical limits; notifications and falls of the last 7 days are listed too.
+- Each trend chart has a sentence and a table of daily values for screen readers. Chart code loads on demand.
+- Sample data is stored as days before today, so it always ends yesterday. It describes an invented person and is shown to every family account, linked or not.
+- Conversation insights (mood, sleep, appetite, pain, concerns, follow-ups) from synthetic transcripts, labelled as a preview of a voice agent that does not exist yet.
+- The medications and alerts pages use Tailwind and shadcn/ui; the three feature CSS files are gone. The organizer card now matches the design in `cad/` ([issue #35](https://github.com/Raghavsk24/Vitalyn/issues/35)).
 - Everything synthetic is labelled "Sample data".
 
 **Done when:** a linked family member sees every group above, labelled, at 360px and desktop widths.

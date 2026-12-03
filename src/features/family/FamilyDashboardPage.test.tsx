@@ -255,10 +255,39 @@ describe('check-in notes', () => {
   });
 });
 
-describe('placeholders', () => {
-  it.each(['3D-printed pill organizer'])('labels %s as not built', (name) => {
+describe('the rest of the page', () => {
+  it('describes the pill organizer as a plain tray, without calling it unbuilt', () => {
     renderDashboard();
-    expect(card(name)).toHaveTextContent('Coming soon');
+    const organizer = card('3D-printed pill organizer');
+    expect(organizer).toHaveTextContent('weekly tray with a phone stand');
+    expect(organizer).toHaveTextContent('no lock, sensors or electronics');
+    expect(organizer).not.toHaveTextContent(/no design file|coming soon/i);
+  });
+
+  it('marks the records apart from the sample data further down', () => {
+    renderDashboard();
+    expect(screen.getByText('Your records')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /sample data/ })).toHaveAttribute('href', '#health');
+  });
+
+  it('gives a new account somewhere to start', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) => {
+          draft.medications = [];
+          draft.doses = [];
+          draft.checkIns = [];
+          draft.alerts = [];
+        },
+      }),
+    );
+    expect(screen.getByRole('link', { name: 'Add a medication' })).toHaveAttribute(
+      'href',
+      '/family/medications',
+    );
+    expect(card('Last 7 days')).toHaveTextContent('there is no percentage');
+    expect(card('Recent check-ins')).toHaveTextContent('No check-ins in the last 7 days.');
   });
 
   it('says plainly when no patient is linked', () => {

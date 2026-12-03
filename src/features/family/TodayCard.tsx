@@ -6,7 +6,7 @@ import {
   useAppData,
   type Dose,
 } from '../../data';
-import { Card, StatusBadge } from '@/components';
+import { ButtonLink, Card, StatusBadge } from '@/components';
 import { doseState, tallyDoses, type DoseState } from './adherence';
 
 function DoseBadge({ state }: { state: DoseState }) {
@@ -44,34 +44,43 @@ function detail(dose: Dose, state: DoseState, graceMinutes: number): string {
 }
 
 export function TodayCard({ now }: { now: Date }) {
-  const { doses, settings } = useAppData();
+  const { doses, medications, settings } = useAppData();
   const today = dosesOn(doses, toLocalDateString(now));
   const tally = tallyDoses(today, now);
   return (
     <Card title="Today's doses">
       {today.length === 0 ? (
-        <p>No doses are scheduled for today.</p>
+        <>
+          <p>No doses are scheduled for today.</p>
+          {medications.length === 0 && (
+            <p>
+              <ButtonLink to="/family/medications" variant="secondary">
+                Add a medication
+              </ButtonLink>
+            </p>
+          )}
+        </>
       ) : (
         <>
           <p>
             {tally.taken} of {today.length} marked taken, {tally.skipped} skipped, {tally.missed}{' '}
             missed, {tally.unrecorded + tally.notYetDue} with nothing recorded.
           </p>
-          <ul className="family-list">
+          <ul className="m-0 flex list-none flex-col divide-y rounded-md border p-0">
             {today.map((dose) => {
               const state = doseState(dose, now, settings.graceMinutes);
               return (
-                <li key={dose.id} className="family-item">
-                  <div className="family-item__head">
+                <li key={dose.id} className="px-3 py-2 break-words">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span>
                       <strong>{formatTime(dose.dueAt)}</strong>{' '}
-                      <span className="muted">({dose.slot})</span>
+                      <span className="text-muted-foreground">({dose.slot})</span>
                     </span>
                     <DoseBadge state={state} />
                   </div>
                   <div>{dose.medicationName}</div>
-                  <div className="muted">{detail(dose, state, settings.graceMinutes)}</div>
-                  {dose.correction && <div>{describeCorrection(dose)}</div>}
+                  <div className="text-sm text-muted-foreground">{detail(dose, state, settings.graceMinutes)}</div>
+                  {dose.correction && <div className="text-sm">{describeCorrection(dose)}</div>}
                 </li>
               );
             })}

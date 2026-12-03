@@ -2,7 +2,6 @@ import { useAppData, useStore } from '../../data';
 import { Button, Card, Page } from '@/components';
 import { AlertDetails, ALERT_TYPES, compareByAge } from './AlertDetails';
 import { CALL_MESSAGE, findRecipient } from './caller';
-import './alerts.css';
 
 /** Grace periods offered for demonstrating the app, in minutes. */
 const GRACE_CHOICES = [
@@ -34,8 +33,10 @@ function CallCard() {
           ? `A live call would go to ${recipient.name} (${recipient.phone}) and say:`
           : 'No family member has a phone number, so calls are recorded as failed. A call would say:'}
       </p>
-      <blockquote className="alert-script">{CALL_MESSAGE}</blockquote>
-      <p>
+      <blockquote className="mx-0 mb-3 rounded-r-md border-l-4 border-info-foreground bg-card px-3 py-2 text-foreground">
+        {CALL_MESSAGE}
+      </blockquote>
+      <p className="text-sm">
         Each alert gets at most one call, with at least {settings.callCooldownMinutes} minutes
         between calls. A red flag only waits for an earlier red-flag call. Vitalyn cannot contact
         emergency services.
@@ -48,7 +49,7 @@ function GracePeriodCard() {
   const store = useStore();
   const { graceMinutes } = useAppData().settings;
   return (
-    <Card title="Demo control: grace period">
+    <Card title="Grace period">
       <p>
         A dose counts as missed when it is not marked taken or skipped within{' '}
         <strong>{graceMinutes} minutes</strong> of being due.{' '}
@@ -56,7 +57,7 @@ function GracePeriodCard() {
           ? 'The server checks this every minute.'
           : 'This is checked only while Vitalyn is open and signed in.'}
       </p>
-      <div className="row" role="group" aria-label="Grace period">
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Grace period">
         {GRACE_CHOICES.map((choice) => (
           <Button
             key={choice.minutes}
@@ -72,7 +73,7 @@ function GracePeriodCard() {
           </Button>
         ))}
       </div>
-      <p className="muted">
+      <p className="text-sm text-muted-foreground">
         Shortening it can mark waiting doses missed right away. Lengthening it does not undo a missed
         dose.
       </p>
@@ -84,12 +85,14 @@ function History() {
   const { alerts } = useAppData();
   const newestFirst = [...alerts].sort(compareByAge);
   return (
-    <section className="stack" aria-labelledby="alert-history">
-      <h2 id="alert-history">History</h2>
+    <section className="flex flex-col gap-2" aria-labelledby="alert-history">
+      <h2 id="alert-history" className="m-0">
+        History
+      </h2>
       {newestFirst.length === 0 ? (
-        <p>No alerts yet.</p>
+        <p className="m-0">No alerts yet.</p>
       ) : (
-        <ul className="alert-list">
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {newestFirst.map((alert) => (
             <li key={alert.id}>
               <Card tone={alert.acknowledgedAt ? 'neutral' : ALERT_TYPES[alert.type].tone}>
@@ -107,9 +110,9 @@ function History() {
 export function AlertsPage() {
   return (
     <Page title="Alerts" description="Missed doses and check-ins that need attention.">
+      <History />
       <CallCard />
       <GracePeriodCard />
-      <History />
     </Page>
   );
 }

@@ -10,6 +10,7 @@ import {
   type Feeling,
 } from '../../data';
 import { Button, Card, StatusBadge } from '@/components';
+import { cn } from '@/lib/utils';
 import { isNoteOnly, previewCheckIns, recentCheckIns } from './checkInList';
 
 const FEELINGS: Record<Feeling, string> = {
@@ -20,11 +21,21 @@ const FEELINGS: Record<Feeling, string> = {
   5: 'very good',
 };
 
+const CONCERN = 'font-bold text-danger-foreground';
+
+/** Red flags and skipped questions are also named in text; borders only repeat it. */
+const ITEM_STYLE = {
+  flagged: 'border-2 border-l-8 border-destructive bg-danger',
+  skipped: 'border-dashed border-input',
+  note: '',
+  answered: '',
+};
+
 const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
 
 function Answers({ answers }: { answers: CheckInAnswers }) {
   return (
-    <dl className="family-answers">
+    <dl className="mt-2 mb-0 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 [&_dd]:m-0 [&_dt]:text-muted-foreground">
       <dt>Feeling</dt>
       <dd>
         {answers.feeling} of 5 ({FEELINGS[answers.feeling]})
@@ -32,7 +43,7 @@ function Answers({ answers }: { answers: CheckInAnswers }) {
       <dt>Had eaten</dt>
       <dd>{yesNo(answers.ate)}</dd>
       <dt>Fall, dizziness or chest pain</dt>
-      <dd className={answers.fallDizzyOrChestPain ? 'family-answers__concern' : undefined}>
+      <dd className={answers.fallDizzyOrChestPain ? CONCERN : undefined}>
         {yesNo(answers.fallDizzyOrChestPain)}
       </dd>
       <dt>Struggles</dt>
@@ -58,12 +69,12 @@ function CheckInItem({
   const skipped = checkIn.skipped && !noteOnly;
   const kind = checkIn.redFlag ? 'flagged' : skipped ? 'skipped' : noteOnly ? 'note' : 'answered';
   return (
-    <li className={`family-item family-checkin family-checkin--${kind}`}>
-      <div className="family-item__head">
-        <h3>
+    <li className={cn('min-w-0 rounded-md border p-3 break-words', ITEM_STYLE[kind])}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 text-base">
           {date === today ? 'Today' : formatDate(date)}, {formatTime(checkIn.createdAt)}
         </h3>
-        <span className="row">
+        <span className="flex flex-wrap gap-2">
           {checkIn.redFlag && <StatusBadge tone="danger">Red flag</StatusBadge>}
           {noteOnly ? (
             <StatusBadge tone="info">Note</StatusBadge>
@@ -74,20 +85,20 @@ function CheckInItem({
           )}
         </span>
       </div>
-      {about.length > 0 && <p className="muted">For: {about.join(', ')}</p>}
+      {about.length > 0 && <p className="mt-1 mb-0 text-sm text-muted-foreground">For: {about.join(', ')}</p>}
       {checkIn.redFlag && (
-        <p className="family-checkin__alert">
+        <p className={cn('mt-2 mb-0', CONCERN)}>
           {checkIn.answers?.fallDizzyOrChestPain
             ? 'Reported a fall, dizziness or chest pain.'
             : 'This check-in was flagged for attention.'}
         </p>
       )}
       {noteOnly ? null : skipped ? (
-        <p>The patient skipped the questions, so there are no answers.</p>
+        <p className="mt-2 mb-0">The patient skipped the questions, so there are no answers.</p>
       ) : checkIn.answers ? (
         <Answers answers={checkIn.answers} />
       ) : (
-        <p>No answers were saved.</p>
+        <p className="mt-2 mb-0">No answers were saved.</p>
       )}
       {checkIn.note && (
         <p className="mt-2 mb-0 whitespace-pre-line">
@@ -117,7 +128,10 @@ export function CheckInsCard({ now }: { now: Date }) {
             {recent.length} in the last 7 days: {flagged} red-flagged, {skipped} with the questions
             skipped{notesOnly > 0 && `, ${notesOnly} with only a note`}.
           </p>
-          <ul className="family-list" aria-label="Check-ins, newest first">
+          <ul
+            className="mb-3 grid list-none grid-cols-1 items-start gap-2 p-0 md:grid-cols-2"
+            aria-label="Check-ins, newest first"
+          >
             {shown.map((checkIn) => (
               <CheckInItem
                 key={checkIn.id}
@@ -128,7 +142,7 @@ export function CheckInsCard({ now }: { now: Date }) {
             ))}
           </ul>
           {preview.length < recent.length && (
-            <p className="family-more">
+            <p>
               <Button
                 variant="secondary"
                 aria-expanded={showAll}
@@ -140,7 +154,7 @@ export function CheckInsCard({ now }: { now: Date }) {
           )}
         </>
       )}
-      <p className="muted">
+      <p className="text-sm text-muted-foreground">
         Answers and notes are what the patient entered. Vitalyn does not assess them or give medical
         advice.
       </p>
