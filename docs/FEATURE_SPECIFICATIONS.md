@@ -14,12 +14,12 @@ The current phase turns the prototype into a public-facing website.
 
 | Work | Branch | Status |
 |---|---|---|
-| Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | In review |
-| Landing page | `feat/landing-page` | Not started |
-| Public accounts; demo data removed | `feat/public-accounts` | In review |
+| Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | Merged |
+| Landing page | `feat/landing-page` | In review |
+| Public accounts; demo data removed | `feat/public-accounts` | Merged |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
-| Patient companion screen and voice agent placeholder | `feat/patient-companion` | In review |
-| Apply the backend to the live Supabase project and Vercel | none (configuration) | Waits for review of the above ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
+| Patient companion screen and voice agent placeholder | `feat/patient-companion` | Merged |
+| Apply the backend to the live Supabase project and Vercel | none (configuration) | Migrations and Vercel variables done; settings and live testing remain ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
 ## 2. Requirements for this phase
 
@@ -104,7 +104,7 @@ docs/               this document and the organizer 3D viewer
 
 ### 5.1 UI foundation (`feat/ui-foundation`)
 
-**Status:** in review
+**Status:** merged
 
 - Tailwind CSS and shadcn/ui with the theme from section 3, and every package the other branches need.
 - Folder layout and routes from section 4, with a placeholder for each page still to be built.
@@ -123,18 +123,20 @@ Conventions for the other branches:
 
 ### 5.2 Landing page (`feat/landing-page`)
 
-**Status:** not started
+**Status:** in review
 
 - Hero that says what Vitalyn is and who it is for, with calls to sign up and sign in.
-- Sections: how it works, the smart pill organizer, the voice agent (coming soon), the family dashboard, what Vitalyn does not do.
-- At least two original cartoon-style illustrations of adults aged 65 or older using the organizer and phone, drawn as SVG React components.
-- Gentle background and scroll animations.
+- Sections: how it works, the smart pill organizer, the voice agent (coming soon), the family dashboard, what Vitalyn does not do, a closing call to action and a footer with the privacy link.
+- Three original cartoon-style illustrations of adults aged 65 or older using the organizer and phone, drawn as SVG React components. The organizer in them is projected from the dimensions in the CAD model.
+- Visitors can try the 14 compartments, switch between examples of planned check-ins and preview the dashboard. Previews are labelled "Example" or "Sample data".
+- Content fades in on scroll and a few shapes drift slowly, with a button to pause the drifting. Under `prefers-reduced-motion` nothing moves or fades.
+- Everything lives in `src/features/landing`. The level-one heading stays "Vitalyn", which the routing tests expect.
 
 **Done when:** the page reads correctly at 360px and desktop widths, all links work, and motion respects the reduced-motion setting.
 
 ### 5.3 Public accounts (`feat/public-accounts`)
 
-**Status:** in review
+**Status:** merged
 
 - Sign up with name, email, password, role (patient or family) and an acknowledgement of the limits in section 2; sign in and sign out. When Supabase asks for email confirmation, the website says so and can send the link again.
 - A patient makes an invite code under "My family" (`/patient/family`): single use, valid 30 minutes, replacing any earlier one. A family member without a patient is asked for a code on every family screen. One family account follows one patient; a patient can have several, sees their names and email addresses and can remove them.
@@ -173,7 +175,7 @@ Conventions for the other branches:
 
 ### 5.5 Patient companion (`feat/patient-companion`)
 
-**Status:** in review
+**Status:** merged
 
 - Phone-first screen for the organizer's phone stand: the dose due now, with the rest of today listed below and the existing corrections.
 - For a due dose the tap check-in comes first, so the fall, dizziness or chest pain question is on the main path. "Skip and show my medicine" is there at every step: the check-in never blocks medication. Once answered or skipped, it is not asked again for those doses.
