@@ -1,8 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { atLocalTime, doseId, SEED_IDS, type CheckInAnswers, type DataStore } from '../../data';
+import {
+  addCheckInNote,
+  atLocalTime,
+  doseId,
+  SEED_IDS,
+  type CheckInAnswers,
+  type DataStore,
+} from '../../data';
 import { createTestStore } from '../../data/testing';
 import {
+  latestCheckInFor,
   recordDoses,
   recordSkippedCheckIn,
   recordTakenLate,
@@ -158,5 +166,48 @@ describe('corrections', () => {
     expect(recordTakenLate(store, MORNING[0]!, atLocalTime('2026-03-11', '09:00'))).toBe(false);
     recordDoses(store, MORNING, 'skipped', NOW);
     expect(recordTakenLate(store, MORNING[0]!, at('11:00'))).toBe(false);
+  });
+});
+
+describe('a note about the doses', () => {
+  const withNote = () => {
+    const store = setUp();
+    const noteId = addCheckInNote(store, { note: 'Felt tired.', doseIds: MORNING }, NOW)!;
+    const note = () => newCheckIns(store).find((checkIn) => checkIn.id === noteId);
+    return { store, noteId, note };
+  };
+
+  it('does not count as a tap check-in', () => {
+    const { store } = withNote();
+    expect(latestCheckInFor(store.getState().checkIns, MORNING)).toBeUndefined();
+  });
+
+  it('does not stop a skipped check-in being recorded', () => {
+    const { store, noteId } = withNote();
+    recordSkippedCheckIn(store, MORNING, LATER);
+    expect(newCheckIns(store).filter((checkIn) => checkIn.id !== noteId)).toEqual([
+      expect.objectContaining({ skipped: true, doseIds: MORNING }),
+    ]);
+  });
+
+  it('is never turned into an answered check-in', () => {
+    const { store, noteId, note } = withNote();
+    const before = note();
+    const id = saveCheckInAnswers(store, { doseIds: MORNING, answers: FINE }, LATER);
+    expect(id).not.toBe(noteId);
+    expect(note()).toEqual(before);
+  });
+
+  it('is never linked to a dose', () => {
+    const { store } = withNote();
+    recordDoses(store, MORNING, 'taken', LATER);
+    for (const dose of doses(store)) expect(dose).not.toHaveProperty('checkInId');
+  });
+
+  it('written after the check-in does not hide it', () => {
+    const store = setUp();
+    const id = saveCheckInAnswers(store, { doseIds: MORNING, answers: FINE }, NOW);
+    addCheckInNote(store, { note: 'Felt tired.', doseIds: MORNING }, LATER);
+    expect(latestCheckInFor(store.getState().checkIns, MORNING)?.id).toBe(id);
   });
 });
