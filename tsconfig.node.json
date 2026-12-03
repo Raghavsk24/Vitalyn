@@ -12,8 +12,9 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "resolveJsonModule": true
   },
-  "include": ["vite.config.ts", "supabase/**/*.ts"],
+  "include": ["vite.config.ts", "supabase/**/*.ts", "synthetic-data/**/*.ts"],
   "exclude": ["supabase/functions/**/index.ts"]
 }
