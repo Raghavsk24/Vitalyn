@@ -82,6 +82,7 @@ export const toCheckInRow = (c: CheckIn): Row => ({
   skipped: c.skipped,
   answers: c.answers ?? null,
   red_flag: c.redFlag,
+  note: c.note ?? null,
 });
 
 const toCheckIn = (r: Row): CheckIn => ({
@@ -91,6 +92,7 @@ const toCheckIn = (r: Row): CheckIn => ({
   skipped: r.skipped as boolean,
   ...optional('answers', r.answers as CheckIn['answers'] | null),
   redFlag: r.red_flag as boolean,
+  ...optional('note', r.note as string | null),
 });
 
 const toAlert = (r: Row): Alert => ({

@@ -5,7 +5,7 @@ import {
   useAppData,
   type User,
 } from '../../data';
-import { Button, Card, Page, Placeholder, StatusBadge } from '../../ui';
+import { Button, Card, Page, Placeholder, StatusBadge } from '@/components';
 import { TakenLate, UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';

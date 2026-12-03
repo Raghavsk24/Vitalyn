@@ -10,7 +10,7 @@ export interface PlaceholderProps {
 /** Marks something that is not built yet, so nobody mistakes it for working. */
 export function Placeholder({ title, children }: PlaceholderProps) {
   return (
-    <Card title={title} className="placeholder">
+    <Card title={title} className="border-dashed">
       <p>
         <StatusBadge tone="info">Coming soon</StatusBadge>
       </p>

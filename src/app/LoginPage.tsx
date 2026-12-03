@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router';
 import { useAppData, useSession, useStore, type Role, type User } from '../data';
-import { Button, Card, Page } from '../ui';
+import { Button, Card, Page } from '@/components';
 import { HOME_PATH } from './paths';
 
 const ROLE_LABEL: Record<Role, string> = {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatDate, formatTime, useAppData, useStore, type Dose, type User } from '../../data';
-import { Button, Card, Page, StatusBadge } from '../../ui';
+import { Button, Card, Page, StatusBadge } from '@/components';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
 import { Organizer } from './Organizer';

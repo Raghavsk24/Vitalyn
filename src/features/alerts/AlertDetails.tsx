@@ -12,7 +12,7 @@ import {
   type DataStore,
   type IsoDateTime,
 } from '../../data';
-import { Button, StatusBadge, type Tone } from '../../ui';
+import { Button, StatusBadge, type Tone } from '@/components';
 
 export const ALERT_TYPES: Record<AlertType, { label: string; tone: Tone }> = {
   missed_dose: { label: 'Missed dose', tone: 'warning' },

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { DoseStatus } from '../data/types';
+import { Badge } from '@/components/ui/badge';
+import type { DoseStatus } from '@/data/types';
 import type { Tone } from './Card';
 
 const DOSE_STATUS: Record<DoseStatus, { label: string; tone: Tone }> = {
@@ -8,6 +9,14 @@ const DOSE_STATUS: Record<DoseStatus, { label: string; tone: Tone }> = {
   skipped: { label: 'Skipped', tone: 'warning' },
   missed: { label: 'Missed', tone: 'danger' },
 };
+
+const VARIANT = {
+  neutral: 'outline',
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  danger: 'danger',
+} as const;
 
 export type StatusBadgeProps =
   | { status: DoseStatus; tone?: never; children?: ReactNode }
@@ -20,8 +29,8 @@ export type StatusBadgeProps =
 export function StatusBadge({ status, tone, children }: StatusBadgeProps) {
   const preset = status ? DOSE_STATUS[status] : undefined;
   return (
-    <span className={`badge badge--${preset?.tone ?? tone ?? 'neutral'}`}>
+    <Badge variant={VARIANT[preset?.tone ?? tone ?? 'neutral']} className="whitespace-normal">
       {children ?? preset?.label}
-    </span>
+    </Badge>
   );
 }

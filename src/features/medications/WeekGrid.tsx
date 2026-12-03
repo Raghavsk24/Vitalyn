@@ -1,5 +1,5 @@
 import { formatDate, formatTime, SLOTS, type Dose } from '../../data';
-import { Card, StatusBadge } from '../../ui';
+import { Card, StatusBadge } from '@/components';
 import { SLOT_LABELS } from './labels';
 import { buildWeek } from './schedule';
 

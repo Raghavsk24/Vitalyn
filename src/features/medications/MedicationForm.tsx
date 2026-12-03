@@ -7,7 +7,7 @@ import {
   WEEKDAY_NAMES,
   type SlotTimes,
 } from '../../data';
-import { Button } from '../../ui';
+import { Button } from '@/components';
 import { SLOT_LABELS } from './labels';
 import { ALL_DAYS, type MedicationErrors, type MedicationInput } from './schedule';
 

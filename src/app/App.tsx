@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes } from 'react-router';
 import { DataProvider, useCurrentUser, type DataStore, type SessionStorageLike } from '../data';
 import { AlertsPage, AlertsRuntime } from '../features/alerts';
 import { MedicationsPage, MedicationsRuntime } from '../features/medications';
@@ -6,6 +6,7 @@ import { PatientPage } from '../features/patient';
 import { AppShell } from './AppShell';
 import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
 import { LoginPage } from './LoginPage';
+import { publicRoutes } from './publicRoutes';
 import { RequireRole } from './RequireRole';
 
 /** Background work of the features, mounted once whenever someone is signed in. */
@@ -26,20 +27,24 @@ export function AppRoutes() {
     <>
       <Runtimes />
       <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<LoginPage />} />
-          <Route element={<RequireRole role="patient" />}>
-            <Route path="patient" element={<PatientPage />} />
-          </Route>
-          <Route element={<RequireRole role="family" />}>
-            <Route path="family" element={<FamilyLayout />}>
-              <Route index element={<FamilyDashboardRoute />} />
-              <Route path="medications" element={<MedicationsPage />} />
-              <Route path="alerts" element={<AlertsPage />} />
-            </Route>
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
+        {publicRoutes({
+          shell: <AppShell />,
+          login: <LoginPage />,
+          children: (
+            <>
+              <Route element={<RequireRole role="patient" />}>
+                <Route path="patient" element={<PatientPage />} />
+              </Route>
+              <Route element={<RequireRole role="family" />}>
+                <Route path="family" element={<FamilyLayout />}>
+                  <Route index element={<FamilyDashboardRoute />} />
+                  <Route path="medications" element={<MedicationsPage />} />
+                  <Route path="alerts" element={<AlertsPage />} />
+                </Route>
+              </Route>
+            </>
+          ),
+        })}
       </Routes>
     </>
   );

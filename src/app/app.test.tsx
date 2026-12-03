@@ -12,6 +12,12 @@ const mounts = vi.hoisted(() => ({ alerts: 0, medications: 0 }));
 
 vi.mock('../features/patient', () => ({ PatientPage: () => <h1>fake patient</h1> }));
 vi.mock('../features/family', () => ({ FamilyDashboardPage: () => <h1>fake dashboard</h1> }));
+vi.mock('../features/health', () => ({ HealthSection: () => <p>fake health</p> }));
+vi.mock('../features/landing', () => ({ LandingPage: () => <h1>fake landing</h1> }));
+vi.mock('../features/auth', () => ({
+  SignUpPage: () => <h1>fake sign up</h1>,
+  PrivacyPage: () => <h1>fake privacy</h1>,
+}));
 vi.mock('../features/medications', () => ({
   MedicationsPage: () => <h1>fake medications</h1>,
   MedicationsRuntime: function FakeRuntime() {
@@ -58,7 +64,7 @@ describe('mock sign-in', () => {
     ['Rose Sample', '/patient', 'fake patient'],
     ['Daniel Sample', '/family', 'fake dashboard'],
   ])('signs in %s and shows their home screen', async (name, expectedPath, title) => {
-    const { actions } = renderApp();
+    const { actions } = renderApp({ route: '/login' });
     expect(heading('Sign in')).toBeInTheDocument();
     await actions.click(screen.getByRole('button', { name: `Continue as ${name}` }));
     expect(path()).toBe(expectedPath);
@@ -69,21 +75,60 @@ describe('mock sign-in', () => {
   it('signs out back to the sign-in screen', async () => {
     const { actions } = renderApp({ userId: SEED_IDS.family, route: '/family/alerts' });
     await actions.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(path()).toBe('/');
+    expect(path()).toBe('/login');
     expect(heading('Sign in')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 });
 
+describe('public pages', () => {
+  const PAGES: [string, string][] = [
+    ['/', 'fake landing'],
+    ['/signup', 'fake sign up'],
+    ['/privacy', 'fake privacy'],
+  ];
+
+  it.each(PAGES)('shows %s to a signed-out visitor', (route, title) => {
+    renderApp({ route });
+    expect(path()).toBe(route);
+    expect(heading(title)).toBeInTheDocument();
+  });
+
+  it.each(PAGES)('shows %s to someone signed in', (route, title) => {
+    renderApp({ route, userId: SEED_IDS.patient });
+    expect(heading(title)).toBeInTheDocument();
+  });
+
+  it('shows the landing page without the app shell', () => {
+    renderApp({ route: '/', userId: SEED_IDS.family });
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('sends an unknown address to the landing page', () => {
+    renderApp({ route: '/nowhere' });
+    expect(path()).toBe('/');
+  });
+});
+
 describe('role guard', () => {
-  it.each(['/patient', '/family', '/family/medications', '/family/alerts', '/nowhere'])(
+  it.each(['/patient', '/family', '/family/medications', '/family/alerts'])(
     'sends a signed-out visitor from %s to sign-in',
     (route) => {
       renderApp({ route });
-      expect(path()).toBe('/');
+      expect(path()).toBe('/login');
       expect(heading('Sign in')).toBeInTheDocument();
     },
   );
+
+  it.each<[string, string]>([
+    ['/patient', SEED_IDS.patient],
+    ['/family', SEED_IDS.family],
+  ])('marks %s with its role for screen sizing', (route, userId) => {
+    renderApp({ route, userId });
+    const screenRoot = screen.getByRole('main').firstElementChild;
+    expect(screenRoot).toHaveAttribute('data-screen', route.slice(1));
+  });
 
   it.each(['/family', '/family/medications', '/family/alerts'])(
     'keeps a patient out of %s',
@@ -101,7 +146,7 @@ describe('role guard', () => {
 
   it('treats an unknown stored user as signed out', () => {
     renderApp({ userId: 'user-deleted', route: '/patient' });
-    expect(path()).toBe('/');
+    expect(path()).toBe('/login');
   });
 });
 
@@ -110,6 +155,7 @@ describe('family layout', () => {
     const { actions } = renderApp({ userId: SEED_IDS.family, route: '/family' });
     const tab = (name: string) => screen.getByRole('link', { name });
     expect(screen.getByText('fake banner')).toBeInTheDocument();
+    expect(screen.getByText('fake health')).toBeInTheDocument();
     expect(tab('Dashboard')).toHaveAttribute('aria-current', 'page');
 
     await actions.click(tab('Medications'));
@@ -145,7 +191,7 @@ describe('feature runtimes', () => {
 
 describe('shell', () => {
   it.each<[string, string | null]>([
-    ['/', null],
+    ['/login', null],
     ['/patient', SEED_IDS.patient],
     ['/family', SEED_IDS.family],
   ])('shows the prototype notice on %s', (route, userId) => {

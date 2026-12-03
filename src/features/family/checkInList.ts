@@ -4,6 +4,9 @@ import { windowStart } from './adherence';
 /** How many check-ins are listed before "Show all". */
 export const PREVIEW_COUNT = 5;
 
+/** A note without answers: nothing was asked, so nothing counts as skipped. */
+export const isNoteOnly = (checkIn: CheckIn) => checkIn.skipped && Boolean(checkIn.note);
+
 /** The check-ins of the seven-day window, newest first. Returns a new array. */
 export function recentCheckIns(checkIns: readonly CheckIn[], now: Date): CheckIn[] {
   const start = windowStart(now);

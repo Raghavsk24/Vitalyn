@@ -1,5 +1,5 @@
 import { formatDate, useAppData } from '../../data';
-import { Card, StatusBadge } from '../../ui';
+import { Card, StatusBadge } from '@/components';
 import { recordedCount, sevenDayAdherence, type DayAdherence } from './adherence';
 
 const doses = (count: number) => (count === 1 ? 'dose' : 'doses');

@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useStore, type Feeling, type User } from '../../data';
-import { Button, Card, Page } from '../../ui';
+import { Button, Card, Page } from '@/components';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { recordSkippedCheckIn, saveCheckInAnswers } from './records';
 import type { DoseGroup } from './schedule';
