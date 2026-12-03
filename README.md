@@ -9,3 +9,11 @@ Vitalyn's IoT software enables remote monitoring of a patient's physical health 
 2. **Voice Agent:** A voice agent asks the patient a set of critical questions before they take their pills to track their mental aptitude and physical health. It documents critical details and notifies family members through a dashboard. The smart pill dispenser is only unlocked after the patient answers the voice agent. Mental aptitude tests are given weekly and progress checks are taken daily around the same time a patient takes their pills
 
 3. **Smart Pill Dispenser:** A smart pill dispenser sorts what day and times a patient has to take their pills. The pills are locked by the software until the patient answers a voice agent. When a patient misses their pills, they're family member's are notified. 
+
+## Running on Supabase
+
+1. Apply the files in `supabase/migrations/` to a Supabase project, in order.
+2. Create users, then add their `profiles` and `care_links` rows server side.
+3. Copy `.env.example` to `.env.local`, fill in the project URL and publishable key, and run `npm run dev`.
+
+Without `.env.local` the website runs as an offline demo in the browser.

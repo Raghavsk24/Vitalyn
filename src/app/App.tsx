@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { DataProvider, useCurrentUser, type DataStore } from '../data';
+import { DataProvider, useCurrentUser, type DataStore, type SessionStorageLike } from '../data';
 import { AlertsPage, AlertsRuntime } from '../features/alerts';
 import { MedicationsPage, MedicationsRuntime } from '../features/medications';
 import { PatientPage } from '../features/patient';
@@ -45,9 +45,15 @@ export function AppRoutes() {
   );
 }
 
-export function App({ store }: { store: DataStore }) {
+export interface AppProps {
+  store: DataStore;
+  /** Where the signed-in user is kept; defaults to this tab's session storage. */
+  sessionStorage?: SessionStorageLike;
+}
+
+export function App({ store, sessionStorage }: AppProps) {
   return (
-    <DataProvider store={store}>
+    <DataProvider store={store} sessionStorage={sessionStorage}>
       <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>

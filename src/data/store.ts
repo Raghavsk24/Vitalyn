@@ -3,6 +3,8 @@ import type { AppData } from './types';
 import { parseAppData } from './validate';
 
 export interface DataStore {
+  /** True when the data lives on a server, behind a real sign-in. */
+  readonly remote?: boolean;
   /**
    * Current snapshot. The same object is returned until the data changes, so it
    * is safe for `useSyncExternalStore`. It is deeply frozen: change data only
@@ -33,7 +35,7 @@ interface Backend {
   watch(onChange: () => void): () => void;
 }
 
-function deepFreeze<T>(value: T): T {
+export function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null) {
     Object.values(value).forEach(deepFreeze);
     Object.freeze(value);
