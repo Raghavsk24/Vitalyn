@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { AlertsBanner } from '@/features/alerts';
 import { FamilyDashboardPage } from '@/features/family';
+import { HealthSection } from '@/features/health';
 import { cn } from '@/lib/utils';
 
 const TABS = [
@@ -39,6 +40,7 @@ export function FamilyDashboardRoute() {
     <>
       <AlertsBanner />
       <FamilyDashboardPage />
+      <HealthSection />
     </>
   );
 }

@@ -205,7 +205,7 @@ describe('recent check-ins', () => {
 });
 
 describe('placeholders', () => {
-  it.each(['Health data', '3D-printed pill organizer'])('labels %s as not built', (name) => {
+  it.each(['3D-printed pill organizer'])('labels %s as not built', (name) => {
     renderDashboard();
     expect(card(name)).toHaveTextContent('Coming soon');
   });
