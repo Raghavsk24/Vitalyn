@@ -52,30 +52,34 @@ export function AlertDetails({ alert }: { alert: Alert }) {
     alert.type === 'missed_dose' ? doses.find((item) => item.id === alert.sourceId) : undefined;
 
   return (
-    <div className="alert-item">
-      <p>
-        <StatusBadge tone={type.tone}>{type.label}</StatusBadge>
+    <div className="flex min-w-0 flex-col items-start gap-1 break-words">
+      <StatusBadge tone={type.tone}>{type.label}</StatusBadge>
+      <p id={messageId} className="m-0 font-semibold">
+        {alert.message}
       </p>
-      <p id={messageId}>
-        <strong>{alert.message}</strong>
-      </p>
-      <p className="muted">
+      <p className="m-0 text-sm text-muted-foreground">
         {dose && <>Due {formatDateTime(dose.dueAt)}. </>}
         Alert raised {formatDateTime(alert.createdAt)}.
       </p>
-      {dose?.correction && <p>{describeCorrection(dose)}</p>}
-      <p>
+      {dose?.correction && <p className="m-0 text-sm">{describeCorrection(dose)}</p>}
+      <p className="m-0 text-sm">
         {callSummary(alert)}
-        {alert.call?.detail && <span className="alert-item__detail">{alert.call.detail}</span>}
+        {alert.call?.detail && (
+          <span className="block text-muted-foreground">{alert.call.detail}</span>
+        )}
       </p>
       {alert.acknowledgedAt ? (
-        <p className="muted">Acknowledged {formatDateTime(alert.acknowledgedAt)}.</p>
-      ) : (
-        <p>
-          <Button aria-describedby={messageId} onClick={() => acknowledgeAlert(store, alert.id)}>
-            Acknowledge
-          </Button>
+        <p className="m-0 text-sm text-muted-foreground">
+          Acknowledged {formatDateTime(alert.acknowledgedAt)}.
         </p>
+      ) : (
+        <Button
+          className="mt-1"
+          aria-describedby={messageId}
+          onClick={() => acknowledgeAlert(store, alert.id)}
+        >
+          Acknowledge
+        </Button>
       )}
     </div>
   );

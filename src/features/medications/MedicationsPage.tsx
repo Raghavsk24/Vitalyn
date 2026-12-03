@@ -11,7 +11,6 @@ import {
 import { Button, Card, Page } from '@/components';
 import { MedicationForm } from './MedicationForm';
 import { editButtonId, MedicationItem, removeButtonId, toggleButtonId } from './MedicationItem';
-import './medications.css';
 import {
   ALL_DAYS,
   addMedication,
@@ -118,11 +117,11 @@ export function MedicationsPage() {
   };
 
   const renderList = (list: Medication[]) => (
-    <ul className="med-list">
+    <ul className="m-0 list-none divide-y p-0">
       {list.map((medication) =>
         mode.kind === 'edit' && mode.id === medication.id ? (
-          <li key={medication.id}>
-            <h3 className="med-name">Edit {medication.name}</h3>
+          <li key={medication.id} className="py-3 first:pt-0 last:pb-0">
+            <h3 className="break-words">Edit {medication.name}</h3>
             <MedicationForm
               label={`Edit ${medication.name}`}
               initial={{
@@ -161,7 +160,8 @@ export function MedicationsPage() {
       title="Medications"
       description={patient ? `The medication schedule for ${patient.name}.` : undefined}
     >
-      <p role="status" className="med-status">
+      {/* Stays in the page so it is announced, without leaving a gap while empty. */}
+      <p role="status" className="m-0 font-semibold empty:-mt-4">
         {message}
       </p>
 
@@ -185,7 +185,7 @@ export function MedicationsPage() {
       )}
 
       <Card title="Current medications">
-        {current.length === 0 ? <p>No current medications.</p> : renderList(current)}
+        {current.length === 0 ? <p>No current medications. Use "Add a medication" to start a schedule.</p> : renderList(current)}
       </Card>
 
       {stopped.length > 0 && <Card title="Stopped medications">{renderList(stopped)}</Card>}

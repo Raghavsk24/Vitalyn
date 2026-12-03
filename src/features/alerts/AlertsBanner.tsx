@@ -1,7 +1,6 @@
 import { useAppData } from '../../data';
 import { ButtonLink, Card } from '@/components';
 import { AlertDetails, compareByAge } from './AlertDetails';
-import './alerts.css';
 
 /** How many alerts the dashboard lists before pointing to the alerts page. */
 export const BANNER_LIMIT = 3;
@@ -21,15 +20,15 @@ export function AlertsBanner() {
   return (
     <>
       {/* Always present, so screen readers announce an alert that arrives later. */}
-      <p role="status" className="visually-hidden">
+      <p role="status" className="sr-only">
         {count > 0 ? title : ''}
       </p>
       {count > 0 && (
-        <Card title={title} tone="danger">
-          <p>Phone calls are mocked: no real call is placed.</p>
-          <ul className="alert-list alert-list--divided">
+        <Card title={title} tone="danger" className="mb-4">
+          <p className="text-sm">Phone calls are mocked: no real call is placed.</p>
+          <ul className="mb-3 flex list-none flex-col divide-y divide-input p-0">
             {open.slice(0, BANNER_LIMIT).map((alert) => (
-              <li key={alert.id}>
+              <li key={alert.id} className="py-2 first:pt-0 last:pb-0">
                 <AlertDetails alert={alert} />
               </li>
             ))}

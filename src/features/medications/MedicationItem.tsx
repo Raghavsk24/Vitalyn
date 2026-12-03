@@ -33,20 +33,20 @@ export function MedicationItem({
   const { id, name, instructions, days, slots, active } = medication;
   const toggleLabel = active ? 'Stop' : 'Start again';
   return (
-    <li>
-      <h3 className="med-name">{name}</h3>
+    <li className="py-3 first:pt-0 last:pb-0">
+      <h3 className="mb-1 break-words">{name}</h3>
       {!active && (
-        <p>
+        <p className="mb-1">
           <StatusBadge tone="neutral">Stopped</StatusBadge>
         </p>
       )}
-      <p className="med-instructions">{instructions}</p>
-      <p className="muted">
+      <p className="mb-1 break-words whitespace-pre-line">{instructions}</p>
+      <p className="mb-2 text-sm text-muted-foreground">
         {describeDays(days)}. {describeSlots(slots)}.
       </p>
       {confirming ? (
         <div
-          className="med-confirm"
+          className="rounded-md border-2 border-destructive bg-danger p-3"
           role="group"
           aria-labelledby={`${confirmId}-question`}
           aria-describedby={`${confirmId}-effect`}
@@ -58,7 +58,7 @@ export function MedicationItem({
             It leaves this list and its upcoming doses are deleted. Past doses, including any already
             due, stay in the history.
           </p>
-          <div className="row">
+          <div className="flex flex-wrap gap-3">
             <Button variant="danger" onClick={onRemove}>
               Yes, remove
             </Button>
@@ -68,7 +68,7 @@ export function MedicationItem({
           </div>
         </div>
       ) : (
-        <div className="row">
+        <div className="flex flex-wrap gap-2">
           {/* Each spoken name starts with the visible text and says which medication. */}
           <Button
             id={editButtonId(id)}

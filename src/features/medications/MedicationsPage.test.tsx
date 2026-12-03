@@ -201,7 +201,7 @@ describe('MedicationsPage', () => {
       draft.medications = [];
       draft.doses = [];
     });
-    expect(screen.getByText('No current medications.')).toBeInTheDocument();
+    expect(screen.getByText(/^No current medications\./)).toBeInTheDocument();
     expect(within(card('Next 7 days')).getAllByText('No dose')).toHaveLength(14);
   });
 });
