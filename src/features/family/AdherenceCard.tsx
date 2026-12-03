@@ -2,6 +2,8 @@ import { formatDate, useAppData } from '../../data';
 import { Card, StatusBadge } from '@/components';
 import { recordedCount, sevenDayAdherence, type DayAdherence } from './adherence';
 
+const NOTE = 'block font-normal text-muted-foreground';
+
 const doses = (count: number) => (count === 1 ? 'dose' : 'doses');
 
 /** The part of a day that is not in the three outcome columns, in words. */
@@ -19,10 +21,10 @@ function DayRow({ day, isToday }: { day: DayAdherence; isToday: boolean }) {
   const empty = recordedCount(day) === 0 && !open;
   return (
     <tr>
-      <th scope="row">
+      <th scope="row" className="font-semibold">
         {isToday ? 'Today' : formatDate(day.date)}
-        {open && <span className="family-days__note muted">{open}</span>}
-        {empty && <span className="family-days__note muted">No doses scheduled</span>}
+        {open && <span className={NOTE}>{open}</span>}
+        {empty && <span className={NOTE}>No doses scheduled</span>}
       </th>
       <td>{day.taken}</td>
       <td>{day.skipped}</td>
@@ -40,11 +42,11 @@ export function AdherenceCard({ now }: { now: Date }) {
         <p>No doses have been recorded in the last 7 days, so there is no percentage.</p>
       ) : (
         <p>
-          <strong className="family-percent">{percent}%</strong> marked taken ({totals.taken} of{' '}
+          <strong className="text-3xl">{percent}%</strong> marked taken ({totals.taken} of{' '}
           {recorded} recorded {doses(recorded)}).
         </p>
       )}
-      <ul className="row family-totals" aria-label="Seven-day totals">
+      <ul className="mb-3 flex list-none flex-wrap gap-2 p-0" aria-label="Seven-day totals">
         <li>
           <StatusBadge status="taken">Taken: {totals.taken}</StatusBadge>
         </li>
@@ -61,9 +63,9 @@ export function AdherenceCard({ now }: { now: Date }) {
           not counted yet.
         </p>
       )}
-      <div className="table-scroll">
-        <table className="family-days">
-          <caption className="visually-hidden">Doses by day, today first</caption>
+      <div className="overflow-x-auto">
+        <table className="mb-3 text-sm [&_td]:px-1! [&_th]:px-1!">
+          <caption className="sr-only">Doses by day, today first</caption>
           <thead>
             <tr>
               <th scope="col">Day</th>
@@ -79,7 +81,7 @@ export function AdherenceCard({ now }: { now: Date }) {
           </tbody>
         </table>
       </div>
-      <p className="muted">
+      <p className="text-sm text-muted-foreground">
         Covers today and the 6 days before. The percentage is doses marked taken divided by doses
         marked taken, skipped or missed. Doses with nothing recorded, including those not due yet,
         are left out.
