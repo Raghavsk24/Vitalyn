@@ -14,7 +14,7 @@ The current phase turns the prototype into a public-facing website.
 
 | Work | Branch | Status |
 |---|---|---|
-| Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | In progress |
+| Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | In review |
 | Landing page | `feat/landing-page` | Not started |
 | Public accounts; demo data removed | `feat/public-accounts` | Not started |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
@@ -104,11 +104,19 @@ docs/               this document and the organizer 3D viewer
 
 ### 5.1 UI foundation (`feat/ui-foundation`)
 
-**Status:** in progress
+**Status:** in review
 
 - Tailwind CSS and shadcn/ui with the theme from section 3, and every package the other branches need.
 - Folder layout and routes from section 4, with a placeholder for each page still to be built.
 - Shared components of the first phase rebuilt on shadcn/ui so existing screens keep working.
+
+Conventions for the other branches:
+
+- Theme tokens and global styles live in `src/index.css`. Its first-phase class names and `--color-*` variables exist only for screens not yet moved to Tailwind.
+- shadcn/ui is in `@/components/ui`; the app-level `Page`, `Card`, `Button`, `ButtonLink`, `StatusBadge` and `Placeholder` are in `@/components`.
+- Screens inside the app shell get default heading, paragraph and plain list styles, which utility classes override. The landing page is outside the shell.
+- Patient routes get 18px text and 48px shadcn/ui controls automatically.
+- The landing, sign-up and privacy pages also run on Supabase before anyone signs in, when there is no data store, so they must not use the data hooks unless the routing changes.
 
 **Done when:** tests and the build pass, existing screens still work, and the other four branches can be built without editing shared files.
 
