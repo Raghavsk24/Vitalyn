@@ -150,7 +150,10 @@ function SignUpForm({ accounts }: { accounts: Accounts }) {
               </span>
               <RadioGroup
                 value={role}
-                onValueChange={(value) => setRole(value as Role)}
+                onValueChange={(value) => {
+                  setRole(value as Role);
+                  setErrors((found) => ({ ...found, role: undefined }));
+                }}
                 aria-labelledby={`${id}-role`}
                 aria-describedby={errors.role ? `${id}-role-error` : undefined}
                 required
@@ -190,7 +193,10 @@ function SignUpForm({ accounts }: { accounts: Accounts }) {
                 <Checkbox
                   className="size-6 bg-background"
                   checked={accepted}
-                  onCheckedChange={(value) => setAccepted(value === true)}
+                  onCheckedChange={(value) => {
+                    setAccepted(value === true);
+                    setErrors((found) => ({ ...found, limits: undefined }));
+                  }}
                   aria-invalid={errors.limits ? true : undefined}
                   aria-describedby={errors.limits ? `${id}-limits-error` : undefined}
                   required

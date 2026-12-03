@@ -10,8 +10,9 @@ const TABS = [
 ];
 
 export function PatientLayout() {
+  // The patient view is used on a phone: one column, as wide as the screens in it.
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
       <SectionTabs label="Patient" tabs={TABS} />
       <Outlet />
     </div>
@@ -25,12 +26,14 @@ export function PatientHomeRoute() {
     <div className="flex flex-col gap-4">
       <PatientPage />
       {!hasFamily && (
-        <p className="m-0 rounded-md border bg-muted p-3">
-          No family member is linked yet. Family can add your medicines and see how you are doing.{' '}
+        <div className="rounded-md border bg-muted px-3 pt-3">
+          <p className="m-0">
+            No family member is linked yet. Family can add your medicines and see how you are doing.
+          </p>
           <Link className="inline-flex min-h-12 items-center underline" to={PATIENT_FAMILY_PATH}>
             Invite family
           </Link>
-        </p>
+        </div>
       )}
     </div>
   );

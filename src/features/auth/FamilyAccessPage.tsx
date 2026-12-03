@@ -68,8 +68,11 @@ function InviteCard({ family }: { family: LinkedFamily[] | undefined }) {
   const [busy, setBusy] = useState(false);
 
   const used = !!invite && !!family?.some((member) => !invite.members.includes(member.id));
+  // Removing someone cancels any open code.
+  const cancelled =
+    !!invite && !!family && invite.members.some((id) => !family.some((member) => member.id === id));
   const expired = !!invite && Date.parse(invite.expiresAt) <= now.getTime();
-  const open = invite && !used && !expired ? invite : undefined;
+  const open = invite && !used && !cancelled && !expired ? invite : undefined;
 
   const attempt = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -106,7 +109,10 @@ function InviteCard({ family }: { family: LinkedFamily[] | undefined }) {
         </p>
         <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
           {used && <p className="m-0">Your code was used. Check the list below.</p>}
-          {!used && expired && <p className="m-0">That code has expired.</p>}
+          {!used && cancelled && (
+            <p className="m-0">Removing someone cancelled your code. Create a new one.</p>
+          )}
+          {!used && !cancelled && expired && <p className="m-0">That code has expired.</p>}
           {open && (
             <div className="rounded-md border border-primary bg-accent p-3 text-center">
               <p className="m-0">Your invite code</p>

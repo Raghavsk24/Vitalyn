@@ -119,6 +119,11 @@ function WithAccounts({ backend }: { backend: AccountBackend }) {
 
   useEffect(() => backend.accounts.onSessionChange(setUserId), [backend]);
 
+  // Signing in or out leads to another screen, which starts at its top.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [userId]);
+
   if (userId === undefined) return <p role="status">Loading…</p>;
   if (userId === null) return <SignedOut />;
   return <SignedIn key={userId} backend={backend} userId={userId} />;

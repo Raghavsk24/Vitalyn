@@ -72,10 +72,14 @@ describe('a new patient and family member', () => {
     await signIn('Ada');
     await follow('My family');
     expect(await screen.findByText('ben@example.test')).toBeInTheDocument();
+    await click('Create invite code');
+    await screen.findByTestId('invite-code');
     await click('Remove Ben');
     const dialog = await screen.findByRole('alertdialog');
     await actions.click(within(dialog).getByRole('button', { name: 'Remove' }));
     expect(await screen.findByText('Nobody. No family member is linked.')).toBeInTheDocument();
+    expect(screen.queryByTestId('invite-code')).not.toBeInTheDocument();
+    expect(screen.getByText(/Removing someone cancelled your code/)).toBeInTheDocument();
 
     await click('Sign out');
     await signIn('Ben');
