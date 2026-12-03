@@ -1,5 +1,5 @@
-import { formatTime, useAppData, type User } from '../../data';
 import { Button, Card, Page } from '@/components';
+import { formatTime, useAppData, type User } from '@/data';
 import { UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
@@ -44,7 +44,7 @@ export function Confirmation({ group, result, contacts, emergency, onDone }: Con
       <Button block onClick={onDone}>
         Done
       </Button>
-      <p>Tapped by mistake? You can undo this for {UNDO_MINUTES} minutes.</p>
+      <p className="mb-0">Tapped by mistake? You can undo this for {UNDO_MINUTES} minutes.</p>
       <UndoButton doseIds={result.doseIds} label="Undo" onUndone={onDone} />
     </Page>
   );

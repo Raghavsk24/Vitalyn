@@ -1,5 +1,6 @@
-import type { User } from '../../data';
 import { Card } from '@/components';
+import type { User } from '@/data';
+import { CallLinks } from './CallLinks';
 
 export interface EmergencyAdviceProps {
   /** Family members with a phone number. */
@@ -15,21 +16,10 @@ export function EmergencyAdvice({ contacts, announce }: EmergencyAdviceProps) {
       <p>
         <strong>You reported a fall, dizziness or chest pain. Call 911 or someone nearby.</strong>
       </p>
-      <div className="stack">
-        <a className="button button--danger button--block" href="tel:911">
-          Call 911
-        </a>
-        {contacts.map((contact) => (
-          <a
-            key={contact.id}
-            className="button button--secondary button--block"
-            href={`tel:${contact.phone}`}
-          >
-            Call {contact.name} (family)
-          </a>
-        ))}
-        <p>This website cannot call for help by itself. You can still see your medicine.</p>
-      </div>
+      <CallLinks contacts={contacts} />
+      <p className="mt-3">
+        This website cannot call for help by itself. You can still see your medicine.
+      </p>
     </Card>
   );
 }

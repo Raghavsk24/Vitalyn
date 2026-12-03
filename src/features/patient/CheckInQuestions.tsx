@@ -1,6 +1,8 @@
 import { useId, useState, type FormEvent } from 'react';
-import { useStore, type Feeling, type User } from '../../data';
 import { Button, Card, Page } from '@/components';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Textarea } from '@/components/ui/textarea';
+import { useStore, type Feeling, type User } from '@/data';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { recordSkippedCheckIn, saveCheckInAnswers } from './records';
 import type { DoseGroup } from './schedule';
@@ -36,26 +38,33 @@ interface QuestionProps<T> {
 /** One question with its answers as large radio buttons. */
 function Question<T>({ question, options, value, onChange }: QuestionProps<T>) {
   const heading = useScreenFocus<HTMLHeadingElement>();
-  const name = useId();
+  const id = useId();
+  const chosen = options.find((option) => option.value === value);
   return (
-    <fieldset className="stack patient-question">
-      <legend>
-        <h2 ref={heading} tabIndex={-1}>
-          {question}
-        </h2>
-      </legend>
-      {options.map((option) => (
-        <label key={option.label} className="choice">
-          <input
-            type="radio"
-            name={name}
-            checked={value === option.value}
-            onChange={() => onChange(option.value)}
-          />
-          {option.label}
-        </label>
-      ))}
-    </fieldset>
+    <div>
+      <h2 id={id} ref={heading} tabIndex={-1}>
+        {question}
+      </h2>
+      <RadioGroup
+        aria-labelledby={id}
+        className="gap-2"
+        value={chosen?.label ?? ''}
+        onValueChange={(label) => {
+          const option = options.find((candidate) => candidate.label === label);
+          if (option) onChange(option.value);
+        }}
+      >
+        {options.map((option) => (
+          <label
+            key={option.label}
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-input bg-card px-3 py-2 has-data-[state=checked]:border-navy has-data-[state=checked]:bg-info"
+          >
+            <RadioGroupItem value={option.label} className="size-6 bg-card" />
+            {option.label}
+          </label>
+        ))}
+      </RadioGroup>
+    </div>
   );
 }
 
@@ -63,12 +72,18 @@ function Struggles({ value, onChange }: { value: string; onChange: (value: strin
   const heading = useScreenFocus<HTMLHeadingElement>();
   const id = useId();
   return (
-    <div className="stack">
+    <div>
       <h2 ref={heading} tabIndex={-1}>
         <label htmlFor={id}>Is anything hard for you right now?</label>
       </h2>
-      <p className="muted">You can leave this empty.</p>
-      <textarea id={id} rows={4} value={value} onChange={(event) => onChange(event.target.value)} />
+      <p className="text-muted-foreground">You can leave this empty.</p>
+      <Textarea
+        id={id}
+        rows={4}
+        className="field-sizing-fixed text-base"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </div>
   );
 }
@@ -173,7 +188,7 @@ export function CheckInQuestions({
   return (
     <Page title="Check-in" description={`Question ${index + 1} of ${STEPS.length}`}>
       {step !== 'safety' && advice}
-      <form className="stack" onSubmit={next} noValidate>
+      <form className="flex flex-col gap-2" onSubmit={next} noValidate>
         {step === 'feeling' && (
           <Question
             key={step}
@@ -208,7 +223,7 @@ export function CheckInQuestions({
             <p>Choose an answer, or skip to your medicine.</p>
           </Card>
         )}
-        <Button type="submit" block>
+        <Button type="submit" block className="mt-2">
           {step === 'struggles' ? 'Save and show my medicine' : 'Next'}
         </Button>
         <Button variant="secondary" block onClick={skip}>
