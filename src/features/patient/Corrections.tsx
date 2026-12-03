@@ -1,8 +1,9 @@
 /** Lets the patient fix a record. Nothing here ever suggests taking medicine. */
 import { useEffect, useRef, useState } from 'react';
-import { formatTime, useStore, type Dose } from '../../data';
+import { formatTime, useStore, type Dose } from '@/data';
 import { Button } from '@/components';
 import { recordTakenLate, undoDoses, UNDO_MINUTES } from './records';
+import { NOT_SAVED } from './text';
 
 interface UndoButtonProps {
   doseIds: readonly string[];
@@ -19,7 +20,7 @@ export function UndoButton({ doseIds, label, onUndone }: UndoButtonProps) {
       else setMessage(`It can only be undone for ${UNDO_MINUTES} minutes. Tell your family.`);
     } catch (error) {
       console.error('The record could not be undone.', error);
-      setMessage('That could not be saved. Please try again, or tell your family.');
+      setMessage(NOT_SAVED);
     }
   };
   return (
@@ -65,15 +66,15 @@ export function TakenLate({ dose, onSaved }: { dose: Dose; onSaved: () => void }
     );
   }
   return (
-    <div className="stack">
-      <p ref={question} tabIndex={-1}>
+    <div className="flex flex-col gap-2">
+      <p ref={question} tabIndex={-1} className="mb-0">
         <strong>
           Only record this if you have already swallowed {dose.medicationName}. Do not take any
           medicine now.
         </strong>
       </p>
-      {failed && <p role="alert">That could not be saved. Please try again, or tell your family.</p>}
-      <Button block onClick={save}>
+      {failed && <p role="alert">{NOT_SAVED}</p>}
+      <Button variant="secondary" block onClick={save}>
         Yes, I had already taken it
       </Button>
       <Button variant="secondary" block onClick={() => setConfirming(false)}>

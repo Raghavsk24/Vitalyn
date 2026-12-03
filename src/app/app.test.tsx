@@ -15,8 +15,11 @@ vi.mock('../features/family', () => ({ FamilyDashboardPage: () => <h1>fake dashb
 vi.mock('../features/health', () => ({ HealthSection: () => <p>fake health</p> }));
 vi.mock('../features/landing', () => ({ LandingPage: () => <h1>fake landing</h1> }));
 vi.mock('../features/auth', () => ({
+  SignInPage: () => <h1>fake sign in</h1>,
   SignUpPage: () => <h1>fake sign up</h1>,
   PrivacyPage: () => <h1>fake privacy</h1>,
+  FamilyAccessPage: () => <h1>fake family access</h1>,
+  LinkPatientPage: () => <h1>fake link patient</h1>,
 }));
 vi.mock('../features/medications', () => ({
   MedicationsPage: () => <h1>fake medications</h1>,
@@ -59,36 +62,17 @@ beforeEach(() => {
   mounts.medications = 0;
 });
 
-describe('mock sign-in', () => {
-  it.each([
-    ['Rose Sample', '/patient', 'fake patient'],
-    ['Daniel Sample', '/family', 'fake dashboard'],
-  ])('signs in %s and shows their home screen', async (name, expectedPath, title) => {
-    const { actions } = renderApp({ route: '/login' });
-    expect(heading('Sign in')).toBeInTheDocument();
-    await actions.click(screen.getByRole('button', { name: `Continue as ${name}` }));
-    expect(path()).toBe(expectedPath);
-    expect(heading(title)).toBeInTheDocument();
-    expect(screen.getByText(`Signed in as ${name}`)).toBeInTheDocument();
-  });
-
-  it('signs out back to the sign-in screen', async () => {
-    const { actions } = renderApp({ userId: SEED_IDS.family, route: '/family/alerts' });
-    await actions.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(path()).toBe('/login');
-    expect(heading('Sign in')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
-  });
-});
-
 describe('public pages', () => {
   const PAGES: [string, string][] = [
     ['/', 'fake landing'],
-    ['/signup', 'fake sign up'],
     ['/privacy', 'fake privacy'],
   ];
+  const ACCOUNT_PAGES: [string, string][] = [
+    ['/login', 'fake sign in'],
+    ['/signup', 'fake sign up'],
+  ];
 
-  it.each(PAGES)('shows %s to a signed-out visitor', (route, title) => {
+  it.each([...PAGES, ...ACCOUNT_PAGES])('shows %s to a signed-out visitor', (route, title) => {
     renderApp({ route });
     expect(path()).toBe(route);
     expect(heading(title)).toBeInTheDocument();
@@ -97,6 +81,11 @@ describe('public pages', () => {
   it.each(PAGES)('shows %s to someone signed in', (route, title) => {
     renderApp({ route, userId: SEED_IDS.patient });
     expect(heading(title)).toBeInTheDocument();
+  });
+
+  it.each(ACCOUNT_PAGES)('sends someone signed in from %s to their home', (route) => {
+    renderApp({ route, userId: SEED_IDS.family });
+    expect(path()).toBe('/family');
   });
 
   it('shows the landing page without the app shell', () => {
@@ -112,12 +101,12 @@ describe('public pages', () => {
 });
 
 describe('role guard', () => {
-  it.each(['/patient', '/family', '/family/medications', '/family/alerts'])(
+  it.each(['/patient', '/patient/family', '/family', '/family/medications', '/family/alerts'])(
     'sends a signed-out visitor from %s to sign-in',
     (route) => {
       renderApp({ route });
       expect(path()).toBe('/login');
-      expect(heading('Sign in')).toBeInTheDocument();
+      expect(heading('fake sign in')).toBeInTheDocument();
     },
   );
 
@@ -189,34 +178,59 @@ describe('feature runtimes', () => {
   });
 });
 
+describe('patient layout', () => {
+  it('moves between medicine and family', async () => {
+    const { actions } = renderApp({ userId: SEED_IDS.patient, route: '/patient' });
+    expect(screen.queryByRole('link', { name: 'Invite family' })).not.toBeInTheDocument();
+    await actions.click(screen.getByRole('link', { name: 'My family' }));
+    expect(path()).toBe('/patient/family');
+    expect(heading('fake family access')).toBeInTheDocument();
+  });
+
+  it('points a patient without family to inviting someone', async () => {
+    const store = createTestStore({
+      mutate: (draft) => {
+        draft.users = draft.users.filter((user) => user.role === 'patient');
+      },
+    });
+    const { actions } = renderApp({ store, userId: SEED_IDS.patient, route: '/patient' });
+    await actions.click(screen.getByRole('link', { name: 'Invite family' }));
+    expect(path()).toBe('/patient/family');
+  });
+});
+
+describe('an unlinked family member', () => {
+  it.each(['/family', '/family/medications', '/family/alerts'])(
+    'is asked to link instead of seeing %s',
+    (route) => {
+      const store = createTestStore({
+        mutate: (draft) => {
+          for (const user of draft.users) delete user.patientId;
+        },
+      });
+      renderApp({ store, userId: SEED_IDS.family, route });
+      expect(heading('fake link patient')).toBeInTheDocument();
+      expect(screen.queryByRole('navigation', { name: 'Family' })).not.toBeInTheDocument();
+    },
+  );
+});
+
 describe('shell', () => {
   it.each<[string, string | null]>([
     ['/login', null],
     ['/patient', SEED_IDS.patient],
     ['/family', SEED_IDS.family],
-  ])('shows the prototype notice on %s', (route, userId) => {
+  ])('states the safety limits on %s', (route, userId) => {
     renderApp({ route, userId });
-    const notice = screen.getByRole('complementary', { name: 'Prototype notice' });
+    const notice = screen.getByRole('complementary', { name: 'Safety notice' });
     expect(notice).toHaveTextContent(/not a medical device/i);
     expect(notice).toHaveTextContent(/no medical advice/i);
     expect(notice).toHaveTextContent(/cannot contact emergency services/i);
   });
 
-  it('resets demo data only after confirmation', async () => {
-    const store = createTestStore();
-    store.update((draft) => {
-      draft.medications = [];
-    });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    const { actions } = renderApp({ store, userId: SEED_IDS.patient, route: '/patient' });
-    const reset = screen.getByRole('button', { name: 'Reset demo data' });
-
-    await actions.click(reset);
-    expect(store.getState().medications).toHaveLength(0);
-
-    confirm.mockReturnValue(true);
-    await actions.click(reset);
-    expect(store.getState().medications).toHaveLength(2);
-    expect(path()).toBe('/patient');
+  it('offers no demo controls', () => {
+    renderApp({ userId: SEED_IDS.patient, route: '/patient' });
+    expect(screen.queryByRole('button', { name: /demo/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/prototype|made-up/i)).not.toBeInTheDocument();
   });
 });
