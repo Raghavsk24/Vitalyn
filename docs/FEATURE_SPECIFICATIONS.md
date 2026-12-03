@@ -14,12 +14,12 @@ The current phase turns the prototype into a public-facing website.
 
 | Work | Branch | Status |
 |---|---|---|
-| Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | In review |
+| Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | Merged |
 | Landing page | `feat/landing-page` | In review |
-| Public accounts; demo data removed | `feat/public-accounts` | Not started |
+| Public accounts; demo data removed | `feat/public-accounts` | Merged |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
-| Patient companion screen and voice agent placeholder | `feat/patient-companion` | Not started |
-| Apply the backend to the live Supabase project and Vercel | none (configuration) | Waits for review of the above ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
+| Patient companion screen and voice agent placeholder | `feat/patient-companion` | Merged |
+| Apply the backend to the live Supabase project and Vercel | none (configuration) | Migrations and Vercel variables done; settings and live testing remain ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
 ## 2. Requirements for this phase
 
@@ -104,7 +104,7 @@ docs/               this document and the organizer 3D viewer
 
 ### 5.1 UI foundation (`feat/ui-foundation`)
 
-**Status:** in review
+**Status:** merged
 
 - Tailwind CSS and shadcn/ui with the theme from section 3, and every package the other branches need.
 - Folder layout and routes from section 4, with a placeholder for each page still to be built.
@@ -136,13 +136,17 @@ Conventions for the other branches:
 
 ### 5.3 Public accounts (`feat/public-accounts`)
 
-**Status:** not started
+**Status:** merged
 
-- Sign up with name, email, password and role (patient or family); sign in and sign out.
-- A patient creates a short-lived, single-use invite code; a family member enters it to link. The patient can remove a family member. New migration with row-level security and tests.
-- Privacy page and an acknowledgement of the limits in section 2 at sign-up.
-- Remove the demo sign-in, seeded data, reset control and demo notices from the app. Test fixtures may remain, used by tests only.
-- A production build without Supabase settings shows a "not set up yet" message and stores nothing.
+- Sign up with name, email, password, role (patient or family) and an acknowledgement of the limits in section 2; sign in and sign out. When Supabase asks for email confirmation, the website says so and can send the link again.
+- A patient makes an invite code under "My family" (`/patient/family`): single use, valid 30 minutes, replacing any earlier one. A family member without a patient is asked for a code on every family screen. One family account follows one patient; a patient can have several, sees their names and email addresses and can remove them.
+- Migration `0009_public_accounts.sql`: the database creates profiles from the sign-up details and users cannot insert them or change their id or role; codes have 50 random bits and are stored hashed; wrong codes are limited to 5 an hour and 20 a day per account; links are made only by redeeming a code; removing one ends access at once, cancels any open code and withdraws that person's call consent.
+- Migration `0010_realtime_without_deletes.sql`: Realtime publishes inserts and updates only, because row-level security is not applied to delete events. Another device therefore shows a deletion, such as a removed medicine or family link, at its next reload: within about a minute while the page is open, or when it is next brought into view or back online. Row-level security cuts a removed person's access immediately; only what their open page already shows lingers. The device that deletes reloads right after its own change.
+- The privacy page states what is stored and who sees it.
+- The demo sign-in, seeding, reset control and demo notices are gone. The made-up records in `src/data/seed.ts` are used by tests only and are not part of builds.
+- Without Supabase settings the development server keeps accounts in the browser (`src/data/local`), and a production build says accounts are "not set up yet" and stores nothing.
+- `vercel.json` serves the website for direct links.
+- Not included: password reset and deleting an account from the website.
 
 **Done when:** on the development server a new patient and family member can sign up, link and reach their own screens with no pre-existing data, and the database tests show an unlinked family member sees nothing.
 
@@ -171,12 +175,15 @@ Conventions for the other branches:
 
 ### 5.5 Patient companion (`feat/patient-companion`)
 
-**Status:** not started
+**Status:** merged
 
-- Phone-first screen for the organizer's phone stand: the dose due now, the organizer compartment, "I took it" and skip.
-- Voice agent placeholder: clearly "coming soon", with no microphone use. It shows where check-ins and "tell us about a problem" will happen.
-- Until then the tap check-in stays, plus a way to note a problem or something about the day, saved as a check-in note that family can see.
-- The check-in never blocks medication. Emergency advice for red flags stays.
+- Phone-first screen for the organizer's phone stand: the dose due now, with the rest of today listed below and the existing corrections.
+- For a due dose the tap check-in comes first, so the fall, dizziness or chest pain question is on the main path. "Skip and show my medicine" is there at every step: the check-in never blocks medication. Once answered or skipped, it is not asked again for those doses.
+- The medicine screen shows a diagram of the organizer with the compartment marked (laid out as the printed tray: AM row next to the phone, Monday to Sunday), "I took it" and skip (skipping a dose takes a second tap).
+- "Write a note" saves a problem or something about the day, without a dose, as a check-in note that family can see. The screen says notes are not watched in real time and shows who to call in an emergency. A note never counts as a tap check-in.
+- Voice agent placeholder: clearly "coming soon", as text only, with no microphone or speech use. It shows where voice check-ins and "tell us about a problem" will happen.
+- Emergency advice for red flags stays.
+- With no medicines yet, the screen says so and who can add them.
 
 **Done when:** a due dose goes from check-in to taken at 360px, and a note written by the patient appears for family.
 

@@ -3,8 +3,7 @@ import { Link, Outlet, useNavigate } from 'react-router';
 import { Button } from '@/components';
 import { useSession } from '@/data';
 import { HOME_PATH, LOGIN_PATH, PRIVACY_PATH } from './paths';
-import { PrototypeNotice } from './PrototypeNotice';
-import { ResetDemoButton } from './ResetDemoButton';
+import { SafetyNotice } from './SafetyNotice';
 import { SHELL_MAIN, SHELL_WIDTH } from './shellClasses';
 
 export interface ShellFrameProps {
@@ -27,7 +26,7 @@ export function ShellFrame({ homePath = '/', actions, footer, children }: ShellF
       >
         Skip to content
       </a>
-      <PrototypeNotice />
+      <SafetyNotice />
       <header className="border-b">
         <div className={`${SHELL_WIDTH} flex flex-wrap items-center justify-between gap-3 py-2`}>
           <Link className="inline-flex min-h-12 items-center text-xl font-bold" to={homePath}>
@@ -70,12 +69,7 @@ export function AppShell() {
           </Button>
         )
       }
-      footer={
-        <>
-          {user && <span>Signed in as {user.name}</span>}
-          <ResetDemoButton />
-        </>
-      }
+      footer={user && <span>Signed in as {user.name}</span>}
     >
       <Outlet />
     </ShellFrame>

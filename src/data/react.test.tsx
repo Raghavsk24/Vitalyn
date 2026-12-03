@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useAppData, useCurrentUser, usePatient, useStore } from './react';
-import { SEED_IDS } from './seed';
+import { createSeedData, SEED_IDS } from './seed';
 import { createLocalStorageStore, STORAGE_KEY } from './store';
 import { renderWithStore } from './testing';
 
@@ -51,8 +51,8 @@ describe('data hooks', () => {
   });
 
   it('re-renders when another tab writes', () => {
-    renderWithStore(<Probe />, { store: createLocalStorageStore() });
-    const otherTab = createLocalStorageStore();
+    renderWithStore(<Probe />, { store: createLocalStorageStore({ seed: createSeedData }) });
+    const otherTab = createLocalStorageStore({ seed: createSeedData });
     act(() => {
       otherTab.update((draft) => {
         draft.settings.graceMinutes = 15;

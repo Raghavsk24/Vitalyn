@@ -1,21 +1,31 @@
 /** Chooses how the website runs and mounts what every screen shares. */
 import { createClient } from '@supabase/supabase-js';
 import { MotionConfig } from 'motion/react';
+import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
-import { createBrowserStore } from '@/data';
-import { App } from './App';
+import { AccountsApp } from './AccountsApp';
 import { DatabaseApp } from './database/DatabaseApp';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// A production build replaces `DEV` with `false`, which leaves the development
+// accounts out of it.
+const DevApp = import.meta.env.DEV ? lazy(() => import('./DevApp')) : null;
 
-// Without Supabase settings the website runs as the offline demo.
-const app =
-  url && key ? (
-    <DatabaseApp client={createClient(url, key)} />
-  ) : (
-    <App store={createBrowserStore()} />
-  );
+function chooseApp() {
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (url && key) return <DatabaseApp client={createClient(url, key)} />;
+  if (DevApp) {
+    return (
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        <DevApp />
+      </Suspense>
+    );
+  }
+  // Not set up: the public pages work, and nothing is stored.
+  return <AccountsApp backend={null} />;
+}
+
+const app = chooseApp();
 
 export function Root() {
   return (

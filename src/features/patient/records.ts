@@ -17,14 +17,23 @@ import {
   type LocalDate,
 } from '../../data';
 
-/** The newest check-in that covers all of these doses. */
+/** A note on its own is stored as a check-in, but is not a tap check-in. */
+const isNoteOnly = (checkIn: CheckIn) => checkIn.skipped && Boolean(checkIn.note);
+
+/**
+ * The newest tap check-in, answered or skipped, that covers all of these doses.
+ * Notes on their own are ignored, so one can never pass for a skipped check-in,
+ * be turned into an answered one or be linked to a dose.
+ */
 export function latestCheckInFor<T extends CheckIn>(
   checkIns: readonly T[],
   doseIds: readonly string[],
 ): T | undefined {
   if (doseIds.length === 0) return undefined;
   return checkIns
-    .filter((checkIn) => doseIds.every((id) => checkIn.doseIds.includes(id)))
+    .filter(
+      (checkIn) => !isNoteOnly(checkIn) && doseIds.every((id) => checkIn.doseIds.includes(id)),
+    )
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .at(-1);
 }

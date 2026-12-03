@@ -1,11 +1,5 @@
-import {
-  describeCorrection,
-  formatDate,
-  formatTime,
-  useAppData,
-  type User,
-} from '../../data';
-import { Button, Card, Page, Placeholder, StatusBadge } from '@/components';
+import { Button, Card, Page, StatusBadge } from '@/components';
+import { describeCorrection, formatDate, formatTime, useAppData, type User } from '@/data';
 import { TakenLate, UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
@@ -19,6 +13,7 @@ import {
 } from './schedule';
 import { NO_DOUBLE_DOSE, SLOT_NAMES } from './text';
 import { focusHeading, useScreenFocus } from './useScreenFocus';
+import { VoiceSoon } from './VoiceSoon';
 
 interface DueActions {
   onCheckIn: (group: DoseGroup) => void;
@@ -34,9 +29,10 @@ export interface TodayProps extends DueActions {
   focusOnArrival: boolean;
   contacts: readonly User[];
   emergency: boolean;
+  onWriteNote: () => void;
 }
 
-/** The patient's home screen: what to do now, then the rest of the day. */
+/** The patient's home screen: what to take now, then the rest of the day. */
 export function Today({
   user,
   schedule,
@@ -45,12 +41,17 @@ export function Today({
   focusOnArrival,
   contacts,
   emergency,
+  onWriteNote,
   ...actions
 }: TodayProps) {
+  const { medications, doses } = useAppData();
   const heading = useScreenFocus<HTMLHeadingElement>(focusOnArrival);
   // A correction removes the button that was used, so focus needs a new place.
   const corrected = () => focusHeading(heading.current);
   const greeting = user ? `Hello, ${user.name}. ` : '';
+  const { next } = schedule;
+  const noMedicines = medications.length === 0 && doses.length === 0;
+
   return (
     <Page
       title="My medicine today"
@@ -58,17 +59,26 @@ export function Today({
       headingRef={heading}
     >
       {emergency && <EmergencyAdvice contacts={contacts} />}
-      {schedule.next ? (
-        <DueNow group={schedule.next} {...actions} />
+      {next ? (
+        <DueNow group={next} {...actions} />
+      ) : noMedicines ? (
+        <Card title="No medicines yet">
+          <p>
+            No medicines have been added to Vitalyn. A linked family member can add them. Until
+            then, this screen cannot tell you what to take.
+          </p>
+        </Card>
       ) : (
         <NothingDue schedule={schedule} />
       )}
       {schedule.missed.length > 0 && (
         <Card tone="warning" title="Missed medicine">
-          <ul>
+          <ul className="mb-3 flex flex-col gap-3">
             {schedule.missed.map((dose) => (
-              <li key={dose.id}>
-                {dose.medicationName}, {formatTime(dose.dueAt)}
+              <li key={dose.id} className="flex flex-col gap-2">
+                <span>
+                  {dose.medicationName}, {formatTime(dose.dueAt)}
+                </span>
                 {canRecordLate(dose, now, graceMinutes) && (
                   <TakenLate dose={dose} onSaved={corrected} />
                 )}
@@ -80,37 +90,49 @@ export function Today({
           </p>
         </Card>
       )}
+      <CheckInCard due={next !== undefined} />
       {schedule.others.length > 0 && (
-        <Card title={schedule.next ? 'Also today' : "Today's list"}>
-          <ul className="patient-list">
+        <Card title={next ? 'Also today' : "Today's list"}>
+          <ul className="divide-y">
             {schedule.others.map((item) => (
               <DoseRow key={item.dose.id} {...item} now={now} onCorrected={corrected} />
             ))}
           </ul>
         </Card>
       )}
-      <Placeholder title="Voice check-in and weekly memory test">
-        <p>These are not built yet. For now, check in by tapping your answers.</p>
-      </Placeholder>
+      <Card title="A problem or your day">
+        <p>Write a note for your family. Notes are not watched in real time.</p>
+        <Button variant="secondary" block onClick={onWriteNote}>
+          Write a note
+        </Button>
+        <VoiceSoon title="Tell us about a problem">
+          Later you will be able to say it out loud here. The voice agent will record what you say.
+          It will not diagnose, and it is not for emergencies.
+        </VoiceSoon>
+      </Card>
     </Page>
   );
 }
 
+/** The dose due now. The check-in comes first, and can always be skipped. */
 function DueNow({
   group,
   onCheckIn,
   onSkipCheckIn,
   onShowMedicine,
 }: DueActions & { group: DueGroup }) {
+  // Once answered or skipped, these doses are not asked about again.
   const checkIn = latestCheckInFor(useAppData().checkIns, group.doseIds);
   return (
     <Card tone="info" title={`Time for your ${SLOT_NAMES[group.slot].toLowerCase()} medicine`}>
       <p>Due at {formatTime(group.doses[0]!.dueAt)}</p>
       <MedicineList doses={group.doses} />
-      <div className="stack">
+      <div className="flex flex-col gap-2">
         {checkIn ? (
           <>
-            <p>{checkIn.skipped ? 'You skipped the check-in.' : 'Your check-in is saved.'}</p>
+            <p className="mb-0">
+              {checkIn.skipped ? 'You skipped the check-in.' : 'Your check-in is saved.'}
+            </p>
             <Button block onClick={() => onShowMedicine(group)}>
               Show my medicine
             </Button>
@@ -131,6 +153,23 @@ function DueNow({
           </>
         )}
       </div>
+    </Card>
+  );
+}
+
+/** Where the check-in happens, now by tapping and later also by voice. */
+function CheckInCard({ due }: { due: boolean }) {
+  return (
+    <Card title="Check-in">
+      <p>
+        {due
+          ? 'Four short questions come before your medicine. You never need them to take it.'
+          : 'The check-in questions are offered when a medicine is due.'}
+      </p>
+      <VoiceSoon title="Voice check-in">
+        Later you will be able to answer by talking, here. For now, tap your answers. This page does
+        not use the microphone.
+      </VoiceSoon>
     </Card>
   );
 }
@@ -174,7 +213,7 @@ function DoseRow({
 }: TimedDose & { now: Date; onCorrected: () => void }) {
   const correction = describeCorrection(dose);
   return (
-    <li>
+    <li className="flex flex-col items-start gap-1 py-2 first:pt-0 last:pb-0">
       <span>
         {SLOT_NAMES[dose.slot]}, {formatTime(dose.dueAt)}
       </span>
@@ -184,9 +223,13 @@ function DoseRow({
       ) : (
         <StatusBadge status={state} />
       )}
-      {correction && <span className="muted">{correction}</span>}
+      {correction && <span className="text-muted-foreground">{correction}</span>}
       {canUndo(dose, now) && (
-        <UndoButton doseIds={[dose.id]} label={`Undo ${dose.medicationName}`} onUndone={onCorrected} />
+        <UndoButton
+          doseIds={[dose.id]}
+          label={`Undo ${dose.medicationName}`}
+          onUndone={onCorrected}
+        />
       )}
     </li>
   );

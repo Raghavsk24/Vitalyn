@@ -6,23 +6,30 @@ import { LandingPage } from '@/features/landing';
 export interface PublicRoutesOptions {
   /** The layout around every page except the landing page. */
   shell: ReactElement;
-  /** The sign-in screen, which differs with and without a server. */
+  /** The sign-in screen. */
   login: ReactElement;
+  /** The sign-up screen, when it needs more than the page itself. */
+  signup?: ReactElement;
   /** Further routes inside the shell. */
   children: ReactNode;
 }
 
 /**
- * The route table shared by both modes, to be placed inside `<Routes>`: the
- * pages anyone can open, plus whatever the mode adds.
+ * The route table shared by signed-in and signed-out visitors, to be placed
+ * inside `<Routes>`: the pages anyone can open, plus whatever is added.
  */
-export function publicRoutes({ shell, login, children }: PublicRoutesOptions) {
+export function publicRoutes({
+  shell,
+  login,
+  signup = <SignUpPage />,
+  children,
+}: PublicRoutesOptions) {
   return (
     <>
       <Route index element={<LandingPage />} />
       <Route element={shell}>
         <Route path="login" element={login} />
-        <Route path="signup" element={<SignUpPage />} />
+        <Route path="signup" element={signup} />
         <Route path="privacy" element={<PrivacyPage />} />
         {children}
       </Route>
