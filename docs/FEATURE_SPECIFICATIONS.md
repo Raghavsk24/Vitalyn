@@ -171,8 +171,9 @@ Conventions for the other branches:
 
 **Status:** in review
 
-- Phone-first screen for the organizer's phone stand: the dose due now, a diagram of the organizer with its compartment marked (laid out as the printed tray: AM row next to the phone, Monday to Sunday), "I took it" and skip (skip takes a second tap). The rest of today is listed below, with the existing corrections.
-- The tap check-in is offered beside the due dose, and again after the dose if it was not done. It never blocks medication.
+- Phone-first screen for the organizer's phone stand: the dose due now, with the rest of today listed below and the existing corrections.
+- For a due dose the tap check-in comes first, so the fall, dizziness or chest pain question is on the main path. "Skip and show my medicine" is there at every step: the check-in never blocks medication. Once answered or skipped, it is not asked again for those doses.
+- The medicine screen shows a diagram of the organizer with the compartment marked (laid out as the printed tray: AM row next to the phone, Monday to Sunday), "I took it" and skip (skipping a dose takes a second tap).
 - "Write a note" saves a problem or something about the day, without a dose, as a check-in note that family can see. The screen says notes are not watched in real time and shows who to call in an emergency. A note never counts as a tap check-in.
 - Voice agent placeholder: clearly "coming soon", as text only, with no microphone or speech use. It shows where voice check-ins and "tell us about a problem" will happen.
 - Emergency advice for red flags stays.
