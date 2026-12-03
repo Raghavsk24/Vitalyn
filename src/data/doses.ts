@@ -1,4 +1,4 @@
-import { addDays, dueAtFor, weekdayOf } from './dates';
+import { addDays, dueAtFor, formatTime, weekdayOf } from './dates';
 import { doseId } from './ids';
 import { SLOTS, type Dose, type LocalDate, type Medication, type SlotTimes } from './types';
 
@@ -61,4 +61,15 @@ export function compareDoses(a: Dose, b: Dose): number {
 /** The doses of one local date, sorted. Returns a new array. */
 export function dosesOn(doses: readonly Dose[], date: LocalDate): Dose[] {
   return doses.filter((dose) => dose.date === date).sort(compareDoses);
+}
+
+const PREVIOUS = { scheduled: 'not recorded', taken: 'taken', skipped: 'skipped', missed: 'missed' };
+
+/** A sentence saying how a dose record was corrected, or `null` if it was not. */
+export function describeCorrection({ correction }: Dose): string | null {
+  if (!correction) return null;
+  const at = formatTime(correction.at);
+  return correction.kind === 'taken_late'
+    ? `Corrected: recorded as taken late at ${at}. It said "${PREVIOUS[correction.from]}" before.`
+    : `Corrected: a "${PREVIOUS[correction.from]}" record was undone at ${at}.`;
 }

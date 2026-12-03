@@ -4,7 +4,7 @@ Vitalyn helps adults 65+ who live alone keep to their medication schedule and ke
 
 ## Progress at a glance
 
-As of December 2, 2026. "Merged" means on `main`; "In review" means in an open pull request and not on `main`.
+As of December 3, 2026. "Merged" means on `main`; "In review" means in an open pull request and not on `main`.
 
 | Work | Status | Where |
 |---|---|---|
@@ -13,13 +13,13 @@ As of December 2, 2026. "Merged" means on `main`; "In review" means in an open p
 | Family dashboard | Merged | [#15](https://github.com/Raghavsk24/Vitalyn/pull/15) |
 | Alerts and mocked calls | Merged | [#23](https://github.com/Raghavsk24/Vitalyn/pull/23) |
 | Patient check-in and dose guide | In review | [#22](https://github.com/Raghavsk24/Vitalyn/pull/22) |
-| Supabase store, sign-in and server-side alerts | In review | [#26](https://github.com/Raghavsk24/Vitalyn/pull/26) |
-| Dose corrections, call safeguards, server dose rules | In review, has merge conflicts | [#28](https://github.com/Raghavsk24/Vitalyn/pull/28) |
-| 3D-printable pill organizer | In review | [#29](https://github.com/Raghavsk24/Vitalyn/pull/29) |
+| Supabase store, sign-in and server-side alerts | Merged | [#26](https://github.com/Raghavsk24/Vitalyn/pull/26) |
+| Dose corrections, call safeguards, server dose rules | In review | [#28](https://github.com/Raghavsk24/Vitalyn/pull/28) |
+| 3D-printable pill organizer | Merged | [#29](https://github.com/Raghavsk24/Vitalyn/pull/29) |
 | Live phone calls | Not started | [issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20) |
 | Voice agent, health data, family documents, Vercel hosting | Not started | Section 6 |
 
-On `main` the patient view at `/patient` is still a stub until #22 merges. With `main` plus the organizer branch, `npm test` passed (383 tests in 21 files) and `npm run build` succeeded.
+On `main` the patient view at `/patient` is still a stub until #22 or #28 merges. #28 includes the commits of #22. Merged with `main`, the #28 branch passes 472 tests in 29 files and builds.
 
 ## 1. Scope of the current phase
 
@@ -42,7 +42,7 @@ On `main` the patient view at `/patient` is still a stub until #22 merges. With 
 | Web app | React, TypeScript, Vite, React Router |
 | Tests | Vitest and Testing Library |
 | Data (this phase) | `DataStore` interface with a browser `localStorage` implementation, seeded with made-up users; syncs across tabs of the same browser |
-| Data (database mode) | Supabase (Postgres with row-level security); the schema is on `main` in `supabase/migrations/` and tested locally, the website's Supabase store is in review (section 4.8) |
+| Data (database mode) | Supabase (Postgres with row-level security); the schema is on `main` in `supabase/migrations/` and tested locally, the website uses it when configured (section 4.8) |
 | Phone alerts | AgentPhone outbound calls from a server function; mocked in the website until an account is connected |
 | Hosting (later) | Vercel |
 
@@ -59,7 +59,7 @@ src/
     family/
     alerts/
 supabase/      migrations, server functions
-cad/           pill organizer model and STLs (in review)
+cad/           pill organizer model and STLs
 docs/          this document and the labelled 3D organizer model
 ```
 
@@ -76,15 +76,15 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 | `feat/family-dashboard` | Family dashboard | #15, merged |
 | `feat/alerts-calls` | Alerts and phone calls | #23, merged |
 | `feat/patient-checkin` | Patient check-in and dose guide | #22, open |
-| `feat/supabase-store` | Supabase store and server-side alerts | #26, open |
+| `feat/supabase-store` | Supabase store and server-side alerts | #26, merged |
 | `feat/issue-resolution` | Fixes for open issues | #28, open |
-| `feat/pill-organizer-cad` | Pill organizer CAD | #29, open |
+| `feat/pill-organizer-cad` | Pill organizer CAD | #29, merged |
 
 - One branch and one pull request per feature. Fixes go into the branch of the feature they belong to, with a target of fewer than 8 branches. The repository is currently over it; deleting merged branches would restore it.
 - Commits follow Conventional Commits.
 - Problems that need follow-up are filed as GitHub issues and closed by the pull request that fixes them.
 - Each feature updates only its own part of section 4, which keeps parallel edits from colliding.
-- Merge #22 and #26 before #28, which includes their commits.
+- #28 includes the commits of #22, so merging #28 covers both.
 
 ## 4. Features
 
@@ -118,7 +118,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 **Known limits**
 
-- Data lives in one browser and covers one patient. A Supabase store is in review (4.8, [issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13)).
+- Without Supabase, data lives in one browser. It covers one patient. A Supabase store is used when configured (4.8, [issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13)).
 - The sign-in is a mock with no passwords or protection.
 - Seeded doses run six days ahead; the foundation does not add later ones.
 - Two tabs writing at exactly the same moment are not locked against each other.
@@ -159,7 +159,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 ### 4.3 Patient check-in and dose guide
 
-**Status:** in review, not on `main` ([pull request #22](https://github.com/Raghavsk24/Vitalyn/pull/22))
+**Status:** in review ([pull request #22](https://github.com/Raghavsk24/Vitalyn/pull/22))
 
 - Today's doses, with the next one first.
 - Tap check-in before a dose: how do you feel (1 to 5), have you eaten, any fall, dizziness or chest pain, any struggles.
@@ -189,7 +189,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 **Known limits**
 
-- A recorded dose cannot be undone, and a missed dose cannot be recorded as taken late ([issue #25](https://github.com/Raghavsk24/Vitalyn/issues/25)).
+- Correcting a recorded or missed dose is limited in time and described in 4.6 ([issue #25](https://github.com/Raghavsk24/Vitalyn/issues/25)).
 - A compartment is recorded as a whole; one medicine in it cannot be taken while another is skipped.
 - The patient view never marks a dose missed or places a call; that belongs to the alerts feature (4.5).
 - "I took it" is the patient's own report. The website cannot confirm it, and the 911 link only works on a device that can place calls.
@@ -255,7 +255,7 @@ Accessibility targets for every screen: base text 18px or larger, touch targets 
 
 The call says only: "This is an automated call from Vitalyn. Please open your Vitalyn family dashboard. This is not an emergency service."
 
-The server function accepts a signed-in user's token and an alert id, nothing else. It looks the alert up under that user's database permissions, picks the linked family member's number itself and sends the fixed message. It is a dry run (no call, nothing written) unless `AGENTPHONE_LIVE_CALLS` is `true`; secrets come from `AGENTPHONE_API_KEY` and `AGENTPHONE_AGENT_ID`. It applies the same cooldown rule as the website, and keeps at least 5 minutes between those calls whatever the settings say.
+The server function accepts a signed-in user's token and an alert id, nothing else. It looks the alert up under that user's database permissions, picks the linked family member's number itself and sends the fixed message. It is a dry run (no call, nothing written) unless `AGENTPHONE_LIVE_CALLS` is `true`; secrets come from `AGENTPHONE_API_KEY` and `AGENTPHONE_AGENT_ID`. The database function `claim_alert_call` decides and records each call in one transaction: the same cooldown rule as the website (at least 5 minutes), at most 6 missed-dose calls and 10 calls in all per patient in 24 hours, a dose or check-in that still supports the alert, and a family number with recorded, verified consent (`call_consents`).
 
 **How to try it**
 
@@ -267,16 +267,15 @@ The server function accepts a signed-in user's token and an alert id, nothing el
 **Known limits**
 
 - Every call in the website is mocked. No real call has been placed, and the server function has only been tested against fake responses; its database requests have not been run against a Supabase project. Connecting an account is tracked in [issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20).
-- Missed doses are noticed only while the website is open and signed in somewhere. Server-side alerts are in review (4.8, [issue #18](https://github.com/Raghavsk24/Vitalyn/issues/18)).
-- Call limits cannot be guaranteed yet: the browser store does not lock simultaneous writes on every browser, and the database lets the patient's session change call records. A fix is in review (4.7); [issue #19](https://github.com/Raghavsk24/Vitalyn/issues/19) is closed but `main` still has this limit.
-- The database rules do not let family change the grace period. A fix is in review (4.7); [issue #21](https://github.com/Raghavsk24/Vitalyn/issues/21) is closed but `main` still has this limit.
+- Without Supabase, missed doses are noticed only while the website is open and signed in somewhere. With it, the server checks every minute.
+- With Supabase, no calls are placed: nothing invokes the server function yet, and verifying that a family member controls a number is a manual server-side step ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)). The website has no consent screen.
 - A held-back alert is never called later. This includes a second red flag raised within the cooldown after a red-flag call; it still appears on the dashboard.
 - Calls go to the first linked family member with a phone number; there is no fallback to a second one.
 - Vitalyn cannot contact emergency services.
 
 ### 4.6 Correcting a dose record
 
-**Status:** in review, not on `main` ([pull request #28](https://github.com/Raghavsk24/Vitalyn/pull/28))
+**Status:** in review ([pull request #28](https://github.com/Raghavsk24/Vitalyn/pull/28))
 
 - The patient can undo "I took it" or a skip for 10 minutes. The dose goes back to waiting, with a warning not to take it again if it was already swallowed. If its time has run out, the alert rules mark it missed.
 - A missed dose, or one past its time, can be recorded as already taken for 24 hours after it was due, with a second tap to confirm. The screen says not to take any medicine now.
@@ -287,7 +286,7 @@ The server function accepts a signed-in user's token and an alert id, nothing el
 
 ### 4.7 Server rules (Supabase)
 
-**Status:** in review, not on `main` ([pull request #28](https://github.com/Raghavsk24/Vitalyn/pull/28))
+**Status:** in review ([pull request #28](https://github.com/Raghavsk24/Vitalyn/pull/28))
 
 Apply every file in `supabase/migrations/` in order before running the website against a project.
 
@@ -306,7 +305,7 @@ Apply every file in `supabase/migrations/` in order before running the website a
 
 ### 4.8 Supabase store and server-side alerts
 
-**Status:** in review, not on `main` ([pull request #26](https://github.com/Raghavsk24/Vitalyn/pull/26))
+**Status:** merged ([pull request #26](https://github.com/Raghavsk24/Vitalyn/pull/26))
 
 | Area | Notes |
 |---|---|
@@ -322,7 +321,7 @@ Apply every file in `supabase/migrations/` in order before running the website a
 
 ### 4.9 3D-printable pill organizer
 
-**Status:** in review ([pull request #29](https://github.com/Raghavsk24/Vitalyn/pull/29))
+**Status:** merged ([pull request #29](https://github.com/Raghavsk24/Vitalyn/pull/29))
 
 A one-piece, four-color tray of 14 compartments (7 days by morning and evening) with a phone stand, about 180 × 144 × 79 mm. It has no electronics, sensors or locking: "smart" refers to its use with the website on the phone it holds.
 
@@ -361,11 +360,9 @@ The images are screenshots of the viewer opened with `?view=front&still` and `?v
 
 ## 5. Build order
 
-1. Done: foundation, then medication schedule, family dashboard and alerts merged into `main`.
-2. Next: review and merge #22 (patient check-in).
-3. Then #26 (Supabase store), then #28 (fixes) after resolving its conflicts. Pull requests #22, #28 and #29 all touch this document, so expect conflicts here too.
-4. Merge #29 (organizer) at any point.
-5. After #26 and #28: apply the migrations to the Supabase project and run the two-device checks.
+1. Done: foundation, medication schedule, family dashboard, alerts, the Supabase store and the pill organizer are merged into `main`.
+2. Next: review and merge #28 (fixes), which includes #22 (patient check-in).
+3. Then apply the migrations to the Supabase project and run the two-device checks.
 
 Demo script: family adds a medication, the patient checks in and takes the dose, the dashboard updates, a second dose lapses, and the family sees one alert and one mocked call.
 
@@ -373,9 +370,9 @@ Demo script: family adds a medication, the patient checks in and takes the dose,
 
 | Order | Work | Notes |
 |---|---|---|
-| 1 | Connect Supabase and deploy to Vercel | Store and server rules in review (4.7, 4.8); applying them to a project and deploying remain ([issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13)) |
+| 1 | Connect Supabase and deploy to Vercel | Store merged (4.8), server rules in review (4.7); applying them to a project and deploying remain ([issue #13](https://github.com/Raghavsk24/Vitalyn/issues/13)) |
 | 2 | Live AgentPhone calls | Safeguards in review (4.7). Needs an account, a number and a consent screen; test with your own number; AgentPhone cannot call 911 ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)) |
 | 3 | Health data | Sample data first, then Apple Health export upload; simple anomaly rule |
-| 4 | Pill organizer | Designed, in review (4.9) |
+| 4 | Pill organizer | Designed (4.9) |
 | 5 | Voice agent | Browser speech in and out, Gemma 4 through a server function, tap fallback; daily questions and a weekly 3-word recall. Google's free tier bars personal information and medical advice, so it is for made-up data only |
 | 6 | Documents the agent can refer to | Family uploads documents; short ones go straight into the prompt, search is added when they grow |

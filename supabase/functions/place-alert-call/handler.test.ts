@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AlertRecord, CallBackend, StoredCall } from './backend.ts';
+import type { CallBackend, Claim, StoredCall } from './backend.ts';
 import { readConfig, readSupabaseSettings, type Config } from './config.ts';
 import { createHandler } from './handler.ts';
 import { CALL_MESSAGE } from './message.ts';
 
-const NOW = new Date('2026-03-10T12:00:00.000Z');
+const AT = '2026-03-10T12:00:00.000Z';
 const TOKEN = 'fake-user-token';
 const LIVE: Config = {
   liveCalls: true,
@@ -14,41 +14,29 @@ const LIVE: Config = {
 const DRY: Config = { ...LIVE, liveCalls: false };
 
 interface FakeOptions {
-  phones?: string[];
-  cooldownMinutes?: number;
+  phone?: string | null;
   acknowledged?: boolean;
-  /** Earlier calls of the same patient about missed doses, by time. */
-  earlierCalls?: string[];
-  /** Earlier calls of the same patient about red flags, by time. */
-  earlierRedFlagCalls?: string[];
-  type?: AlertRecord['type'];
+  /** Makes the database refuse the claim. */
+  refusal?: Exclude<Claim['outcome'], 'claimed'>;
 }
 
 /** An in-memory database with one alert, `alert-1`. */
-function fakeBackend({
-  phones = ['+1-202-555-0142'],
-  cooldownMinutes = 30,
-  acknowledged = false,
-  earlierCalls = [],
-  earlierRedFlagCalls = [],
-  type = 'missed_dose',
-}: FakeOptions = {}) {
+function fakeBackend({ phone = '+12025550142', acknowledged = false, refusal }: FakeOptions = {}) {
   const calls: StoredCall[] = [];
   const backend = {
     isSignedIn: vi.fn<CallBackend['isSignedIn']>(async (token) => token === TOKEN),
     findAlert: vi.fn<CallBackend['findAlert']>(async (_token, id) =>
       id === 'alert-1'
-        ? { patientId: 'patient-1', type, acknowledged, hasCall: calls.length > 0 }
+        ? { patientId: 'patient-1', type: 'missed_dose', acknowledged, hasCall: calls.length > 0 }
         : null,
     ),
-    getCallTarget: vi.fn<CallBackend['getCallTarget']>(async () => ({ phones, cooldownMinutes })),
-    hasCallSince: vi.fn<CallBackend['hasCallSince']>(async (_patient, since, redFlagsOnly) =>
-      [...earlierRedFlagCalls, ...(redFlagsOnly ? [] : earlierCalls)].some((at) => at >= since),
-    ),
-    claimCall: vi.fn<CallBackend['claimCall']>(async (_patient, _id, call) => {
-      if (calls.length > 0) return false;
-      calls.push(call);
-      return true;
+    getRecipient: vi.fn<CallBackend['getRecipient']>(async () => phone),
+    claimCall: vi.fn<CallBackend['claimCall']>(async () => {
+      if (refusal) return { outcome: refusal };
+      if (!phone) return { outcome: 'no_recipient' };
+      if (calls.length > 0) return { outcome: 'already_claimed' };
+      calls.push({ status: 'queued', at: AT, detail: 'Requested.' });
+      return { outcome: 'claimed', at: AT, phone };
     }),
     recordCall: vi.fn<CallBackend['recordCall']>(async (_patient, _id, call) => {
       calls[0] = call;
@@ -85,11 +73,9 @@ async function send(
 
 function setUp(config: Config, options: FakeOptions = {}, fetcher = provider()) {
   const fake = fakeBackend(options);
-  const handler = createHandler({ config, backend: fake.backend, fetch: fetcher, now: () => NOW });
+  const handler = createHandler({ config, backend: fake.backend, fetch: fetcher });
   return { ...fake, fetcher, handler };
 }
-
-const minutesAgo = (count: number) => new Date(NOW.getTime() - count * 60_000).toISOString();
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -216,7 +202,7 @@ describe('live call', () => {
       fetcher.mock.invocationCallOrder[0]!,
     );
     expect(calls).toEqual([
-      { status: 'queued', at: NOW.toISOString(), detail: 'Call accepted by the calling service.' },
+      { status: 'queued', at: AT, detail: 'Call accepted by the calling service.' },
     ]);
 
     expect(JSON.parse((await send(handler)).text)).toEqual({ outcome: 'already_claimed' });
@@ -239,40 +225,25 @@ describe('live call', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['inside the cooldown', 30, 29, 'cooldown'],
-    ['after the cooldown', 30, 31, 'queued'],
-    ['inside the minimum when the setting is zero', 0, 4, 'cooldown'],
-    ['after the minimum when the setting is zero', 0, 6, 'queued'],
-  ])('handles a call %s', async (_label, cooldownMinutes, ago, outcome) => {
-    const { handler, calls, fetcher } = setUp(LIVE, {
-      cooldownMinutes,
-      earlierCalls: [minutesAgo(ago)],
-    });
-    expect(JSON.parse((await send(handler)).text)).toEqual({ outcome });
-    expect(calls[0]?.status).toBe(outcome);
-    expect(fetcher).toHaveBeenCalledTimes(outcome === 'queued' ? 1 : 0);
+  it.each(['cooldown', 'unsupported', 'already_claimed'] as const)(
+    'dials nobody when the database answers %s',
+    async (refusal) => {
+      const { handler, fetcher } = setUp(LIVE, { refusal });
+      expect(JSON.parse((await send(handler)).text)).toEqual({ outcome: refusal });
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
+  it('dials nobody without a consenting, verified number', async () => {
+    const { handler, fetcher } = setUp(LIVE, { phone: null });
+    const result = await send(handler);
+    expect(result.status).toBe(422);
+    expect(JSON.parse(result.text)).toEqual({ outcome: 'failed', reason: 'no_recipient' });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it.each<[string, FakeOptions, string]>([
-    [
-      'a red flag after a missed-dose call',
-      { type: 'red_flag', earlierCalls: [minutesAgo(1)] },
-      'queued',
-    ],
-    [
-      'a red flag after a red-flag call',
-      { type: 'red_flag', earlierRedFlagCalls: [minutesAgo(1)] },
-      'cooldown',
-    ],
-    ['a missed dose after a red-flag call', { earlierRedFlagCalls: [minutesAgo(1)] }, 'cooldown'],
-  ])('handles %s', async (_label, options, outcome) => {
-    const { handler } = setUp(LIVE, options);
-    expect(JSON.parse((await send(handler)).text)).toEqual({ outcome });
-  });
-
-  it('records a failure when no number is usable', async () => {
-    const { handler, calls, fetcher } = setUp(LIVE, { phones: ['555-0142'] });
+  it('records a failure when the number is not usable', async () => {
+    const { handler, calls, fetcher } = setUp(LIVE, { phone: '555-0142' });
     expect((await send(handler)).status).toBe(422);
     expect(calls[0]).toMatchObject({ status: 'failed' });
     expect(fetcher).not.toHaveBeenCalled();

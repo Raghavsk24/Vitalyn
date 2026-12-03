@@ -19,6 +19,16 @@ async function rows(query: PromiseLike<{ data: unknown; error: unknown }>): Prom
 /** The data of the signed-in patient, or of the patient linked to the signed-in family member. */
 export function createSupabaseRemote(client: SupabaseClient, userId: string): Remote {
   let patientId = '';
+  let zoneReported = false;
+
+  /** The server schedules doses on the patient's clock, so their device says which. */
+  async function reportTimeZone() {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const { error } = await client.rpc('set_time_zone', { p_zone: zone });
+    // The website works without it; the next load tries again.
+    if (error) console.warn('Could not report the time zone.', error);
+    else zoneReported = true;
+  }
 
   async function load() {
     const [profiles, links] = await Promise.all([
@@ -33,6 +43,7 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Re
         : (links.find((link) => link.family_id === userId)?.patient_id as string | undefined);
     if (!id) throw new Error('This account is not linked to a patient.');
     patientId = id;
+    if (me.role === 'patient' && !zoneReported) await reportTimeZone();
 
     const of = (table: string) => client.from(table).select().eq('patient_id', id);
     const since = addDays(toLocalDateString(new Date()), -HISTORY_DAYS);

@@ -8,34 +8,38 @@ export interface AlertRecord {
   hasCall: boolean;
 }
 
-export interface CallTarget {
-  /** Phone numbers of the patient's linked family members, oldest link first. */
-  phones: string[];
-  cooldownMinutes: number;
-}
-
 export interface StoredCall {
-  status: 'queued' | 'failed' | 'cooldown';
+  status: 'queued' | 'failed';
   at: string;
   detail: string;
 }
+
+/** The database's decision about one alert's call. */
+export type Claim =
+  /** The call is recorded as requested; dial `phone`, then record the result under `at`. */
+  | { outcome: 'claimed'; at: string; phone: string }
+  | {
+      outcome:
+        | 'not_found'
+        | 'acknowledged'
+        | 'already_claimed'
+        | 'unsupported'
+        | 'cooldown'
+        | 'no_recipient';
+    };
 
 export interface CallBackend {
   /** True when `token` belongs to a signed-in user. */
   isSignedIn(token: string): Promise<boolean>;
   /** The alert, only if the owner of `token` may see it. */
   findAlert(token: string, alertId: string): Promise<AlertRecord | null>;
-  getCallTarget(patientId: string): Promise<CallTarget>;
+  /** The number with verified consent that would be dialled, if there is one. */
+  getRecipient(patientId: string): Promise<string | null>;
   /**
-   * Whether a call was requested for this patient at or after `since`,
-   * optionally counting only calls about red flags.
+   * Decides and records the call of an alert in one transaction, applying the
+   * cooldown, the daily cap, consent and the alert's source.
    */
-  hasCallSince(patientId: string, since: string, redFlagsOnly: boolean): Promise<boolean>;
-  /**
-   * Writes `call` only if the alert has none and is unacknowledged, as one
-   * atomic step. False when someone else got there first.
-   */
-  claimCall(patientId: string, alertId: string, call: StoredCall): Promise<boolean>;
+  claimCall(patientId: string, alertId: string): Promise<Claim>;
   /** Replaces the claim made at `call.at` with its result. */
   recordCall(patientId: string, alertId: string, call: StoredCall): Promise<void>;
 }

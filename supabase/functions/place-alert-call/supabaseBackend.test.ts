@@ -64,63 +64,22 @@ describe('sign-in and access', () => {
 });
 
 describe('call data', () => {
-  it('finds the linked family numbers in link order and the cooldown', async () => {
-    const { backend } = fakeRest({
-      care_links: [{ family_id: 'f1' }, { family_id: 'f2' }, { family_id: 'f3' }],
-      profiles: [
-        { id: 'f2', phone: '+12025550102' },
-        { id: 'f1', phone: '+12025550101' },
-        { id: 'f3', phone: null },
-      ],
-      settings: [{ call_cooldown_minutes: 45 }],
-    });
-    await expect(backend.getCallTarget('patient-1')).resolves.toEqual({
-      phones: ['+12025550101', '+12025550102'],
-      cooldownMinutes: 45,
-    });
+  it('asks the database for the recipient with the service key', async () => {
+    const { backend, seen } = fakeRest({ call_recipient: '+12025550101' });
+    await expect(backend.getRecipient('patient-1')).resolves.toBe('+12025550101');
+    expect(seen[0]?.url.pathname).toBe('/rest/v1/rpc/call_recipient');
+    expect(headers(seen[0]!.init).Authorization).toBe('Bearer fake-service-key');
   });
 
-  it('has defaults when nothing is stored', async () => {
-    const { backend, seen } = fakeRest({});
-    await expect(backend.getCallTarget('patient-1')).resolves.toEqual({
-      phones: [],
-      cooldownMinutes: 30,
+  it('claims through the database function', async () => {
+    const claim = { outcome: 'claimed', at: CALL.at, phone: '+12025550101' };
+    const { backend, seen } = fakeRest({ claim_alert_call: claim });
+    await expect(backend.claimCall('patient-1', 'a')).resolves.toEqual(claim);
+    expect(seen[0]?.init.method).toBe('POST');
+    expect(JSON.parse(seen[0]!.init.body as string)).toEqual({
+      p_patient: 'patient-1',
+      p_alert_id: 'a',
     });
-    expect(seen.map(({ url }) => url.pathname)).not.toContain('/rest/v1/profiles');
-  });
-
-  it('looks for recent calls of that patient only', async () => {
-    const { backend, seen } = fakeRest({ alerts: [{ id: 'a' }] });
-    await expect(backend.hasCallSince('patient-1', CALL.at, false)).resolves.toBe(true);
-    expect(query(seen[0]!.url)).toMatchObject({
-      patient_id: 'eq.patient-1',
-      'call->>status': 'in.(queued,failed)',
-      'call->>at': `gte.${CALL.at}`,
-    });
-    expect(query(seen[0]!.url).type).toBeUndefined();
-  });
-
-  it('can count red-flag calls only', async () => {
-    const { backend, seen } = fakeRest({});
-    await backend.hasCallSince('patient-1', CALL.at, true);
-    expect(query(seen[0]!.url).type).toBe('eq.red_flag');
-  });
-
-  it.each([
-    [[{ id: 'a' }], true],
-    [[], false],
-  ])('claims only an alert without a call (%j)', async (rows, won) => {
-    const { backend, seen } = fakeRest({ alerts: rows });
-    await expect(backend.claimCall('patient-1', 'a', CALL)).resolves.toBe(won);
-    expect(seen[0]?.init.method).toBe('PATCH');
-    expect(query(seen[0]!.url)).toEqual({
-      patient_id: 'eq.patient-1',
-      id: 'eq.a',
-      call: 'is.null',
-      acknowledged_at: 'is.null',
-    });
-    expect(JSON.parse(seen[0]!.init.body as string)).toEqual({ call: CALL });
-    expect(headers(seen[0]!.init).Prefer).toBe('return=representation');
   });
 
   it('records a result only over its own claim', async () => {
@@ -133,6 +92,6 @@ describe('call data', () => {
   });
 
   it('throws when the database refuses', async () => {
-    await expect(fakeRest({}, 403).backend.claimCall('p', 'a', CALL)).rejects.toThrow('403');
+    await expect(fakeRest({}, 403).backend.claimCall('p', 'a')).rejects.toThrow('403');
   });
 });

@@ -2,16 +2,15 @@
  * Places the phone call for one alert.
  *
  * Request: `POST` with `Authorization: Bearer <user access token>` and the body
- * `{ "alertId": "..." }`. The client chooses nothing else: the recipient is
- * looked up from the alert's patient and the message is fixed.
+ * `{ "alertId": "..." }`. The client chooses nothing else: the database picks a
+ * consenting, verified family number and applies the call limits, and the
+ * message is fixed.
  */
 import { FAILURE_DETAILS, placeAgentPhoneCall, toE164 } from './agentphone.ts';
 import type { CallBackend, StoredCall } from './backend.ts';
 import type { Config } from './config.ts';
 import { CALL_MESSAGE } from './message.ts';
 
-/** Applies even if the patient's settings ask for less. */
-export const MIN_COOLDOWN_MINUTES = 5;
 const MAX_BODY_LENGTH = 2000;
 const MAX_ID_LENGTH = 500;
 
@@ -20,7 +19,6 @@ export interface HandlerDependencies {
   /** `null` when the database is not configured. */
   backend: CallBackend | null;
   fetch: typeof fetch;
-  now?: () => Date;
 }
 
 type Body = Record<string, string | number | boolean>;
@@ -45,7 +43,6 @@ export function createHandler({
   config,
   backend,
   fetch: fetcher,
-  now = () => new Date(),
 }: HandlerDependencies): (request: Request) => Promise<Response> {
   const cors: Record<string, string> = config.allowedOrigin
     ? {
@@ -76,43 +73,30 @@ export function createHandler({
     if (alert.hasCall) return reply(200, { outcome: 'already_claimed' });
 
     const { patientId } = alert;
-    const target = await database.getCallTarget(patientId);
-    const toNumber = target.phones.map(toE164).find((phone) => phone !== null);
-
     if (!config.liveCalls) {
+      const phone = await database.getRecipient(patientId);
       return reply(200, {
         outcome: 'dry_run',
         message: CALL_MESSAGE,
-        recipientAvailable: toNumber !== undefined,
+        recipientAvailable: phone !== null && toE164(phone) !== null,
       });
     }
     // Checked before claiming, so a missing secret does not use up the alert's call.
     if (!config.agentPhone) return reply(500, { error: 'not_configured' });
 
-    const at = now();
+    const claim = await database.claimCall(patientId, alertId);
+    if (claim.outcome === 'not_found') return reply(404, { error: 'alert_not_found' });
+    if (claim.outcome === 'no_recipient') {
+      return reply(422, { outcome: 'failed', reason: 'no_recipient' });
+    }
+    if (claim.outcome !== 'claimed') return reply(200, { outcome: claim.outcome });
+
     const call = (status: StoredCall['status'], detail: string): StoredCall => ({
       status,
-      at: at.toISOString(),
+      at: claim.at,
       detail,
     });
-    const claim = (record: StoredCall) => database.claimCall(patientId, alertId, record);
-    const alreadyClaimed = () => reply(200, { outcome: 'already_claimed' });
-
-    const cooldown = Math.max(target.cooldownMinutes, MIN_COOLDOWN_MINUTES);
-    const since = new Date(at.getTime() - cooldown * 60_000).toISOString();
-    // A red flag is not held back by calls about missed doses.
-    if (await database.hasCallSince(patientId, since, alert.type === 'red_flag')) {
-      const held = call(
-        'cooldown',
-        `No call: another call was requested in the last ${cooldown} minutes.`,
-      );
-      return (await claim(held)) ? reply(200, { outcome: 'cooldown' }) : alreadyClaimed();
-    }
-
-    if (!(await claim(call('queued', 'Call requested; no result recorded yet.')))) {
-      return alreadyClaimed();
-    }
-
+    const toNumber = toE164(claim.phone);
     const result = toNumber
       ? await placeAgentPhoneCall(config.agentPhone, toNumber, fetcher)
       : null;

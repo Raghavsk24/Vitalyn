@@ -256,3 +256,20 @@ describe('live updates', () => {
     expect(vitaminRow()).toHaveTextContent('Skipped');
   });
 });
+
+describe('corrected records', () => {
+  it('shows family that a record was corrected', () => {
+    renderDashboard(
+      createTestStore({
+        now: NOW,
+        mutate: (draft) => {
+          const dose = draft.doses.find((item) => item.id === MORNING_VITAMIN)!;
+          dose.status = 'taken';
+          dose.actedAt = NOW.toISOString();
+          dose.correction = { kind: 'taken_late', from: 'missed', at: NOW.toISOString() };
+        },
+      }),
+    );
+    expect(vitaminRow()).toHaveTextContent('Corrected: recorded as taken late at 12:00 PM.');
+  });
+});
