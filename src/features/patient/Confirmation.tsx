@@ -3,7 +3,7 @@ import { formatTime, useAppData, type User } from '@/data';
 import { UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
-import { latestCheckInFor, UNDO_MINUTES, type RecordResult } from './records';
+import { UNDO_MINUTES, type RecordResult } from './records';
 import type { DoseGroup } from './schedule';
 import { SLOT_NAMES } from './text';
 import { useScreenFocus } from './useScreenFocus';
@@ -13,20 +13,16 @@ export interface ConfirmationProps {
   result: RecordResult;
   contacts: readonly User[];
   emergency: boolean;
-  /** Offered when the doses were recorded without a check-in. */
-  onCheckIn: () => void;
   onDone: () => void;
 }
 
 /** Says in plain words what was just saved. */
-export function Confirmation(props: ConfirmationProps) {
-  const { group, result, contacts, emergency, onCheckIn, onDone } = props;
-  const { doses, checkIns } = useAppData();
+export function Confirmation({ group, result, contacts, emergency, onDone }: ConfirmationProps) {
+  const { doses } = useAppData();
   const heading = useScreenFocus<HTMLHeadingElement>();
   const recorded = doses.filter((dose) => result.doseIds.includes(dose.id));
   const slot = SLOT_NAMES[group.slot].toLowerCase();
   const taken = result.status === 'taken';
-  const checkedIn = latestCheckInFor(checkIns, result.doseIds) !== undefined;
 
   return (
     <Page title="Saved">
@@ -48,11 +44,6 @@ export function Confirmation(props: ConfirmationProps) {
       <Button block onClick={onDone}>
         Done
       </Button>
-      {!checkedIn && (
-        <Button variant="secondary" block onClick={onCheckIn}>
-          Answer the check-in questions
-        </Button>
-      )}
       <p className="mb-0">Tapped by mistake? You can undo this for {UNDO_MINUTES} minutes.</p>
       <UndoButton doseIds={result.doseIds} label="Undo" onUndone={onDone} />
     </Page>

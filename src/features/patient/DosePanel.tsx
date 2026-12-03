@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Card, StatusBadge } from '@/components';
 import { formatTime, useAppData, useStore, weekdayOf, type Dose } from '@/data';
 import { MedicineList } from './MedicineList';
@@ -13,6 +13,7 @@ import {
   SLOT_NAMES,
   weekdayName,
 } from './text';
+import { useScreenFocus } from './useScreenFocus';
 
 export interface DosePanelProps {
   group: DoseGroup;
@@ -20,21 +21,12 @@ export interface DosePanelProps {
   /** The doses of the group that nobody has recorded yet. */
   waiting: readonly Dose[];
   onRecorded: (result: RecordResult) => void;
-  /** `h3` when the panel sits under a section heading of its own. */
-  headingAs?: 'h2' | 'h3';
-  headingRef?: Ref<HTMLHeadingElement>;
 }
 
-/** Which compartment to open, what is in it, and "I took it" or skip. */
-export function DosePanel({
-  group,
-  now,
-  waiting,
-  onRecorded,
-  headingAs: Heading = 'h2',
-  headingRef,
-}: DosePanelProps) {
+/** Which compartment to open, what is in it, and "I took it" or skip. Takes focus on arrival. */
+export function DosePanel({ group, now, waiting, onRecorded }: DosePanelProps) {
   const store = useStore();
+  const heading = useScreenFocus<HTMLHeadingElement>();
   const { doses, settings } = useAppData();
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -63,9 +55,9 @@ export function DosePanel({
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <Heading ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="mb-1">
+        <h2 ref={heading} tabIndex={-1} className="mb-1">
           Open the {weekdayName(group.date)} {SLOT_NAMES[group.slot].toLowerCase()} compartment
-        </Heading>
+        </h2>
         <p className="mb-0 text-muted-foreground">
           Marked {dayLabel(weekdayOf(group.date))} and {COMPARTMENT_LABELS[group.slot]} on the
           organizer.

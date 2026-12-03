@@ -1,9 +1,9 @@
 import { Button, Card, Page, StatusBadge } from '@/components';
 import { describeCorrection, formatDate, formatTime, useAppData, type User } from '@/data';
 import { TakenLate, UndoButton } from './Corrections';
-import { DosePanel } from './DosePanel';
 import { EmergencyAdvice } from './EmergencyAdvice';
-import { canRecordLate, canUndo, latestCheckInFor, type RecordResult } from './records';
+import { MedicineList } from './MedicineList';
+import { canRecordLate, canUndo, latestCheckInFor } from './records';
 import {
   opensAt,
   type DoseGroup,
@@ -15,7 +15,13 @@ import { NO_DOUBLE_DOSE, SLOT_NAMES } from './text';
 import { focusHeading, useScreenFocus } from './useScreenFocus';
 import { VoiceSoon } from './VoiceSoon';
 
-export interface TodayProps {
+interface DueActions {
+  onCheckIn: (group: DoseGroup) => void;
+  onSkipCheckIn: (group: DoseGroup) => void;
+  onShowMedicine: (group: DoseGroup) => void;
+}
+
+export interface TodayProps extends DueActions {
   user: User | null;
   schedule: TodaySchedule;
   now: Date;
@@ -23,10 +29,6 @@ export interface TodayProps {
   focusOnArrival: boolean;
   contacts: readonly User[];
   emergency: boolean;
-  /** Said once, after coming back from saving something. */
-  notice?: string;
-  onRecorded: (group: DoseGroup, result: RecordResult) => void;
-  onCheckIn: (group: DoseGroup) => void;
   onWriteNote: () => void;
 }
 
@@ -39,10 +41,8 @@ export function Today({
   focusOnArrival,
   contacts,
   emergency,
-  notice,
-  onRecorded,
-  onCheckIn,
   onWriteNote,
+  ...actions
 }: TodayProps) {
   const { medications, doses } = useAppData();
   const heading = useScreenFocus<HTMLHeadingElement>(focusOnArrival);
@@ -59,19 +59,8 @@ export function Today({
       headingRef={heading}
     >
       {emergency && <EmergencyAdvice contacts={contacts} />}
-      {notice && (
-        <Card tone="success" role="status">
-          <p>{notice}</p>
-        </Card>
-      )}
       {next ? (
-        <DueNow
-          // Another compartment starts afresh, without a half-made skip.
-          key={`${next.date} ${next.slot}`}
-          group={next}
-          now={now}
-          onRecorded={(result) => onRecorded(next, result)}
-        />
+        <DueNow group={next} {...actions} />
       ) : noMedicines ? (
         <Card title="No medicines yet">
           <p>
@@ -101,7 +90,7 @@ export function Today({
           </p>
         </Card>
       )}
-      <CheckInCard group={next} onCheckIn={onCheckIn} />
+      <CheckInCard due={next !== undefined} />
       {schedule.others.length > 0 && (
         <Card title={next ? 'Also today' : "Today's list"}>
           <ul className="divide-y">
@@ -125,65 +114,58 @@ export function Today({
   );
 }
 
-interface DueNowProps {
-  group: DueGroup;
-  now: Date;
-  onRecorded: (result: RecordResult) => void;
-}
-
-/** The dose due now. No card around it: the organizer diagram needs the width. */
-function DueNow({ group, now, onRecorded }: DueNowProps) {
-  const title = `Time for your ${SLOT_NAMES[group.slot].toLowerCase()} medicine`;
+/** The dose due now. The check-in comes first, and can always be skipped. */
+function DueNow({
+  group,
+  onCheckIn,
+  onSkipCheckIn,
+  onShowMedicine,
+}: DueActions & { group: DueGroup }) {
+  // Once answered or skipped, these doses are not asked about again.
+  const checkIn = latestCheckInFor(useAppData().checkIns, group.doseIds);
   return (
-    <section aria-labelledby="due-now" className="border-b pb-4">
-      <h2 id="due-now" className="mb-1">
-        {title}
-      </h2>
-      <p>
-        <StatusBadge tone="info">Due at {formatTime(group.doses[0]!.dueAt)}</StatusBadge>
-      </p>
-      <DosePanel
-        group={group}
-        now={now}
-        waiting={group.doses}
-        onRecorded={onRecorded}
-        headingAs="h3"
-      />
-    </section>
+    <Card tone="info" title={`Time for your ${SLOT_NAMES[group.slot].toLowerCase()} medicine`}>
+      <p>Due at {formatTime(group.doses[0]!.dueAt)}</p>
+      <MedicineList doses={group.doses} />
+      <div className="flex flex-col gap-2">
+        {checkIn ? (
+          <>
+            <p className="mb-0">
+              {checkIn.skipped ? 'You skipped the check-in.' : 'Your check-in is saved.'}
+            </p>
+            <Button block onClick={() => onShowMedicine(group)}>
+              Show my medicine
+            </Button>
+            {checkIn.skipped && (
+              <Button variant="secondary" block onClick={() => onCheckIn(group)}>
+                Answer the check-in questions
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            <Button block onClick={() => onCheckIn(group)}>
+              Start check-in
+            </Button>
+            <Button variant="secondary" block onClick={() => onSkipCheckIn(group)}>
+              Skip and show my medicine
+            </Button>
+          </>
+        )}
+      </div>
+    </Card>
   );
 }
 
-interface CheckInCardProps {
-  /** The dose due now, if any. */
-  group?: DueGroup;
-  onCheckIn: (group: DoseGroup) => void;
-}
-
-/** The tap check-in. It sits beside the medicine and never stands in its way. */
-function CheckInCard({ group, onCheckIn }: CheckInCardProps) {
-  const { checkIns } = useAppData();
-  const checkIn = group && latestCheckInFor(checkIns, group.doseIds);
+/** Where the check-in happens, now by tapping and later also by voice. */
+function CheckInCard({ due }: { due: boolean }) {
   return (
     <Card title="Check-in">
-      {!group ? (
-        <p>The check-in questions are offered when a medicine is due.</p>
-      ) : !checkIn ? (
-        <>
-          <p>Four short questions. You do not need them to take your medicine.</p>
-          <Button variant="secondary" block onClick={() => onCheckIn(group)}>
-            Start check-in
-          </Button>
-        </>
-      ) : checkIn.skipped ? (
-        <>
-          <p>You skipped the check-in.</p>
-          <Button variant="secondary" block onClick={() => onCheckIn(group)}>
-            Answer the check-in questions
-          </Button>
-        </>
-      ) : (
-        <p>Your check-in is saved.</p>
-      )}
+      <p>
+        {due
+          ? 'Four short questions come before your medicine. You never need them to take it.'
+          : 'The check-in questions are offered when a medicine is due.'}
+      </p>
       <VoiceSoon title="Voice check-in">
         Later you will be able to answer by talking, here. For now, tap your answers. This page does
         not use the microphone.

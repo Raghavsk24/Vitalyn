@@ -90,22 +90,17 @@ function Struggles({ value, onChange }: { value: string; onChange: (value: strin
 
 export interface CheckInQuestionsProps {
   group: DoseGroup;
-  /** The doses are already recorded: nothing here leads back to the medicine. */
-  afterDose?: boolean;
   contacts: readonly User[];
   /** A fall, dizziness or chest pain has been reported today. */
   emergency: boolean;
   onEmergency: () => void;
-  /** Leaves the questions for the medicine. Not used after the dose. */
   onShowMedicine: () => void;
-  /** Back to today. `saved` is true when answers were just saved. */
-  onExit: (saved?: boolean) => void;
+  onExit: () => void;
 }
 
 /** The tap check-in, one question per step. It can be skipped at every step. */
 export function CheckInQuestions({
   group,
-  afterDose = false,
   contacts,
   emergency,
   onEmergency,
@@ -131,16 +126,12 @@ export function CheckInQuestions({
     }
   };
 
-  /** Returns true when the answers were saved. */
   const save = (fallDizzyOrChestPain: boolean) => {
-    if (feeling === undefined || ate === undefined) return false;
+    if (feeling === undefined || ate === undefined) return;
     const answers = { feeling, ate, fallDizzyOrChestPain, struggles: struggles.trim() };
-    let saved = false;
     attempt(() => {
       setCheckInId(saveCheckInAnswers(store, { doseIds: group.doseIds, answers, checkInId }));
-      saved = true;
     });
-    return saved;
   };
 
   const goTo = (target: number) => {
@@ -163,19 +154,14 @@ export function CheckInQuestions({
   };
 
   const finish = () => {
-    const saved = save(unwell === true);
-    if (afterDose) onExit(saved);
-    else onShowMedicine();
+    save(unwell === true);
+    onShowMedicine();
   };
 
   const skip = () => {
     // On the last, optional step the real questions are answered: keep them.
     if (step === 'struggles') {
       finish();
-      return;
-    }
-    if (afterDose) {
-      onExit();
       return;
     }
     attempt(() => recordSkippedCheckIn(store, group.doseIds));
@@ -198,8 +184,6 @@ export function CheckInQuestions({
   };
 
   const advice = emergency && <EmergencyAdvice contacts={contacts} announce={step === 'safety'} />;
-
-  const lastLabel = afterDose ? 'Save my check-in' : 'Save and show my medicine';
 
   return (
     <Page title="Check-in" description={`Question ${index + 1} of ${STEPS.length}`}>
@@ -236,14 +220,14 @@ export function CheckInQuestions({
         {step === 'safety' && advice}
         {unanswered && (
           <Card tone="warning" role="alert">
-            <p>Choose an answer, or skip {afterDose ? 'the questions' : 'to your medicine'}.</p>
+            <p>Choose an answer, or skip to your medicine.</p>
           </Card>
         )}
         <Button type="submit" block className="mt-2">
-          {step === 'struggles' ? lastLabel : 'Next'}
+          {step === 'struggles' ? 'Save and show my medicine' : 'Next'}
         </Button>
         <Button variant="secondary" block onClick={skip}>
-          {afterDose ? 'Skip the questions' : 'Skip and show my medicine'}
+          Skip and show my medicine
         </Button>
         <Button variant="secondary" block onClick={() => (index === 0 ? onExit() : goTo(index - 1))}>
           {index === 0 ? 'Back to today' : 'Previous question'}

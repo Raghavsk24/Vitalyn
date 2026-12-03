@@ -1,6 +1,6 @@
 import { Button, Page, StatusBadge } from '@/components';
 import { formatDate, useAppData, type Dose, type User } from '@/data';
-import { DosePanel, type DosePanelProps } from './DosePanel';
+import { DosePanel } from './DosePanel';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import type { RecordResult } from './records';
 import type { DoseGroup } from './schedule';
@@ -33,7 +33,7 @@ export function DoseGuide({ group, now, contacts, emergency, onRecorded, onExit 
       {emergency && <EmergencyAdvice contacts={contacts} />}
       {waiting.length > 0 ? (
         <>
-          <FocusedPanel group={group} now={now} waiting={waiting} onRecorded={onRecorded} />
+          <DosePanel group={group} now={now} waiting={waiting} onRecorded={onRecorded} />
           <Button variant="secondary" block onClick={onExit}>
             Back to today
           </Button>
@@ -43,12 +43,6 @@ export function DoseGuide({ group, now, contacts, emergency, onRecorded, onExit 
       )}
     </Page>
   );
-}
-
-/** The panel with focus moved to its heading on arrival. */
-function FocusedPanel(props: DosePanelProps) {
-  const heading = useScreenFocus<HTMLHeadingElement>();
-  return <DosePanel {...props} headingRef={heading} />;
 }
 
 /** Reached when the doses were recorded, missed or removed in the meantime. */

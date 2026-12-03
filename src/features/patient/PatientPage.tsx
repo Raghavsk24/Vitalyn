@@ -1,22 +1,23 @@
 import { useState } from 'react';
-import { useAppData, useCurrentUser, useNow, usePatient } from '@/data';
+import { useAppData, useCurrentUser, useNow, usePatient, useStore } from '@/data';
 import { CheckInQuestions } from './CheckInQuestions';
 import { Confirmation } from './Confirmation';
 import { DoseGuide } from './DoseGuide';
-import { hasRedFlagOn, type RecordResult } from './records';
+import { hasRedFlagOn, recordSkippedCheckIn, type RecordResult } from './records';
 import { todaySchedule, type DoseGroup } from './schedule';
 import { Today } from './Today';
 import { WriteNote } from './WriteNote';
 
 type Screen =
-  | { name: 'today'; notice?: string }
-  | { name: 'questions'; group: DoseGroup; afterDose?: boolean }
+  | { name: 'today' }
+  | { name: 'questions'; group: DoseGroup }
   | { name: 'guide'; group: DoseGroup }
   | { name: 'saved'; group: DoseGroup; result: RecordResult }
   | { name: 'note' };
 
 /** Patient: the companion screen on the organizer's phone. Shown at `/patient`. */
 export function PatientPage() {
+  const store = useStore();
   const { users, doses, checkIns, settings } = useAppData();
   const user = useCurrentUser();
   const patient = usePatient();
@@ -36,13 +37,19 @@ export function PatientPage() {
   const emergency = reported || hasRedFlagOn(checkIns, schedule.date);
   const help = { contacts, emergency };
 
-  const showToday = (notice?: string) => {
+  const showToday = () => {
     setReturned(true);
-    setScreen({ name: 'today', notice });
+    setScreen({ name: 'today' });
   };
-  const showSaved = (group: DoseGroup, result: RecordResult) => {
-    // When nothing changed, the screen already shows what happened.
-    if (result.doseIds.length > 0) setScreen({ name: 'saved', group, result });
+  const showMedicine = (group: DoseGroup) => setScreen({ name: 'guide', group });
+  const skipCheckIn = (group: DoseGroup) => {
+    try {
+      recordSkippedCheckIn(store, group.doseIds);
+    } catch (error) {
+      // The medicine is shown whether or not the skip could be noted.
+      console.error('The skipped check-in could not be saved.', error);
+    }
+    showMedicine(group);
   };
 
   return (
@@ -52,12 +59,12 @@ export function PatientPage() {
           {...help}
           user={user}
           focusOnArrival={returned}
-          notice={screen.notice}
           schedule={schedule}
           now={now}
           graceMinutes={settings.graceMinutes}
-          onRecorded={showSaved}
           onCheckIn={(group) => setScreen({ name: 'questions', group })}
+          onSkipCheckIn={skipCheckIn}
+          onShowMedicine={showMedicine}
           onWriteNote={() => setScreen({ name: 'note' })}
         />
       )}
@@ -65,10 +72,9 @@ export function PatientPage() {
         <CheckInQuestions
           {...help}
           group={screen.group}
-          afterDose={screen.afterDose}
           onEmergency={() => setReported(true)}
-          onShowMedicine={() => setScreen({ name: 'guide', group: screen.group })}
-          onExit={(saved) => showToday(saved ? 'Your check-in is saved.' : undefined)}
+          onShowMedicine={() => showMedicine(screen.group)}
+          onExit={showToday}
         />
       )}
       {screen.name === 'guide' && (
@@ -76,8 +82,13 @@ export function PatientPage() {
           {...help}
           group={screen.group}
           now={now}
-          onRecorded={(result) => showSaved(screen.group, result)}
-          onExit={() => showToday()}
+          onRecorded={(result) => {
+            // When nothing changed, the guide itself explains what happened.
+            if (result.doseIds.length > 0) {
+              setScreen({ name: 'saved', group: screen.group, result });
+            }
+          }}
+          onExit={showToday}
         />
       )}
       {screen.name === 'saved' && (
@@ -85,14 +96,7 @@ export function PatientPage() {
           {...help}
           group={screen.group}
           result={screen.result}
-          onCheckIn={() =>
-            setScreen({
-              name: 'questions',
-              group: { ...screen.group, doseIds: screen.result.doseIds },
-              afterDose: true,
-            })
-          }
-          onDone={() => showToday()}
+          onDone={showToday}
         />
       )}
       {screen.name === 'note' && (
@@ -101,7 +105,7 @@ export function PatientPage() {
           draft={noteDraft}
           onDraftChange={setNoteDraft}
           hasFamily={family.length > 0}
-          onExit={() => showToday()}
+          onExit={showToday}
         />
       )}
     </div>

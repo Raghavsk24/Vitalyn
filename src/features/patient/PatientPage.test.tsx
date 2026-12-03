@@ -62,12 +62,6 @@ const morningDoses = (view: View) =>
 const newCheckIns = (view: View) =>
   view.store.getState().checkIns.filter((checkIn) => !checkIn.id.startsWith('checkin-seed'));
 
-/** Leaves the check-in at once, which shows the medicine on its own screen. */
-async function skipToMedicine(view: View) {
-  await press(view, 'Start check-in');
-  await press(view, 'Skip and show my medicine');
-}
-
 /** Answers the first two questions and stops at the fall, dizziness or chest pain one. */
 async function goToSafetyQuestion(view: View) {
   await press(view, 'Start check-in');
@@ -91,14 +85,12 @@ describe('today', () => {
     expect(due).toHaveTextContent(BLOOD_PRESSURE);
     expect(due).toHaveTextContent(VITAMIN);
     expect(due).toHaveTextContent('Take 1 capsule with breakfast.');
-    expect(within(due).getByRole('heading', { level: 3 })).toHaveTextContent(
-      'Open the Tuesday morning compartment',
-    );
-    expect(within(due).getByRole('table')).toHaveTextContent('OPEN');
     expect(mainActions(view)).toHaveLength(1);
-    expect(mainActions(view)[0]).toHaveTextContent('I took it');
-    expect(button('I am skipping it')).toBeEnabled();
-    expect(button('Start check-in')).toBeEnabled();
+    expect(mainActions(view)[0]).toHaveTextContent('Start check-in');
+    expect(button('Skip and show my medicine')).toBeEnabled();
+    // The check-in comes before the medicine screen.
+    expect(queryButton('I took it')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(button('Write a note')).toBeEnabled();
 
     const rest = screen.getByRole('region', { name: 'Also today' });
@@ -108,8 +100,9 @@ describe('today', () => {
     expect(screen.queryByRole('link', { name: 'Call 911' })).not.toBeInTheDocument();
   });
 
-  it('draws the compartment as the organizer is printed', () => {
-    setUp();
+  it('draws the compartment as the organizer is printed', async () => {
+    const view = setUp();
+    await press(view, 'Skip and show my medicine');
     const table = screen.getByRole('table');
     const days = within(table).getAllByRole('columnheader');
     expect(days.map((day) => day.textContent?.slice(0, 3))).toEqual([
@@ -128,24 +121,6 @@ describe('today', () => {
     expect(within(morning).getAllByRole('cell')[1]).toHaveTextContent('OPEN');
     expect(within(evening).getAllByRole('cell')[1]).toHaveTextContent('Keep closed');
     expect(within(table).getAllByText('OPEN')).toHaveLength(1);
-  });
-
-  it('records "I took it" straight from today, without a check-in', async () => {
-    const view = setUp();
-    await press(view, 'I took it');
-    expect(heading('You took your morning medicine')).toHaveFocus();
-    expect(mainActions(view)).toHaveLength(1);
-    expect(morningDoses(view).map((dose) => dose.status)).toEqual(['taken', 'taken']);
-    expect(newCheckIns(view)).toHaveLength(0);
-  });
-
-  it('skips the dose from today only after a second tap', async () => {
-    const view = setUp();
-    await press(view, 'I am skipping it');
-    expect(morningDoses(view).map((dose) => dose.status)).toEqual(['scheduled', 'scheduled']);
-    expect(mainActions(view)).toHaveLength(1);
-    await press(view, 'Yes, I am skipping it');
-    expect(morningDoses(view).map((dose) => dose.status)).toEqual(['skipped', 'skipped']);
   });
 
   it('shows where the voice agent will go, as text only', () => {
@@ -176,7 +151,7 @@ describe('today', () => {
     expect(screen.getByRole('region', { name: 'No medicines yet' })).toHaveTextContent(
       'A linked family member can add them.',
     );
-    expect(queryButton('I took it')).not.toBeInTheDocument();
+    expect(queryButton('Skip and show my medicine')).not.toBeInTheDocument();
     expect(queryButton('Start check-in')).not.toBeInTheDocument();
     expect(button('Write a note')).toBeEnabled();
   });
@@ -187,7 +162,7 @@ describe('today', () => {
     expect(card).toHaveTextContent('Next: evening medicine, at 8:00 PM');
     expect(card).toHaveTextContent('You can open it from 7:00 PM.');
     expect(queryButton('Start check-in')).not.toBeInTheDocument();
-    expect(queryButton('I took it')).not.toBeInTheDocument();
+    expect(queryButton('Skip and show my medicine')).not.toBeInTheDocument();
   });
 
   it('says when everything for today is recorded', () => {
@@ -221,7 +196,7 @@ describe('today', () => {
     expect(missed).toHaveTextContent(BLOOD_PRESSURE);
     expect(missed).toHaveTextContent('Do not take two doses at once.');
     expect(queryButton('Start check-in')).not.toBeInTheDocument();
-    expect(queryButton('I took it')).not.toBeInTheDocument();
+    expect(queryButton('Skip and show my medicine')).not.toBeInTheDocument();
   });
 
   it('treats an overdue dose as passed without marking it missed', () => {
@@ -299,7 +274,7 @@ describe('check-in and dose guide', () => {
 
   it('can leave the check-in at once, and records it as skipped', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     expect(heading('Open the Tuesday morning compartment')).toBeInTheDocument();
     expect(newCheckIns(view)).toEqual([
       expect.objectContaining({ skipped: true, redFlag: false, doseIds: MORNING }),
@@ -337,10 +312,11 @@ describe('check-in and dose guide', () => {
 
   it('lets a skipped check-in be answered afterwards, as the same record', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     await press(view, 'Back to today');
     expect(screen.getByText('You skipped the check-in.')).toBeInTheDocument();
-    expect(button('I took it')).toBeInTheDocument();
+    expect(button('Show my medicine')).toBeInTheDocument();
+    expect(queryButton('Start check-in')).not.toBeInTheDocument();
     await press(view, 'Answer the check-in questions');
     await choose(view, '5 - Very good');
     await press(view, 'Next');
@@ -351,9 +327,26 @@ describe('check-in and dose guide', () => {
     expect(newCheckIns(view)).toEqual([expect.objectContaining({ skipped: false })]);
   });
 
+  it('does not ask again once the check-in is answered', async () => {
+    const view = setUp();
+    await goToSafetyQuestion(view);
+    await choose(view, 'No');
+    await press(view, 'Next');
+    await press(view, 'Save and show my medicine');
+    await press(view, 'Back to today');
+    expect(screen.getByText('Your check-in is saved.')).toBeInTheDocument();
+    expect(queryButton('Start check-in')).not.toBeInTheDocument();
+    expect(queryButton('Answer the check-in questions')).not.toBeInTheDocument();
+    expect(mainActions(view)).toHaveLength(1);
+    await press(view, 'Show my medicine');
+    expect(heading('Open the Tuesday morning compartment')).toHaveFocus();
+    expect(mainActions(view)).toHaveLength(1);
+    expect(newCheckIns(view)).toHaveLength(1);
+  });
+
   it('records nothing on skipping a dose until it is confirmed', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     await press(view, 'I am skipping it');
     expect(heading('Are you sure you are skipping it?')).toHaveFocus();
     await press(view, 'No, go back');
@@ -366,7 +359,7 @@ describe('check-in and dose guide', () => {
 
   it('warns about a missed morning dose while guiding the evening one', async () => {
     const view = setUp({ seededAt: atLocalTime(TODAY, '20:00'), mutate: setMorning('missed') });
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     expect(heading('Open the Tuesday evening compartment')).toBeInTheDocument();
     const warning = screen.getByRole('region', { name: 'Take only what is listed above' });
     expect(warning).toHaveTextContent(VITAMIN);
@@ -388,7 +381,7 @@ describe('check-in and dose guide', () => {
         });
       },
     });
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     expect(
       screen.getByText('Do not take Sample night tablet yet. It is due at 8:00 PM.'),
     ).toBeInTheDocument();
@@ -396,7 +389,7 @@ describe('check-in and dose guide', () => {
 
   it('changes its advice when the time passes while the guide is open', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     changeStore(view, (draft) => {
       for (const dose of draft.doses) {
         if (MORNING.includes(dose.id)) dose.dueAt = atLocalTime(TODAY, '06:00').toISOString();
@@ -411,7 +404,7 @@ describe('check-in and dose guide', () => {
 describe('changes made elsewhere', () => {
   it('does not record a dose a second time', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     changeStore(view, (draft) => {
       for (const dose of draft.doses) {
         if (MORNING.includes(dose.id)) Object.assign(dose, { status: 'taken', actedAt: 'earlier' });
@@ -425,7 +418,7 @@ describe('changes made elsewhere', () => {
 
   it('records only the doses still waiting', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     changeStore(view, (draft) => {
       const vitamin = draft.doses.find((dose) => dose.id === MORNING[1])!;
       Object.assign(vitamin, { status: 'taken', actedAt: 'earlier' });
@@ -440,7 +433,7 @@ describe('changes made elsewhere', () => {
 
   it('explains when the dose was marked missed in the meantime', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     changeStore(view, setMorning('missed'));
     expect(heading('Nothing to record here')).toBeInTheDocument();
     expect(screen.getByText('Do not take two doses at once.', { exact: false })).toBeInTheDocument();
@@ -449,7 +442,7 @@ describe('changes made elsewhere', () => {
 
   it('explains when the schedule changed', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     changeStore(view, (draft) => {
       draft.doses = draft.doses.filter((dose) => !MORNING.includes(dose.id));
     });
@@ -484,7 +477,9 @@ describe('fall, dizziness or chest pain', () => {
 
     // Leaves, and opens the page again.
     view.unmount();
-    setUp({ store: view.store });
+    const again = setUp({ store: view.store });
+    expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
+    await press(again, 'Show my medicine');
     expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
     expect(button('I took it')).toBeEnabled();
   });
@@ -542,7 +537,7 @@ describe('fall, dizziness or chest pain', () => {
 describe('correcting a record', () => {
   it('can undo a mistaken tap and then warns against taking it twice', async () => {
     const view = setUp();
-    await skipToMedicine(view);
+    await press(view, 'Skip and show my medicine');
     await press(view, 'I took it');
     await press(view, 'Undo');
     expect(morningDoses(view).map((dose) => dose.status)).toEqual(['scheduled', 'scheduled']);
@@ -563,7 +558,7 @@ describe('correcting a record', () => {
 });
 
 describe('one main action', () => {
-  it('stays "I took it" while a missed dose is being confirmed', async () => {
+  it('stays the check-in while a missed dose is being confirmed', async () => {
     const view = setUp({
       seededAt: atLocalTime(TODAY, '20:00'),
       mutate: setMorning('missed'),
@@ -572,7 +567,7 @@ describe('one main action', () => {
       screen.getByRole('button', { name: new RegExp(`I already took this: ${VITAMIN}`) }),
     );
     expect(mainActions(view)).toHaveLength(1);
-    expect(mainActions(view)[0]).toHaveTextContent('I took it');
+    expect(mainActions(view)[0]).toHaveTextContent('Start check-in');
   });
 });
 
@@ -583,63 +578,12 @@ describe('coming back to today', () => {
   });
 
   it.each([
-    ['Done', ['I took it', 'Done']],
-    ['Back to today', ['Start check-in', 'Back to today']],
+    ['Done', ['Skip and show my medicine', 'I took it', 'Done']],
+    ['Back to today', ['Skip and show my medicine', 'Back to today']],
   ])('focuses the heading after "%s"', async (_label, buttons) => {
     const view = setUp();
     for (const name of buttons) await press(view, name);
     expect(heading('My medicine today')).toHaveFocus();
-  });
-});
-
-describe('check-in after the dose', () => {
-  it('is offered after "I took it" and never leads back to the medicine', async () => {
-    const view = setUp();
-    await press(view, 'I took it');
-    await press(view, 'Answer the check-in questions');
-    expect(queryButton('Skip and show my medicine')).not.toBeInTheDocument();
-    await choose(view, '4 - Good');
-    await press(view, 'Next');
-    await choose(view, 'Yes');
-    await press(view, 'Next');
-    await choose(view, 'No');
-    await press(view, 'Next');
-    await press(view, 'Save my check-in');
-    expect(heading('My medicine today')).toHaveFocus();
-    expect(screen.getByRole('status')).toHaveTextContent('Your check-in is saved.');
-    expect(newCheckIns(view)).toEqual([
-      expect.objectContaining({ skipped: false, doseIds: MORNING }),
-    ]);
-  });
-
-  it('can be left without recording anything', async () => {
-    const view = setUp();
-    await press(view, 'I took it');
-    await press(view, 'Answer the check-in questions');
-    await press(view, 'Skip the questions');
-    expect(heading('My medicine today')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(newCheckIns(view)).toHaveLength(0);
-  });
-
-  it('is not offered again when there already is one', async () => {
-    const view = setUp();
-    await skipToMedicine(view);
-    await press(view, 'I took it');
-    expect(queryButton('Answer the check-in questions')).not.toBeInTheDocument();
-  });
-
-  it('still shows the emergency advice for a fall', async () => {
-    const view = setUp();
-    await press(view, 'I took it');
-    await press(view, 'Answer the check-in questions');
-    await choose(view, '2 - Bad');
-    await press(view, 'Next');
-    await choose(view, 'No');
-    await press(view, 'Next');
-    await choose(view, 'Yes');
-    expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
-    expect(newCheckIns(view)).toEqual([expect.objectContaining({ redFlag: true })]);
   });
 });
 
@@ -675,7 +619,7 @@ describe('writing a note', () => {
     await press(view, 'Done');
     expect(screen.queryByText('You skipped the check-in.')).not.toBeInTheDocument();
     expect(button('Start check-in')).toBeEnabled();
-    expect(button('I took it')).toBeEnabled();
+    expect(button('Skip and show my medicine')).toBeEnabled();
     expect(morningDoses(view).map((dose) => dose.status)).toEqual(['scheduled', 'scheduled']);
   });
 
