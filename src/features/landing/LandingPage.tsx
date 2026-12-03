@@ -1,3 +1,4 @@
+import { domAnimation, LazyMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { AmbientMotion, useReducedMotion } from './motion';
 import { CallToAction, Footer } from './sections/Closing';
@@ -21,21 +22,24 @@ export function LandingPage() {
     document.title = 'Vitalyn';
   }, []);
 
+  // LazyMotion loads only the animation features this page uses.
   return (
-    <AmbientMotion value={!reduced && !paused}>
-      <div className="text-base leading-relaxed">
-        <Header />
-        <main id="main" tabIndex={-1} className="outline-none">
-          <Hero paused={paused} onTogglePause={() => setPaused((value) => !value)} />
-          <HowItWorks />
-          <OrganizerSection />
-          <VoiceSection />
-          <FamilySection />
-          <LimitsSection />
-          <CallToAction />
-        </main>
-        <Footer />
-      </div>
-    </AmbientMotion>
+    <LazyMotion features={domAnimation} strict>
+      <AmbientMotion value={!reduced && !paused}>
+        <div className="text-base leading-relaxed">
+          <Header />
+          <main id="main" tabIndex={-1} className="outline-none">
+            <Hero paused={paused} onTogglePause={() => setPaused((value) => !value)} />
+            <HowItWorks />
+            <OrganizerSection />
+            <VoiceSection />
+            <FamilySection />
+            <LimitsSection />
+            <CallToAction />
+          </main>
+          <Footer />
+        </div>
+      </AmbientMotion>
+    </LazyMotion>
   );
 }

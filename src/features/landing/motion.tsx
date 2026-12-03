@@ -1,5 +1,6 @@
 /** Motion on the landing page. Everything here stops for people who ask for less of it. */
-import { motion, useInView } from 'motion/react';
+import { useInView } from 'motion/react';
+import * as m from 'motion/react-m';
 import { createContext, useContext, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 const QUERY = '(prefers-reduced-motion: reduce)';
@@ -34,7 +35,7 @@ export function Reveal({
   const reduced = useReducedMotion();
   const shown = reduced || inView;
   return (
-    <motion.div
+    <m.div
       ref={ref}
       data-reveal={shown ? 'shown' : 'waiting'}
       className={className}
@@ -43,7 +44,7 @@ export function Reveal({
       transition={reduced ? { duration: 0 } : { duration: 0.45, delay, ease: 'easeOut' }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -72,7 +73,7 @@ export function Drift({
   children?: ReactNode;
 }) {
   const moving = useAmbientMotion();
-  const Part = as === 'g' ? motion.g : motion.div;
+  const Part = as === 'g' ? m.g : m.div;
   const fade = opacity === undefined ? undefined : moving ? [1, opacity, 1] : 1;
   return (
     <Part
