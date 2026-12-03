@@ -20,7 +20,7 @@ export interface Rule {
 
 export const RULES: Rule[] = [
   { metric: METRICS.asleep, name: 'Time asleep', threshold: { by: 45 }, text: '45 minutes' },
-  { metric: METRICS.steps, name: 'Daily steps', threshold: { percent: 20 }, text: '20%' },
+  { metric: METRICS.steps, name: 'Daily step count', threshold: { percent: 20 }, text: '20%' },
   { metric: METRICS.resting, name: 'Resting heart rate', threshold: { by: 5 }, text: '5 BPM' },
   { metric: METRICS.hrv, name: 'Heart rate variability', threshold: { percent: 20 }, text: '20%' },
   { metric: METRICS.speed, name: 'Walking speed', threshold: { percent: 10 }, text: '10%' },

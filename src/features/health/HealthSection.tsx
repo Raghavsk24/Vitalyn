@@ -59,7 +59,7 @@ export function HealthSection() {
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="h-auto min-h-10 text-sm whitespace-normal sm:flex-none sm:px-3"
+              className="h-auto min-h-10 text-sm whitespace-normal sm:flex-none sm:px-2"
             >
               {tab.label}
             </TabsTrigger>

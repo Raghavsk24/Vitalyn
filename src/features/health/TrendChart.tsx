@@ -69,7 +69,12 @@ export default function TrendChart({ kind, series, points }: TrendChartProps) {
               stroke={item.color}
               strokeDasharray={item.dash}
               strokeWidth={2}
-              dot={false}
+              // With gaps, a reading between two missing days has no line: show it as a dot.
+              dot={
+                points.some((point) => point[item.key] === null)
+                  ? { r: 2, fill: item.color, strokeWidth: 0 }
+                  : false
+              }
               isAnimationActive={false}
             />
           ))}
