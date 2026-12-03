@@ -8,7 +8,7 @@ import {
   type AppData,
   type Medication,
 } from '../../data';
-import { Button, Card, Page } from '../../ui';
+import { Button, Card, Page } from '@/components';
 import { MedicationForm } from './MedicationForm';
 import { editButtonId, MedicationItem, removeButtonId, toggleButtonId } from './MedicationItem';
 import './medications.css';

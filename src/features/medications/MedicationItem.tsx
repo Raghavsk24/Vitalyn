@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Medication } from '../../data';
-import { Button, StatusBadge } from '../../ui';
+import { Button, StatusBadge } from '@/components';
 import { describeDays, describeSlots } from './labels';
 
 /** Element ids used to put the keyboard focus back after an action. */

@@ -4,8 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { DatabaseApp } from './app/database/DatabaseApp';
 import { createBrowserStore } from './data';
-import './ui/global.css';
-import './app/app.css';
+import './index.css';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -18,6 +17,4 @@ const app =
     <App store={createBrowserStore()} />
   );
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>{app}</StrictMode>,
-);
+createRoot(document.getElementById('root')!).render(<StrictMode>{app}</StrictMode>);

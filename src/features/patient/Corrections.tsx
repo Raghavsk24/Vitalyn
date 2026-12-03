@@ -1,7 +1,7 @@
 /** Lets the patient fix a record. Nothing here ever suggests taking medicine. */
 import { useEffect, useRef, useState } from 'react';
 import { formatTime, useStore, type Dose } from '../../data';
-import { Button } from '../../ui';
+import { Button } from '@/components';
 import { recordTakenLate, undoDoses, UNDO_MINUTES } from './records';
 
 interface UndoButtonProps {

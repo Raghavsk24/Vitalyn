@@ -4,9 +4,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { SESSION_KEY, type SessionStorageLike } from '../../data';
 import { createSupabaseRemote } from '../../data/supabase/remote';
 import { createRemoteStore, type RemoteStore } from '../../data/supabase/store';
-import { Button, Card, Page } from '../../ui';
+import { Button, Card, Page } from '@/components';
 import { App } from '../App';
 import { PrototypeNotice } from '../PrototypeNotice';
+import { SHELL_MAIN, SHELL_WIDTH } from '../shellClasses';
 import './database.css';
 
 function SignIn({ client }: { client: SupabaseClient }) {
@@ -78,11 +79,14 @@ function SignedIn({ client, userId }: { client: SupabaseClient; userId: string }
 
   if (!store) {
     return (
-      <main className="shell-width shell-main">
+      <main className={SHELL_MAIN}>
         {failure ? (
           <Page title="Could not load your data" description={failure}>
             <Button onClick={() => window.location.reload()}>Try again</Button>
-            <Button variant="secondary" onClick={() => void client.auth.signOut({ scope: 'local' })}>
+            <Button
+              variant="secondary"
+              onClick={() => void client.auth.signOut({ scope: 'local' })}
+            >
               Sign out
             </Button>
           </Page>
@@ -96,11 +100,16 @@ function SignedIn({ client, userId }: { client: SupabaseClient; userId: string }
   return (
     <>
       {warning && (
-        <div className="notice sync-warning" role="alert">
-          Could not sync with the server. A recent change may have been undone.{' '}
-          <Button variant="secondary" onClick={() => setWarning(false)}>
-            Dismiss
-          </Button>
+        <div
+          className="sync-warning border-b border-warning-foreground/40 bg-warning text-warning-foreground"
+          role="alert"
+        >
+          <div className={`${SHELL_WIDTH} flex flex-wrap items-center gap-3`}>
+            Could not sync with the server. A recent change may have been undone.
+            <Button variant="secondary" onClick={() => setWarning(false)}>
+              Dismiss
+            </Button>
+          </div>
         </div>
       )}
       <App store={store} sessionStorage={sessionFor(client, userId)} />
@@ -121,7 +130,7 @@ export function DatabaseApp({ client }: { client: SupabaseClient }) {
     return (
       <>
         <PrototypeNotice />
-        <main className="shell-width shell-main">
+        <main className={SHELL_MAIN}>
           <SignIn client={client} />
         </main>
       </>

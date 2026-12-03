@@ -9,7 +9,7 @@ import {
   type Dose,
   type Feeling,
 } from '../../data';
-import { Button, Card, StatusBadge } from '../../ui';
+import { Button, Card, StatusBadge } from '@/components';
 import { previewCheckIns, recentCheckIns } from './checkInList';
 
 const FEELINGS: Record<Feeling, string> = {

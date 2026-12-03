@@ -1,5 +1,5 @@
 import { useNow, usePatient } from '../../data';
-import { Page, Placeholder } from '../../ui';
+import { Page, Placeholder } from '@/components';
 import { AdherenceCard } from './AdherenceCard';
 import { CheckInsCard } from './CheckInsCard';
 import { TodayCard } from './TodayCard';

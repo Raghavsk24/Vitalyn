@@ -15,12 +15,12 @@ export function Page({ title, description, children, headingRef }: PageProps) {
     document.title = `${title} - Vitalyn`;
   }, [title]);
   return (
-    <div className="page">
+    <div className="flex flex-col gap-4">
       <header>
         <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
           {title}
         </h1>
-        {description && <p className="muted">{description}</p>}
+        {description && <p className="text-muted-foreground">{description}</p>}
       </header>
       {children}
     </div>

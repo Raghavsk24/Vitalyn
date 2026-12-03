@@ -1,5 +1,5 @@
 import { useAppData, useStore } from '../../data';
-import { Button, Card, Page } from '../../ui';
+import { Button, Card, Page } from '@/components';
 import { AlertDetails, ALERT_TYPES, compareByAge } from './AlertDetails';
 import { CALL_MESSAGE, findRecipient } from './caller';
 import './alerts.css';

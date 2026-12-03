@@ -1,5 +1,5 @@
 import { useAppData } from '../../data';
-import { ButtonLink, Card } from '../../ui';
+import { ButtonLink, Card } from '@/components';
 import { AlertDetails, compareByAge } from './AlertDetails';
 import './alerts.css';
 

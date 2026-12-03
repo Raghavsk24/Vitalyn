@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
-import { AlertsBanner } from '../features/alerts';
-import { FamilyDashboardPage } from '../features/family';
+import { AlertsBanner } from '@/features/alerts';
+import { FamilyDashboardPage } from '@/features/family';
+import { cn } from '@/lib/utils';
 
 const TABS = [
   { to: '/family', label: 'Dashboard', end: true },
@@ -10,10 +11,20 @@ const TABS = [
 
 export function FamilyLayout() {
   return (
-    <div className="stack">
-      <nav className="tabs" aria-label="Family">
+    <div className="flex flex-col gap-4">
+      <nav className="flex flex-wrap gap-1 border-b" aria-label="Family">
         {TABS.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} end={tab.end} className="tabs__link">
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) =>
+              cn(
+                'inline-flex min-h-11 items-center border-b-2 px-3 font-medium',
+                isActive ? 'border-primary bg-accent' : 'border-transparent hover:bg-muted',
+              )
+            }
+          >
             {tab.label}
           </NavLink>
         ))}

@@ -6,7 +6,7 @@ import {
   useAppData,
   type Dose,
 } from '../../data';
-import { Card, StatusBadge } from '../../ui';
+import { Card, StatusBadge } from '@/components';
 import { doseState, tallyDoses, type DoseState } from './adherence';
 
 function DoseBadge({ state }: { state: DoseState }) {

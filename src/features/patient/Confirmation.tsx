@@ -1,5 +1,5 @@
 import { formatTime, useAppData, type User } from '../../data';
-import { Button, Card, Page } from '../../ui';
+import { Button, Card, Page } from '@/components';
 import { UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';

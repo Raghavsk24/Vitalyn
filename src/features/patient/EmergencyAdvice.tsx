@@ -1,5 +1,5 @@
 import type { User } from '../../data';
-import { Card } from '../../ui';
+import { Card } from '@/components';
 
 export interface EmergencyAdviceProps {
   /** Family members with a phone number. */

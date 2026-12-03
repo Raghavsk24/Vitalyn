@@ -1,5 +1,5 @@
 import { useStore } from '../data';
-import { Button } from '../ui';
+import { Button } from '@/components';
 
 export function ResetDemoButton() {
   const store = useStore();
