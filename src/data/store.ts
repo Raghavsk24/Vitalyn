@@ -1,5 +1,4 @@
-import { createSeedData } from './seed';
-import type { AppData } from './types';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppData, type User } from './types';
 import { parseAppData } from './validate';
 
 export interface DataStore {
@@ -21,14 +20,25 @@ export interface DataStore {
    * recipe throws, nothing is saved. Do not call `update` inside a recipe.
    */
   update(recipe: (draft: AppData) => void): void;
-  /** Replaces everything with fresh demo data. */
-  reset(): void;
 }
 
 export const STORAGE_KEY = 'vitalyn.appData';
 
+/** Data with no records yet, which is how every new account starts. */
+export function emptyAppData(users: User[] = []): AppData {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    users,
+    medications: [],
+    doses: [],
+    checkIns: [],
+    alerts: [],
+    settings: structuredClone(DEFAULT_SETTINGS),
+  };
+}
+
 /** Where the serialized data lives. */
-interface Backend {
+export interface StoreBackend {
   read(): string | null;
   write(raw: string): void;
   /** Calls `onChange` when someone else writes. Returns a function that stops watching. */
@@ -43,7 +53,11 @@ export function deepFreeze<T>(value: T): T {
   return value;
 }
 
-function createStore(backend: Backend, seed: () => AppData): DataStore {
+/**
+ * A store over serialized data. `initial` supplies what is saved when the
+ * backend holds nothing usable.
+ */
+export function createStore(backend: StoreBackend, initial: () => AppData = emptyAppData): DataStore {
   const listeners = new Set<() => void>();
   let stopWatching: (() => void) | undefined;
   let updating = false;
@@ -53,16 +67,16 @@ function createStore(backend: Backend, seed: () => AppData): DataStore {
     return { raw, state: deepFreeze(JSON.parse(raw) as AppData) };
   }
 
-  function seeded() {
-    const raw = JSON.stringify(seed());
+  function fresh() {
+    const raw = JSON.stringify(initial());
     backend.write(raw);
     return snapshot(raw);
   }
 
-  /** Persisted data, replaced by fresh seed data when missing or unusable. */
+  /** Persisted data, replaced by the initial data when missing or unusable. */
   function load() {
     const raw = backend.read();
-    return raw !== null && parseAppData(raw) ? snapshot(raw) : seeded();
+    return raw !== null && parseAppData(raw) ? snapshot(raw) : fresh();
   }
 
   /**
@@ -124,11 +138,6 @@ function createStore(backend: Backend, seed: () => AppData): DataStore {
         if (cache !== before) emit();
       }
     },
-
-    reset() {
-      cache = seeded();
-      emit();
-    },
   };
 }
 
@@ -137,6 +146,7 @@ export interface LocalStorageStoreOptions {
   /** Source of `storage` events. */
   events?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   key?: string;
+  /** What to start with when nothing usable is saved; empty by default. */
   seed?: () => AppData;
 }
 
@@ -149,7 +159,7 @@ export function createLocalStorageStore({
   storage = window.localStorage,
   events = window,
   key = STORAGE_KEY,
-  seed = createSeedData,
+  seed,
 }: LocalStorageStoreOptions = {}): DataStore {
   return createStore(
     {
@@ -169,11 +179,8 @@ export function createLocalStorageStore({
   );
 }
 
-/** Store that lives only in memory, for tests and for browsers that block storage. */
-export function createMemoryStore(
-  initial?: AppData,
-  seed: () => AppData = createSeedData,
-): DataStore {
+/** Store that lives only in memory. */
+export function createMemoryStore(initial?: AppData, seed?: () => AppData): DataStore {
   let value: string | null = initial ? JSON.stringify(initial) : null;
   return createStore(
     {
@@ -185,14 +192,4 @@ export function createMemoryStore(
     },
     seed,
   );
-}
-
-/** The store the website runs on. */
-export function createBrowserStore(): DataStore {
-  try {
-    return createLocalStorageStore();
-  } catch (error) {
-    console.warn('Browser storage is unavailable; changes will not be saved.', error);
-    return createMemoryStore();
-  }
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSeedData } from './seed';
-import { createLocalStorageStore, createMemoryStore, STORAGE_KEY, type DataStore } from './store';
+import {
+  createLocalStorageStore,
+  createMemoryStore,
+  emptyAppData,
+  STORAGE_KEY,
+  type DataStore,
+} from './store';
 import type { AppData } from './types';
 
 const seed = () => createSeedData(new Date(2026, 2, 10, 9, 0));
@@ -91,15 +97,15 @@ describe.each([
     rename(store, 'First');
     expect(store.getState().users[0].name).toBe('Second');
   });
+});
 
-  it('resets to fresh seed data and notifies', () => {
-    const store = create();
-    rename(store, 'Changed');
-    const listener = vi.fn();
-    store.subscribe(listener);
-    store.reset();
-    expect(store.getState()).toEqual(seed());
-    expect(listener).toHaveBeenCalledTimes(1);
+describe('a store without a seed', () => {
+  it.each([
+    ['localStorage', () => createLocalStorageStore()],
+    ['memory', () => createMemoryStore()],
+  ])('starts empty in %s', (_name, create) => {
+    expect(create().getState()).toEqual(emptyAppData());
+    expect(emptyAppData()).toMatchObject({ users: [], medications: [], doses: [], alerts: [] });
   });
 });
 
@@ -115,13 +121,13 @@ describe('localStorage persistence', () => {
     ['a missing collection', JSON.stringify({ ...seed(), doses: undefined })],
     ['a broken record', JSON.stringify({ ...seed(), doses: [{ id: 'x' }] })],
     ['the wrong type', '[]'],
-  ])('reseeds when the saved data is %s', (_label, raw) => {
+  ])('starts over when the saved data is %s', (_label, raw) => {
     window.localStorage.setItem(STORAGE_KEY, raw);
     expect(createLocalStorageStore({ seed }).getState()).toEqual(seed());
     expect(persisted()).toEqual(seed());
   });
 
-  it('reseeds during an update if the saved data was damaged meanwhile', () => {
+  it('starts over during an update if the saved data was damaged meanwhile', () => {
     const store = createLocalStorageStore({ seed });
     window.localStorage.setItem(STORAGE_KEY, 'garbage');
     rename(store, 'After damage');
@@ -189,15 +195,6 @@ describe('two tabs sharing localStorage', () => {
     deliverStorageEvent();
     expect(listener).not.toHaveBeenCalled();
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe(newer);
-  });
-
-  it('shares a reset', () => {
-    const [writer, reader] = openTabs();
-    rename(writer, 'Changed');
-    reader.subscribe(() => {});
-    writer.reset();
-    deliverStorageEvent();
-    expect(reader.getState()).toEqual(seed());
   });
 
   it('stops listening once the last subscriber leaves', () => {

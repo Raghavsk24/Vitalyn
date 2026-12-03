@@ -1,13 +1,14 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { DataProvider, useCurrentUser, type DataStore, type SessionStorageLike } from '../data';
-import { AlertsPage, AlertsRuntime } from '../features/alerts';
-import { MedicationsPage, MedicationsRuntime } from '../features/medications';
-import { PatientPage } from '../features/patient';
+import { DataProvider, useCurrentUser, type DataStore, type SessionStorageLike } from '@/data';
+import { AlertsPage, AlertsRuntime } from '@/features/alerts';
+import { FamilyAccessPage, SignInPage, SignUpPage } from '@/features/auth';
+import { MedicationsPage, MedicationsRuntime } from '@/features/medications';
 import { AppShell } from './AppShell';
 import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
-import { LoginPage } from './LoginPage';
+import { PatientHomeRoute, PatientLayout } from './PatientLayout';
 import { publicRoutes } from './publicRoutes';
 import { RequireRole } from './RequireRole';
+import { SignedOutOnly } from './SignedOutOnly';
 
 /** Background work of the features, mounted once whenever someone is signed in. */
 function Runtimes() {
@@ -29,11 +30,23 @@ export function AppRoutes() {
       <Routes>
         {publicRoutes({
           shell: <AppShell />,
-          login: <LoginPage />,
+          login: (
+            <SignedOutOnly>
+              <SignInPage />
+            </SignedOutOnly>
+          ),
+          signup: (
+            <SignedOutOnly>
+              <SignUpPage />
+            </SignedOutOnly>
+          ),
           children: (
             <>
               <Route element={<RequireRole role="patient" />}>
-                <Route path="patient" element={<PatientPage />} />
+                <Route path="patient" element={<PatientLayout />}>
+                  <Route index element={<PatientHomeRoute />} />
+                  <Route path="family" element={<FamilyAccessPage />} />
+                </Route>
               </Route>
               <Route element={<RequireRole role="family" />}>
                 <Route path="family" element={<FamilyLayout />}>

@@ -16,7 +16,10 @@ async function rows(query: PromiseLike<{ data: unknown; error: unknown }>): Prom
   return (data ?? []) as Row[];
 }
 
-/** The data of the signed-in patient, or of the patient linked to the signed-in family member. */
+/**
+ * The data of the signed-in patient, or of the patient linked to the signed-in
+ * family member.
+ */
 export function createSupabaseRemote(client: SupabaseClient, userId: string): Remote {
   let patientId = '';
   let zoneReported = false;
@@ -41,8 +44,19 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Re
       me.role === 'patient'
         ? userId
         : (links.find((link) => link.family_id === userId)?.patient_id as string | undefined);
-    if (!id) throw new Error('This account is not linked to a patient.');
-    patientId = id;
+    patientId = id ?? '';
+    // A family member who is not linked, or no longer: their account and nothing else.
+    if (!id) {
+      return toAppData({
+        profiles: [me],
+        care_links: [],
+        medications: [],
+        doses: [],
+        check_ins: [],
+        alerts: [],
+        settings: [],
+      });
+    }
     if (me.role === 'patient' && !zoneReported) await reportTimeZone();
 
     const of = (table: string) => client.from(table).select().eq('patient_id', id);
@@ -66,6 +80,7 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Re
   }
 
   async function apply(change: Change) {
+    if (!patientId) throw new Error('This account is not linked to a patient.');
     const table = client.from(change.table);
     if (change.op === 'insert') {
       // Ids are deterministic: a row another device already created is left alone.
