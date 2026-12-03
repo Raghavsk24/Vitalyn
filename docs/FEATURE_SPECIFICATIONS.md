@@ -15,7 +15,7 @@ The current phase turns the prototype into a public-facing website.
 | Work | Branch | Status |
 |---|---|---|
 | Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | In review |
-| Landing page | `feat/landing-page` | Not started |
+| Landing page | `feat/landing-page` | In review |
 | Public accounts; demo data removed | `feat/public-accounts` | Not started |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
 | Patient companion screen and voice agent placeholder | `feat/patient-companion` | Not started |
@@ -123,12 +123,14 @@ Conventions for the other branches:
 
 ### 5.2 Landing page (`feat/landing-page`)
 
-**Status:** not started
+**Status:** in review
 
 - Hero that says what Vitalyn is and who it is for, with calls to sign up and sign in.
-- Sections: how it works, the smart pill organizer, the voice agent (coming soon), the family dashboard, what Vitalyn does not do.
-- At least two original cartoon-style illustrations of adults aged 65 or older using the organizer and phone, drawn as SVG React components.
-- Gentle background and scroll animations.
+- Sections: how it works, the smart pill organizer, the voice agent (coming soon), the family dashboard, what Vitalyn does not do, a closing call to action and a footer with the privacy link.
+- Three original cartoon-style illustrations of adults aged 65 or older using the organizer and phone, drawn as SVG React components. The organizer in them is projected from the dimensions in the CAD model.
+- Visitors can try the 14 compartments, switch between examples of planned check-ins and preview the dashboard. Previews are labelled "Example" or "Sample data".
+- Content fades in on scroll and a few shapes drift slowly, with a button to pause the drifting. Under `prefers-reduced-motion` nothing moves or fades.
+- Everything lives in `src/features/landing`. The level-one heading stays "Vitalyn", which the routing tests expect.
 
 **Done when:** the page reads correctly at 360px and desktop widths, all links work, and motion respects the reduced-motion setting.
 
