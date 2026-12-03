@@ -19,7 +19,7 @@ The current phase turns the prototype into a public-facing website.
 | Public accounts; demo data removed | `feat/public-accounts` | Not started |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
 | Patient companion screen and voice agent placeholder | `feat/patient-companion` | Not started |
-| Apply the backend to the live Supabase project and Vercel | none (configuration) | Waits for review of the above |
+| Apply the backend to the live Supabase project and Vercel | none (configuration) | Waits for review of the above ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
 ## 2. Requirements for this phase
 
@@ -171,9 +171,9 @@ docs/               this document and the organizer 3D viewer
 
 ### 5.6 Not in this phase
 
-- A working voice agent (no model is chosen to run; Claude is ruled out, and Google's free Gemma tier does not allow personal or medical information).
-- Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app.
-- Live phone calls.
+- A working voice agent (no model is chosen to run; Claude is ruled out, and Google's free Gemma tier does not allow personal or medical information; [issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
+- Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app ([issue #33](https://github.com/Raghavsk24/Vitalyn/issues/33)).
+- Live phone calls ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)).
 
 ## 6. Working rules
 
