@@ -7,8 +7,12 @@ import type { Remote } from './store';
 /** How much dose history is loaded. */
 const HISTORY_DAYS = 14;
 const RECENT_RECORDS = 200;
-/** Fallback in case a live notification is lost. */
-const POLL_MS = 60_000;
+/**
+ * Deletions, including a removed family link, are not sent as live
+ * notifications, so this is how long another device can take to show one. It
+ * also covers lost notifications.
+ */
+export const POLL_MS = 60_000;
 
 async function rows(query: PromiseLike<{ data: unknown; error: unknown }>): Promise<Row[]> {
   const { data, error } = await query;
@@ -101,6 +105,7 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Re
   function watch(onChange: () => void) {
     const channel = client
       .channel('vitalyn-data')
+      // Inserts and updates: the database publishes nothing else.
       .on('postgres_changes', { event: '*', schema: 'public' }, onChange)
       // Changes made while disconnected are not replayed, so look again.
       .subscribe((status) => {

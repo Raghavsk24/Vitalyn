@@ -489,3 +489,37 @@ describe('deleting an account', () => {
     expect(await admin(`select * from public.profiles where id = '${id}'`)).toEqual([]);
   });
 });
+
+describe('live updates', () => {
+  it('announce inserts and updates, never deletes or truncates', async () => {
+    expect(
+      await admin(`select pubinsert, pubupdate, pubdelete, pubtruncate
+        from pg_publication where pubname = 'supabase_realtime'`),
+    ).toEqual([{ pubinsert: true, pubupdate: true, pubdelete: false, pubtruncate: false }]);
+  });
+
+  it('still cover every table the website loads', async () => {
+    const tables = await admin(`select tablename from pg_publication_tables
+      where pubname = 'supabase_realtime' order by tablename`);
+    expect(tables.map((row) => row.tablename)).toEqual([
+      'alerts',
+      'care_links',
+      'check_ins',
+      'doses',
+      'medications',
+      'profiles',
+      'settings',
+    ]);
+  });
+
+  it('can be changed by the migration with or without the publication', async () => {
+    const sql = readFileSync(new URL('0010_realtime_without_deletes.sql', MIGRATIONS), 'utf8');
+    const bare = new PGlite();
+    try {
+      await expect(bare.exec(sql)).resolves.toBeDefined();
+    } finally {
+      await bare.close();
+    }
+    await expect(db.exec(sql)).resolves.toBeDefined();
+  });
+});
