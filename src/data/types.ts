@@ -91,7 +91,17 @@ export interface CheckIn {
   /** Absent when the questions were skipped. */
   answers?: CheckInAnswers;
   redFlag: boolean;
+  /**
+   * The patient's own words about a problem or their day, at most
+   * `CHECK_IN_NOTE_MAX` long and never blank. A check-in holding only a note has
+   * `skipped: true`, no answers, `redFlag: false` and, without a dose, no
+   * `doseIds`.
+   */
+  note?: string;
 }
+
+/** Longest note, matching the limit in `supabase/migrations`. */
+export const CHECK_IN_NOTE_MAX = 1000;
 
 export type AlertType = 'missed_dose' | 'red_flag';
 

@@ -17,6 +17,11 @@ function hasFields(value: unknown, fields: Fields): boolean {
 const isListOf = (value: unknown, fields: Fields) =>
   Array.isArray(value) && value.every((item) => hasFields(item, fields));
 
+const hasOptionalString = (value: unknown, key: string) =>
+  (value as Record<string, unknown>[]).every(
+    (item) => item[key] === undefined || typeof item[key] === 'string',
+  );
+
 /**
  * Parses persisted data. Returns `null` for anything unusable (not JSON, another
  * schema version, or records missing required fields) so the store can reseed.
@@ -56,6 +61,7 @@ export function parseAppData(raw: string): AppData | null {
       skipped: 'boolean',
       redFlag: 'boolean',
     }) &&
+    hasOptionalString(value.checkIns, 'note') &&
     isListOf(value.alerts, {
       id: 'string',
       type: 'string',
