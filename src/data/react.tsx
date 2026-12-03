@@ -10,10 +10,7 @@ import {
 import type { DataStore } from './store';
 import type { AppData, User } from './types';
 
-/**
- * The mock sign-in is kept per tab (sessionStorage), so one tab can be the
- * patient and another the family member while both share the same data.
- */
+/** Under which the signed-in user's id is read from the session storage. */
 export const SESSION_KEY = 'vitalyn.session';
 
 export type SessionStorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

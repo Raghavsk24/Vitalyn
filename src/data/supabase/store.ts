@@ -12,6 +12,8 @@ export interface Remote {
 }
 
 export interface RemoteStore extends DataStore {
+  /** Loads the server's data again, for example after access changed. */
+  refresh(): void;
   /** Resolves once every write and reload queued so far has finished. */
   settled(): Promise<void>;
 }
@@ -109,8 +111,7 @@ export async function createRemoteStore(
       schedule();
     },
 
-    /** There is no demo data to restore on a server. */
-    reset() {},
+    refresh: reload,
 
     async settled() {
       let seen;

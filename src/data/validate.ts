@@ -24,7 +24,7 @@ const hasOptionalString = (value: unknown, key: string) =>
 
 /**
  * Parses persisted data. Returns `null` for anything unusable (not JSON, another
- * schema version, or records missing required fields) so the store can reseed.
+ * schema version, or records missing required fields) so the store can start over.
  */
 export function parseAppData(raw: string): AppData | null {
   let value: unknown;

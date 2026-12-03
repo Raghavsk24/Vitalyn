@@ -14,7 +14,7 @@ import {
   type Slot,
 } from './types';
 
-/** Ids of the made-up records every seeded data set contains. */
+/** Test fixtures only. Ids of the made-up records every seeded data set contains. */
 export const SEED_IDS = {
   patient: 'user-patient',
   family: 'user-family',
@@ -34,7 +34,7 @@ const GOOD_ANSWERS: CheckInAnswers = {
 };
 
 /**
- * Made-up demo data, laid out relative to `now`:
+ * Made-up data for tests, laid out relative to `now`:
  * - two medications with doses from 6 days ago to 6 days ahead;
  * - today, the morning slot (before 2 PM) or the evening slot (after) is due
  *   right now, so it can be acted on, or left to lapse after the grace period;

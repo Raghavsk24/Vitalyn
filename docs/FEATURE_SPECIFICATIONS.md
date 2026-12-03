@@ -16,7 +16,7 @@ The current phase turns the prototype into a public-facing website.
 |---|---|---|
 | Specification, Tailwind and shadcn/ui foundation | `feat/ui-foundation` | In review |
 | Landing page | `feat/landing-page` | Not started |
-| Public accounts; demo data removed | `feat/public-accounts` | Not started |
+| Public accounts; demo data removed | `feat/public-accounts` | In review |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | Not started |
 | Patient companion screen and voice agent placeholder | `feat/patient-companion` | Not started |
 | Apply the backend to the live Supabase project and Vercel | none (configuration) | Waits for review of the above ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
@@ -134,13 +134,17 @@ Conventions for the other branches:
 
 ### 5.3 Public accounts (`feat/public-accounts`)
 
-**Status:** not started
+**Status:** in review
 
-- Sign up with name, email, password and role (patient or family); sign in and sign out.
-- A patient creates a short-lived, single-use invite code; a family member enters it to link. The patient can remove a family member. New migration with row-level security and tests.
-- Privacy page and an acknowledgement of the limits in section 2 at sign-up.
-- Remove the demo sign-in, seeded data, reset control and demo notices from the app. Test fixtures may remain, used by tests only.
-- A production build without Supabase settings shows a "not set up yet" message and stores nothing.
+- Sign up with name, email, password, role (patient or family) and an acknowledgement of the limits in section 2; sign in and sign out. When Supabase asks for email confirmation, the website says so and can send the link again.
+- A patient makes an invite code under "My family" (`/patient/family`): single use, valid 30 minutes, replacing any earlier one. A family member without a patient is asked for a code on every family screen. One family account follows one patient; a patient can have several, sees their names and email addresses and can remove them.
+- Migration `0009_public_accounts.sql`: the database creates profiles from the sign-up details and users cannot insert them or change their id or role; codes have 50 random bits and are stored hashed; wrong codes are limited to 5 an hour and 20 a day per account; links are made only by redeeming a code; removing one ends access at once, cancels any open code and withdraws that person's call consent.
+- Migration `0010_realtime_without_deletes.sql`: Realtime publishes inserts and updates only, because row-level security is not applied to delete events. Another device therefore shows a deletion, such as a removed medicine or family link, at its next reload: within about a minute while the page is open, or when it is next brought into view or back online. Row-level security cuts a removed person's access immediately; only what their open page already shows lingers. The device that deletes reloads right after its own change.
+- The privacy page states what is stored and who sees it.
+- The demo sign-in, seeding, reset control and demo notices are gone. The made-up records in `src/data/seed.ts` are used by tests only and are not part of builds.
+- Without Supabase settings the development server keeps accounts in the browser (`src/data/local`), and a production build says accounts are "not set up yet" and stores nothing.
+- `vercel.json` serves the website for direct links.
+- Not included: password reset and deleting an account from the website.
 
 **Done when:** on the development server a new patient and family member can sign up, link and reach their own screens with no pre-existing data, and the database tests show an unlinked family member sees nothing.
 

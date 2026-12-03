@@ -11,7 +11,7 @@ import type { AppData } from './types';
 export interface TestStoreOptions {
   /** The time the seed data is laid out around. Defaults to the current time. */
   now?: Date;
-  /** Adjusts the seed data before the test starts; `reset()` restores this too. */
+  /** Adjusts the seed data before the test starts. */
   mutate?: (draft: AppData) => void;
 }
 
