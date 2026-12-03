@@ -1,14 +1,12 @@
 # Vitalyn
 
-Vitalyn is a **healthcare IoT device** that enables remote monitoring of elderly adults. Specifically, Vitalyn aims to serve elderly adults (ages 65+) that live by themselves. Vitalyn's IoT software monitors a patient's physical health and updates the patient's family through an end-to-end encrypted dashboard that only the patient and their selected family members can view. 
+Vitalyn helps adults aged 65 and older keep up with their medicines and lets their family see how they are doing. It is an early product, not a medical device.
 
-Vitalyn's IoT software enables remote monitoring of a patient's physical health in 3 ways:
+- **Smart pill organizer:** a 3D-printed weekly tray with a phone stand. It has no electronics or lock. See `cad/`.
+- **Patient companion:** the phone on the stand shows what to take and records check-ins. A voice agent is planned and not built yet.
+- **Family dashboard:** medicines, alerts and health data. Health data is synthetic until a wearable can be connected.
 
-1. **Apple Health:** Vitalyn connects to Apple health and populates the patient's health data onto a unified dashboard that both they and their family member's can view. Our dashboard makes it easier to understand the patient's physical health and allows their family member's to view it, which the apple health app restricts. Our custom-built ML models track a patient's health, detects anomalies and documents progress. 
-
-2. **Voice Agent:** A voice agent asks the patient a set of critical questions before they take their pills to track their mental aptitude and physical health. It documents critical details and notifies family members through a dashboard. The smart pill dispenser is only unlocked after the patient answers the voice agent. Mental aptitude tests are given weekly and progress checks are taken daily around the same time a patient takes their pills
-
-3. **Smart Pill Dispenser:** A smart pill dispenser sorts what day and times a patient has to take their pills. The pills are locked by the software until the patient answers a voice agent. When a patient misses their pills, they're family member's are notified. 
+The plan and current status are in [`docs/FEATURE_SPECIFICATIONS.md`](docs/FEATURE_SPECIFICATIONS.md).
 
 ## Running on Supabase
 
