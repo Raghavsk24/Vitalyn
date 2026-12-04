@@ -106,6 +106,8 @@ export interface Topic {
   latest: string;
   /** What that reading is. */
   measure: string;
+  /** The tile's own color, for its small line and hover edge. */
+  color: string;
   /** Oldest first, drawn as the tile's small line. */
   trend: number[];
   Content: ComponentType<TabProps>;
@@ -123,7 +125,7 @@ function measured(
   measure: string,
   metric: Metric,
   Content: Topic['Content'],
-): Topic {
+): Omit<Topic, 'color'> {
   const trend = readings(metric);
   const last = trend.at(-1);
   return { id, name, measure, trend, Content, latest: last === undefined ? 'No reading' : metric.format(last) };
@@ -133,7 +135,7 @@ const cuff = newestFirst(SAMPLE.daily).find((day) => day.bloodPressure)?.bloodPr
 const talks = [...newestFirst(SAMPLE.conversations)].reverse();
 const asleep = oldestFirst.map(asleepMinutes).filter((value): value is number => value !== null);
 
-export const TOPICS: readonly Topic[] = [
+const SUBJECTS: readonly Omit<Topic, 'color'>[] = [
   measured('heart', 'Heart rate', 'At rest', METRICS.resting, HeartRate),
   {
     id: 'rhythm',
@@ -169,3 +171,22 @@ export const TOPICS: readonly Topic[] = [
     Content: Conversations,
   },
 ];
+
+/** One color per topic, in the order of the tiles. */
+const COLORS: Record<string, string> = {
+  heart: '#d64550',
+  rhythm: '#8257c9',
+  'blood-pressure': '#2f6fc4',
+  breathing: '#0e8f9c',
+  sleep: '#4b4fb0',
+  walking: '#d97316',
+  falls: '#b5478c',
+  activity: '#3b8c62',
+  environment: '#b88a00',
+  conversations: '#5f6b85',
+};
+
+export const TOPICS: readonly Topic[] = SUBJECTS.map((topic) => ({
+  ...topic,
+  color: COLORS[topic.id]!,
+}));

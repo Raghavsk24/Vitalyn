@@ -26,6 +26,13 @@ describe('health data', () => {
     expect(screen.getByRole('list', { name: 'Health topics' })).toBeInTheDocument();
   });
 
+  it('ticks off each of the nine rules', () => {
+    renderAt('/patient/health');
+    const items = within(screen.getByRole('list', { name: 'Rules' })).getAllByRole('listitem');
+    expect(items).toHaveLength(9);
+    for (const item of items) expect(item).toHaveTextContent(/Met|Not met|Not enough readings/);
+  });
+
   it.each(TOPICS.map((topic) => [topic.id, topic.name]))('draws the %s topic', (id, name) => {
     renderAt(`/patient/health/${id}`);
     expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();

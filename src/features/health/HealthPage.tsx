@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'react';
 import { Navigate, Link, useParams } from 'react-router';
 import { PATIENT_HEALTH_PATH } from '@/app/paths';
 import { BackButton, Page } from '@/components';
 import { useNow } from '@/data';
-import { NotableChanges } from './Overview';
+import { RuleChecklist } from './RuleChecklist';
 import { TOPICS } from './topics';
 
 /** A small line of the readings, to show their shape; the tile's text carries the value. */
@@ -14,12 +15,12 @@ function Sparkline({ values }: { values: number[] }) {
     .map((value, i) => `${(i / (values.length - 1)) * 100},${28 - ((value - low) / span) * 26}`)
     .join(' ');
   return (
-    <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" className="h-10 w-full">
-      <polygon points={`0,30 ${points} 100,30`} className="fill-green/15" />
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" className="h-10 w-full text-(--topic)">
+      <polygon points={`0,30 ${points} 100,30`} className="fill-current opacity-15" />
       <polyline
         points={points}
         fill="none"
-        className="stroke-green"
+        className="stroke-current"
         strokeWidth={2}
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -30,7 +31,6 @@ function Sparkline({ values }: { values: number[] }) {
 
 /** Patient: ten subjects of health readings. Shown at `/patient/health`. */
 export function HealthPage() {
-  const now = useNow(60_000);
   return (
     <Page title="Health data" quiet>
       <ul
@@ -41,7 +41,8 @@ export function HealthPage() {
           <li key={topic.id}>
             <Link
               to={`${PATIENT_HEALTH_PATH}/${topic.id}`}
-              className="flex h-full min-w-0 flex-col justify-between gap-3 rounded-3xl border bg-card/90 p-4 shadow-soft wrap-anywhere transition-transform hover:-translate-y-1 hover:border-green"
+              style={{ '--topic': topic.color } as CSSProperties}
+              className="flex h-full min-w-0 flex-col justify-between gap-3 rounded-3xl border bg-card/90 p-4 shadow-soft wrap-anywhere transition-transform hover:-translate-y-1 hover:border-(--topic)"
             >
               <span className="text-sm font-medium text-muted-foreground">{topic.name}</span>
               <span className="flex flex-col">
@@ -53,7 +54,7 @@ export function HealthPage() {
           </li>
         ))}
       </ul>
-      <NotableChanges now={now} />
+      <RuleChecklist />
     </Page>
   );
 }
