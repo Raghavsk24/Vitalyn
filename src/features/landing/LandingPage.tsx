@@ -1,9 +1,11 @@
 import { domAnimation, LazyMotion } from 'motion/react';
 import { useEffect } from 'react';
+import { Demo } from './sections/Demo';
 import { Footer } from './sections/Footer';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
-import { Demo, HowItWorks, Problem } from './sections/Story';
+import { HowItWorks } from './sections/HowItWorks';
+import { Problem } from './sections/Problem';
 
 /**
  * The public front page, shown at `/` without the app shell. It must not read
