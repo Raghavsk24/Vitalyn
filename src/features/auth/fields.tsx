@@ -17,7 +17,7 @@ export function TextField({ label, hint, error, ...props }: TextFieldProps) {
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
-        className="h-12"
+        className="h-12 rounded-xl"
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
         {...props}
@@ -58,6 +58,6 @@ export function messageOf(error: unknown): string {
 }
 
 /** The look shared by the buttons of these screens: full width and easy to hit. */
-export const WIDE_BUTTON = 'h-auto min-h-12 w-full py-2 whitespace-normal';
+export const WIDE_BUTTON = 'h-auto min-h-12 w-full rounded-xl py-2 whitespace-normal';
 
 export const TEXT_LINK = 'inline-flex min-h-12 items-center underline';
