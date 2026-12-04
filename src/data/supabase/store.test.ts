@@ -68,6 +68,23 @@ describe('remote store', () => {
     expect(remote.sent.map((c) => c.table)).toEqual(['alerts']);
   });
 
+  it('confirms a write once the server has it, and not when it refuses', async () => {
+    const remote = fakeRemote();
+    const store = await createRemoteStore(remote, vi.fn());
+    const change = (minutes: number) =>
+      store.update((draft) => void (draft.settings.graceMinutes = minutes));
+
+    change(30);
+    await expect(store.confirm!()).resolves.toBeUndefined();
+    expect(remote.sent).toHaveLength(1);
+
+    remote.apply = async () => {
+      throw new Error('refused');
+    };
+    change(120);
+    await expect(store.confirm!()).rejects.toThrow('refused');
+  });
+
   it('undoes a refused write and reports it', async () => {
     const remote = fakeRemote();
     remote.apply = async () => {

@@ -18,6 +18,13 @@ export interface RemoteStore extends DataStore {
   settled(): Promise<void>;
 }
 
+/** The changes of one `update`, and the promise `confirm` hands out for them. */
+interface Batch {
+  changes: Change[];
+  accept: () => void;
+  refuse: (error: unknown) => void;
+}
+
 /**
  * Store backed by a server. It keeps a local snapshot: `update` changes it at
  * once and sends the difference in the background. When a write is refused the
@@ -32,7 +39,8 @@ export async function createRemoteStore(
   let state = deepFreeze(await remote.load());
   let stopWatching: (() => void) | undefined;
   let queue = Promise.resolve();
-  let writes: Change[] = [];
+  let writes: Batch[] = [];
+  let latest = Promise.resolve();
   let updating = false;
   let stale = false;
 
@@ -43,9 +51,14 @@ export async function createRemoteStore(
   }
 
   async function sync() {
+    let batch: Batch | undefined;
     try {
-      while (writes.length > 0) await remote.apply(writes.shift()!);
+      while ((batch = writes.shift())) {
+        for (const change of batch.changes) await remote.apply(change);
+        batch.accept();
+      }
     } catch (error) {
+      for (const dropped of [batch!, ...writes]) dropped.refuse(error);
       writes = [];
       stale = true;
       onError(error);
@@ -103,13 +116,20 @@ export async function createRemoteStore(
       }
       keepServerFields(state, draft);
       const changes = findChanges(state, draft);
-      if (changes.length === 0) return;
-      writes.push(...changes);
+      if (changes.length === 0) {
+        latest = Promise.resolve();
+        return;
+      }
+      latest = new Promise((accept, refuse) => writes.push({ changes, accept, refuse }));
+      // Most callers do not ask; a refusal still reaches `onError`.
+      latest.catch(() => {});
       // Reload afterwards to pick up what the server added, such as alerts.
       stale = true;
       adopt(draft);
       schedule();
     },
+
+    confirm: () => latest,
 
     refresh: reload,
 

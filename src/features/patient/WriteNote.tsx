@@ -64,15 +64,20 @@ function NoteForm({
   const heading = useScreenFocus<HTMLHeadingElement>();
   const id = useId();
   const [problem, setProblem] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     try {
       if (addCheckInNote(store, { note: draft }) === undefined) {
         setProblem('Write something first.');
         return;
       }
+      setSaving(true);
+      // On a server-backed website, saved means the server has it.
+      await store.confirm?.();
     } catch (error) {
+      setSaving(false);
       console.error('The note could not be saved.', error);
       setProblem(NOT_SAVED);
       return;
@@ -88,7 +93,7 @@ function NoteForm({
         {whoReads(hasFamily)}{' '}
         <strong>Notes are not watched in real time, so do not wait for an answer.</strong>
       </p>
-      <form className="flex flex-col gap-2" onSubmit={submit} noValidate>
+      <form className="flex flex-col gap-2" onSubmit={(event) => void submit(event)} noValidate>
         <label htmlFor={id} className="font-semibold">
           A problem, or something about your day
         </label>
@@ -99,6 +104,7 @@ function NoteForm({
           maxLength={CHECK_IN_NOTE_MAX}
           aria-describedby={`${id}-about ${id}-length`}
           value={draft}
+          readOnly={saving}
           onChange={(event) => {
             onDraftChange(event.target.value);
             setProblem('');
@@ -112,8 +118,8 @@ function NoteForm({
             <p>{problem}</p>
           </Card>
         )}
-        <Button type="submit" block>
-          Save note
+        <Button type="submit" block disabled={saving}>
+          {saving ? 'Saving…' : 'Save note'}
         </Button>
         <Button variant="secondary" block onClick={onExit}>
           Back to today
