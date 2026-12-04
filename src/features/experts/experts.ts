@@ -2,16 +2,10 @@
  * The health experts and their placeholder replies. No AI is connected: every
  * reply is fixed text, written to guide and refer, never to diagnose.
  */
-import { Activity, Bone, Brain, HeartHandshake, type LucideIcon } from 'lucide-react';
-
 export interface Expert {
   id: string;
   name: string;
   focus: string;
-  summary: string;
-  icon: LucideIcon;
-  /** Background of the round icon. */
-  color: string;
   problems: readonly string[];
   steps: readonly string[];
   referral: string;
@@ -23,9 +17,6 @@ export const EXPERTS: readonly Expert[] = [
     id: 'memory',
     name: 'Memory & Alzheimer’s',
     focus: 'Forgetfulness and confusion',
-    summary: 'Talk through memory worries and find who can help.',
-    icon: Brain,
-    color: 'bg-sky',
     problems: ['I keep forgetting things', 'I feel confused at times', 'I lose track of the day'],
     steps: [
       'Write down when it happens and what you were doing.',
@@ -39,9 +30,6 @@ export const EXPERTS: readonly Expert[] = [
     id: 'blood-pressure',
     name: 'Blood Pressure',
     focus: 'High or low readings',
-    summary: 'Questions about readings, dizziness and daily habits.',
-    icon: Activity,
-    color: 'bg-green',
     problems: ['My reading seems high', 'I feel dizzy when I stand', 'I have questions about salt'],
     steps: [
       'Sit quietly for five minutes before measuring, and write the reading down.',
@@ -55,9 +43,6 @@ export const EXPERTS: readonly Expert[] = [
     id: 'back-pain',
     name: 'Back Pain',
     focus: 'Aches and stiffness',
-    summary: 'Describe your pain and learn who to see about it.',
-    icon: Bone,
-    color: 'bg-sky',
     problems: ['My lower back aches', 'I am stiff in the morning', 'It hurts to get up'],
     steps: [
       'Note where it hurts, when it started and what makes it worse.',
@@ -71,9 +56,6 @@ export const EXPERTS: readonly Expert[] = [
     id: 'depression',
     name: 'Depression',
     focus: 'Mood and loneliness',
-    summary: 'A place to say how you feel and find support.',
-    icon: HeartHandshake,
-    color: 'bg-green',
     problems: ['I have been feeling low', 'I feel lonely', 'I have lost interest in things'],
     steps: [
       'Tell one person you trust how you have been feeling.',
