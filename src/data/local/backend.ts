@@ -11,6 +11,7 @@ import {
   INVITE_CODE_LENGTH,
   INVITE_LIFETIME_MINUTES,
   normalizeInviteCode,
+  normalizePhone,
   PASSWORD_MIN_LENGTH,
   type AccountBackend,
   type Accounts,
@@ -38,6 +39,7 @@ interface StoredAccount {
   salt: string;
   passwordHash: string;
   limitsAcknowledgedAt: IsoDateTime;
+  phone?: string;
 }
 
 interface Directory {
@@ -201,6 +203,7 @@ export function createLocalBackend({
       id: account.id,
       role: account.role,
       name: account.name,
+      ...(account.phone ? { phone: account.phone } : {}),
       ...(account.role === 'family' && patientId ? { patientId } : {}),
     });
     const visible = data.accounts.filter(
@@ -252,6 +255,28 @@ export function createLocalBackend({
     };
 
     return {
+      async setPhone(phone) {
+        change((draft) => {
+          requireRole(draft, 'family');
+          const number = phone === null ? undefined : normalizePhone(phone);
+          if (phone !== null && !number) throw new Error('That is not a phone number.');
+          draft.accounts.find((account) => account.id === userId)!.phone = number;
+        });
+      },
+
+      async deleteAccount() {
+        change((draft) => {
+          draft.accounts = draft.accounts.filter((account) => account.id !== userId);
+          draft.links = draft.links.filter(
+            (link) => link.patientId !== userId && link.familyId !== userId,
+          );
+          draft.invites = draft.invites.filter((invite) => invite.patientId !== userId);
+          draft.attempts = draft.attempts.filter((attempt) => attempt.familyId !== userId);
+          storage.removeItem(devPatientKey(userId));
+        });
+        if (session.getItem(DEV_SESSION_KEY) === userId) setSession(null);
+      },
+
       async createInvite() {
         return change((draft) => {
           requireRole(draft, 'patient');

@@ -1,5 +1,11 @@
 import type { DataStore } from '../../data';
-import { claimCalls, holdsClaim, recordCallResult, type CallClaim } from './callPolicy';
+import {
+  claimCalls,
+  holdsClaim,
+  NO_NUMBER,
+  recordCallResult,
+  type CallClaim,
+} from './callPolicy';
 import { CALL_MESSAGE, findRecipient, type Caller, type CallResult } from './caller';
 import { applyAlertRules } from './evaluate';
 
@@ -24,7 +30,8 @@ async function placeClaimedCall(store: DataStore, caller: Caller, claim: CallCla
   const recipient = findRecipient(users);
   let result: CallResult;
   if (!recipient) {
-    result = { status: 'failed', detail: 'No call: no family member has a phone number.' };
+    // The number was removed after the claim.
+    result = { status: 'failed', detail: NO_NUMBER };
   } else {
     try {
       result = await caller.placeCall({

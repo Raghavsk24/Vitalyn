@@ -53,6 +53,15 @@ export interface Accounts {
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   resendConfirmation(email: string): Promise<void>;
+  /** Absent where the website cannot send email. */
+  passwordReset?: PasswordReset;
+}
+
+export interface PasswordReset {
+  /** Succeeds whether or not an account has this address. */
+  request(email: string): Promise<void>;
+  /** For the account that the emailed link signed in. */
+  setPassword(password: string): Promise<void>;
 }
 
 export interface Invite {
@@ -77,7 +86,16 @@ export interface LinkedFamily {
   linkedAt: IsoDateTime;
 }
 
-/** Linking, for the signed-in account. */
+/** International form, as `supabase/migrations` stores it. */
+const PHONE = /^\+[1-9]\d{7,14}$/;
+
+/** The number without spaces or punctuation, or `undefined` if it is not one. */
+export function normalizePhone(phone: string): string | undefined {
+  const compact = phone.replace(/[\s().-]/g, '');
+  return PHONE.test(compact) ? compact : undefined;
+}
+
+/** What the signed-in account may do to its links and to itself. */
 export interface FamilyLinks {
   /** Patients only. Replaces any earlier code. */
   createInvite(): Promise<Invite>;
@@ -88,6 +106,13 @@ export interface FamilyLinks {
   removeFamily(familyId: string): Promise<void>;
   /** Family only. */
   redeemInvite(code: string): Promise<RedeemOutcome>;
+  /**
+   * Family only. Saves the number, as returned by `normalizePhone`, and records
+   * consent to alert calls on it; `null` removes it and withdraws consent.
+   */
+  setPhone(phone: string | null): Promise<void>;
+  /** Removes the signed-in account and, for a patient, their records. */
+  deleteAccount(): Promise<void>;
 }
 
 export interface OpenSession {

@@ -2,11 +2,13 @@ import { useAppData, useStore } from '../../data';
 import { Button, Card, Page } from '@/components';
 import { AlertDetails, ALERT_TYPES, compareByAge } from './AlertDetails';
 import { CALL_MESSAGE, findRecipient } from './caller';
+import { PhoneCard } from './PhoneCard';
 
-/** Grace periods offered for demonstrating the app, in minutes. */
+/** The grace periods a family can choose, in minutes. */
 const GRACE_CHOICES = [
-  { minutes: 2, label: '2 minutes (quick demo)' },
+  { minutes: 30, label: '30 minutes' },
   { minutes: 60, label: '60 minutes (usual)' },
+  { minutes: 120, label: '2 hours' },
 ];
 
 function CallCard() {
@@ -31,7 +33,7 @@ function CallCard() {
       <p>
         {recipient
           ? `A live call would go to ${recipient.name} (${recipient.phone}) and say:`
-          : 'No family member has a phone number, so calls are recorded as failed. A call would say:'}
+          : 'No family member has added a phone number, so no call is attempted. A call would say:'}
       </p>
       <blockquote className="mx-0 mb-3 rounded-r-md border-l-4 border-info-foreground bg-card px-3 py-2 text-foreground">
         {CALL_MESSAGE}
@@ -111,6 +113,7 @@ export function AlertsPage() {
   return (
     <Page title="Alerts" description="Missed doses and check-ins that need attention.">
       <History />
+      <PhoneCard />
       <CallCard />
       <GracePeriodCard />
     </Page>

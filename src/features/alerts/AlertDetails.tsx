@@ -23,7 +23,7 @@ const CALL_LABELS: Record<AlertCall['status'], string> = {
   mocked: 'Call mocked: no real call was placed.',
   queued: 'Call requested: result not known.',
   failed: 'Call failed. It will not be retried.',
-  cooldown: 'No call: held back by the cooldown.',
+  cooldown: 'No call was placed.',
 };
 
 function callSummary({ call, acknowledgedAt }: Alert): string {

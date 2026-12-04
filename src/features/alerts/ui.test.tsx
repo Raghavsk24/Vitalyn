@@ -104,7 +104,7 @@ describe('AlertsPage', () => {
     ['mocked', 'Call mocked: no real call was placed.'],
     ['queued', 'Call requested: result not known.'],
     ['failed', 'Call failed. It will not be retried.'],
-    ['cooldown', 'No call: held back by the cooldown.'],
+    ['cooldown', 'No call was placed.'],
     [undefined, 'No call yet.'],
   ])('reports a %s call', (status, text) => {
     const call = status ? { status, at: NOW.toISOString(), detail: 'Extra detail.' } : undefined;
@@ -120,12 +120,14 @@ describe('AlertsPage', () => {
 
   it('sets the grace period', async () => {
     const { actions, store } = renderWithStore(<AlertsPage />);
-    const quick = screen.getByRole('button', { name: '2 minutes (quick demo)' });
+    expect(screen.queryByText(/demo/i)).not.toBeInTheDocument();
+    const quick = screen.getByRole('button', { name: '30 minutes' });
+    expect(screen.getByRole('button', { name: '2 hours' })).toBeInTheDocument();
     const usual = screen.getByRole('button', { name: '60 minutes (usual)' });
     expect(usual).toHaveAttribute('aria-pressed', 'true');
 
     await actions.click(quick);
-    expect(store.getState().settings.graceMinutes).toBe(2);
+    expect(store.getState().settings.graceMinutes).toBe(30);
     expect(quick).toHaveAttribute('aria-pressed', 'true');
     expect(usual).toHaveAttribute('aria-pressed', 'false');
 

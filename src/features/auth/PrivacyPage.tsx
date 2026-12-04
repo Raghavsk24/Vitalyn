@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Page } from '@/components';
+import { DeleteAccount } from './DeleteAccount';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -27,7 +28,8 @@ export function PrivacyPage() {
           <ul className={LIST}>
             <li>
               <strong>Your account:</strong> name, email address, whether you are a patient or a
-              family member, and when you accepted the product limits. The sign-in service keeps a
+              family member, and when you accepted the product limits. A family member may add a
+              phone number, stored with their consent to alert calls and shown to their patient. The sign-in service keeps a
               scrambled form (a hash) of your password, not the password itself.
             </li>
             <li>
@@ -104,9 +106,13 @@ export function PrivacyPage() {
             of its past doses.
           </p>
           <p className="m-0">
-            There is no button to delete an account yet. Ask the person who runs this website to
-            delete it.
+            You can delete your own account here while signed in. Deleting a patient account removes
+            that patient's medicines, doses, check-ins, alerts, settings and family links, and cuts
+            linked family off. Deleting a family account removes its links, phone number and call
+            consent, and leaves the patient's records. Copies in the database provider's backups
+            last until those expire.
           </p>
+          <DeleteAccount />
         </Section>
       </div>
     </Page>

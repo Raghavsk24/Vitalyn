@@ -180,7 +180,7 @@ describe('AlertsRuntime', () => {
 });
 
 describe('runAlertCycle', () => {
-  it('records a failure when nobody has a phone number', async () => {
+  it('attempts no call when nobody has a phone number', async () => {
     const store = createTestStore({
       now: NOW,
       mutate: (draft) => draft.users.forEach((user) => delete user.phone),
@@ -188,7 +188,10 @@ describe('runAlertCycle', () => {
     const caller = spyCaller();
     redFlag(store);
     await runAlertCycle(store, caller, NOW);
-    expect(newAlerts(store)[0]?.call).toMatchObject({ status: 'failed' });
+    expect(newAlerts(store)[0]?.call).toMatchObject({
+      status: 'cooldown',
+      detail: 'No linked family member has added a phone number.',
+    });
     expect(caller.placeCall).not.toHaveBeenCalled();
   });
 

@@ -18,6 +18,8 @@ vi.mock('../features/auth', () => ({
   SignInPage: () => <h1>fake sign in</h1>,
   SignUpPage: () => <h1>fake sign up</h1>,
   PrivacyPage: () => <h1>fake privacy</h1>,
+  ForgotPasswordPage: () => <h1>fake forgot password</h1>,
+  ResetPasswordPage: () => <h1>fake reset password</h1>,
   FamilyAccessPage: () => <h1>fake family access</h1>,
   LinkPatientPage: () => <h1>fake link patient</h1>,
 }));

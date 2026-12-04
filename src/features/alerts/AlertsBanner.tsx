@@ -1,4 +1,4 @@
-import { useAppData } from '../../data';
+import { useAppData, useStore } from '../../data';
 import { ButtonLink, Card } from '@/components';
 import { AlertDetails, compareByAge } from './AlertDetails';
 
@@ -8,6 +8,7 @@ export const BANNER_LIMIT = 3;
 /** Mounted above the family dashboard: the alerts nobody has acknowledged. */
 export function AlertsBanner() {
   const { alerts } = useAppData();
+  const { remote } = useStore();
   // Red flags first, so the limit never hides one behind missed doses.
   const open = alerts
     .filter((alert) => !alert.acknowledgedAt)
@@ -25,7 +26,11 @@ export function AlertsBanner() {
       </p>
       {count > 0 && (
         <Card title={title} tone="danger" className="mb-4">
-          <p className="text-sm">Phone calls are mocked: no real call is placed.</p>
+          <p className="text-sm">
+            {remote
+              ? 'Phone calls are not connected: nobody is called.'
+              : 'Phone calls are mocked: no real call is placed.'}
+          </p>
           <ul className="mb-3 flex list-none flex-col divide-y divide-input p-0">
             {open.slice(0, BANNER_LIMIT).map((alert) => (
               <li key={alert.id} className="py-2 first:pt-0 last:pb-0">
