@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { Button, Card, Page, StatusBadge } from '@/components';
 import { describeCorrection, formatDate, formatTime, useAppData, type User } from '@/data';
 import { TakenLate, UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
+import { KeyHealth } from './KeyHealth';
 import { MedicineList } from './MedicineList';
 import { canRecordLate, canUndo, latestCheckInFor } from './records';
 import {
@@ -12,8 +14,8 @@ import {
   type TodaySchedule,
 } from './schedule';
 import { NO_DOUBLE_DOSE, SLOT_NAMES } from './text';
-import { focusHeading, useScreenFocus } from './useScreenFocus';
-import { VoiceSoon } from './VoiceSoon';
+import { useScreenFocus } from './useScreenFocus';
+import { VoiceHero } from './VoiceHero';
 
 interface DueActions {
   onCheckIn: (group: DoseGroup) => void;
@@ -47,18 +49,27 @@ export function Today({
   const { medications, doses } = useAppData();
   const heading = useScreenFocus<HTMLHeadingElement>(focusOnArrival);
   // A correction removes the button that was used, so focus needs a new place.
-  const corrected = () => focusHeading(heading.current);
+  const medicines = useRef<HTMLHeadingElement>(null);
+  const corrected = () => {
+    medicines.current?.scrollIntoView?.({ block: 'start' });
+    medicines.current?.focus({ preventScroll: true });
+  };
   const greeting = user ? `Hello, ${user.name}. ` : '';
   const { next } = schedule;
   const noMedicines = medications.length === 0 && doses.length === 0;
 
   return (
     <Page
-      title="My medicine today"
+      title="My dashboard"
       description={`${greeting}${formatDate(schedule.date)}`}
       headingRef={heading}
     >
       {emergency && <EmergencyAdvice contacts={contacts} />}
+      <VoiceHero />
+      <KeyHealth />
+      <h2 ref={medicines} tabIndex={-1} className="m-0 mt-2">
+        My medicine today
+      </h2>
       {next ? (
         <DueNow group={next} {...actions} />
       ) : noMedicines ? (
@@ -105,10 +116,6 @@ export function Today({
         <Button variant="secondary" block onClick={onWriteNote}>
           Write a note
         </Button>
-        <VoiceSoon title="Tell us about a problem">
-          Later you will be able to say it out loud here. The voice agent will record what you say.
-          It will not diagnose, and it is not for emergencies.
-        </VoiceSoon>
       </Card>
     </Page>
   );
@@ -157,7 +164,7 @@ function DueNow({
   );
 }
 
-/** Where the check-in happens, now by tapping and later also by voice. */
+/** Where the check-in happens, by tapping. */
 function CheckInCard({ due }: { due: boolean }) {
   return (
     <Card title="Check-in">
@@ -166,10 +173,6 @@ function CheckInCard({ due }: { due: boolean }) {
           ? 'Four short questions come before your medicine. You never need them to take it.'
           : 'The check-in questions are offered when a medicine is due.'}
       </p>
-      <VoiceSoon title="Voice check-in">
-        Later you will be able to answer by talking, here. For now, tap your answers. This page does
-        not use the microphone.
-      </VoiceSoon>
     </Card>
   );
 }

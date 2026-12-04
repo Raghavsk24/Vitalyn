@@ -46,7 +46,7 @@ describe('a new patient and family member', () => {
     render(<AccountsApp backend={createLocalBackend()} />);
 
     await signUp('Ada', 'patient');
-    expect(await heading('My medicine today')).toBeInTheDocument();
+    expect(await heading('My dashboard')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/patient');
     expect(screen.getByText('Signed in as Ada')).toBeInTheDocument();
     await follow('Invite family');
@@ -126,7 +126,7 @@ describe('the sign-up form', () => {
     });
     window.history.replaceState(null, '', path);
     render(<AccountsApp backend={backend} />);
-    expect(await heading('My medicine today')).toBeInTheDocument();
+    expect(await heading('My dashboard')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/patient');
   });
 });

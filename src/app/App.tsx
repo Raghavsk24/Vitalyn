@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { DataProvider, useCurrentUser, type DataStore, type SessionStorageLike } from '@/data';
 import { AlertsPage, AlertsRuntime } from '@/features/alerts';
 import { FamilyAccessPage, SignInPage, SignUpPage } from '@/features/auth';
+import { ExpertPage, ExpertsPage } from '@/features/experts';
 import { MedicationsPage, MedicationsRuntime } from '@/features/medications';
 import { AppShell } from './AppShell';
 import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
@@ -46,6 +47,8 @@ export function AppRoutes() {
                 <Route path="patient" element={<PatientLayout />}>
                   <Route index element={<PatientHomeRoute />} />
                   <Route path="family" element={<FamilyAccessPage />} />
+                  <Route path="experts" element={<ExpertsPage />} />
+                  <Route path="experts/:expertId" element={<ExpertPage />} />
                 </Route>
               </Route>
               <Route element={<RequireRole role="family" />}>

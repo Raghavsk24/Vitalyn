@@ -123,20 +123,19 @@ describe('today', () => {
     expect(within(table).getAllByText('OPEN')).toHaveLength(1);
   });
 
-  it('shows where the voice agent will go, as text only', () => {
+  it('centers a voice agent placeholder that cannot be started', () => {
     setUp();
-    for (const [region, title] of [
-      ['Check-in', /Voice check-in/],
-      ['A problem or your day', /Tell us about a problem/],
-    ] as const) {
-      const card = screen.getByRole('region', { name: region });
-      const placeholder = within(card).getByRole('heading', { level: 3, name: title });
-      expect(placeholder).toHaveTextContent('Coming soon');
-      expect(within(placeholder.parentElement!).queryByRole('button')).not.toBeInTheDocument();
-    }
-    expect(
-      screen.getByText(/will not diagnose, and it is not for emergencies/),
-    ).toBeInTheDocument();
+    const voice = screen.getByRole('region', { name: 'Talk to Vitalyn' });
+    expect(voice).toHaveTextContent('Coming soon');
+    expect(voice).toHaveTextContent('does not use the microphone');
+    expect(within(voice).getByRole('button', { name: 'Start talking' })).toBeDisabled();
+  });
+
+  it('shows key health data labelled as sample data', () => {
+    setUp();
+    const health = screen.getByRole('region', { name: 'Key health data' });
+    expect(health).toHaveTextContent('Sample data');
+    expect(within(health).getAllByRole('listitem')).toHaveLength(5);
   });
 
   it('has a useful empty state before any medicine is added', () => {
@@ -574,7 +573,7 @@ describe('one main action', () => {
 describe('coming back to today', () => {
   it('does not take focus on first load', () => {
     setUp();
-    expect(heading('My medicine today')).not.toHaveFocus();
+    expect(heading('My dashboard')).not.toHaveFocus();
   });
 
   it.each([
@@ -583,7 +582,7 @@ describe('coming back to today', () => {
   ])('focuses the heading after "%s"', async (_label, buttons) => {
     const view = setUp();
     for (const name of buttons) await press(view, name);
-    expect(heading('My medicine today')).toHaveFocus();
+    expect(heading('My dashboard')).toHaveFocus();
   });
 });
 

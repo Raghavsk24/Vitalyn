@@ -19,6 +19,7 @@ The current phase turns the prototype into a public-facing website.
 | Public accounts; demo data removed | `feat/public-accounts` | Merged |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | In review |
 | Patient companion screen and voice agent placeholder | `feat/patient-companion` | Merged |
+| Patient dashboard and health experts | `feat/patient-dashboard` | In progress |
 | Apply the backend to the live Supabase project and Vercel | none (configuration) | Migrations and Vercel variables done; settings and live testing remain ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
 ## 2. Requirements for this phase
@@ -82,7 +83,8 @@ src/
     health/         wearable data and conversation insights
     medications/    schedule management
     alerts/         alerts and call rules
-    patient/        companion screen and voice agent placeholder
+    patient/        dashboard, medicine screens and voice agent placeholder
+    experts/        health expert cards and placeholder replies
 synthetic-data/     generator and generated sample health data
 supabase/           migrations, server functions, database tests
 cad/                pill organizer model and STLs
@@ -96,7 +98,8 @@ docs/               this document and the organizer 3D viewer
 | `/` | Everyone | Landing |
 | `/login`, `/signup` | Signed out | Accounts |
 | `/privacy` | Everyone | What is stored and who sees it |
-| `/patient` | Patient | Companion screen |
+| `/patient` | Patient | Dashboard |
+| `/patient/experts`, `/patient/experts/:expertId` | Patient | Health experts |
 | `/family` | Family | Dashboard |
 | `/family/medications`, `/family/alerts` | Family | Medications, alerts |
 
@@ -190,7 +193,21 @@ Conventions for the other branches:
 
 **Done when:** a due dose goes from check-in to taken at 360px, and a note written by the patient appears for family.
 
-### 5.6 Not in this phase
+### 5.6 Patient dashboard and health experts (`feat/patient-dashboard`)
+
+**Status:** in progress
+
+- The patient view has a side panel (above the screen on a phone) with "Dashboard" and "Health Experts", and "My family" set apart below.
+- Dashboard: the voice agent placeholder in the center, key readings labelled "Sample data", then the medicine screen of section 5.5 under "My medicine today". The central placeholder replaces the two smaller ones.
+- Patient screens follow the landing page: navy voice panel with the green orb, rounded cards, pill buttons.
+- Health Experts: cards for Memory and Alzheimer's, Blood Pressure, Back Pain and Depression.
+- Placeholder only: choosing or typing a problem shows fixed sample guidance, who to talk to, and previews of a dashboard note and a family text. Nothing is read by an AI, saved or sent. Urgent-help advice is always on screen, with 988 for depression.
+- `askExpert` in `src/features/experts/experts.ts` is where the real agent goes.
+- Not included: a working agent, real dashboard updates and family texts.
+
+**Done when:** a patient can open each expert and see a labelled sample reply at 360px and desktop widths, and stored data is unchanged.
+
+### 5.7 Not in this phase
 
 - A working voice agent (no model is chosen to run; Claude is ruled out, and Google's free Gemma tier does not allow personal or medical information; [issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
 - Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app ([issue #33](https://github.com/Raghavsk24/Vitalyn/issues/33)).
