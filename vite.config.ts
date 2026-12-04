@@ -26,7 +26,7 @@ export default defineConfig({
     include: [
       'src/**/*.test.{ts,tsx}',
       'supabase/**/*.test.ts',
-      'synthetic-data/**/*.test.ts',
+      'data/**/*.test.ts',
     ],
     setupFiles: ['./src/test-setup.ts'],
     restoreMocks: true,

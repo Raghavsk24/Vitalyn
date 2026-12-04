@@ -86,7 +86,7 @@ src/
     alerts/         alerts and call rules
     patient/        dashboard, medicine screens and voice agent placeholder
     experts/        health expert cards and placeholder replies
-synthetic-data/     generator and generated sample health data
+data/               generator and generated sample health data
 supabase/           migrations, server functions, database tests
 cad/                pill organizer model and STLs
 docs/               this document and the organizer 3D viewer
@@ -160,7 +160,7 @@ Conventions for the other branches:
 
 **Status:** in review
 
-`synthetic-data/` holds a deterministic generator, its JSON output (35 days) and a README saying the data is invented. The website imports only the JSON.
+`data/` holds a deterministic generator, its JSON output (35 days) and a README saying the data is invented. The website imports only the JSON.
 
 | Group | Apple Watch data |
 |---|---|
