@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Footer } from './sections/Footer';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
-import { Placeholder } from './sections/Placeholder';
+import { Demo, HowItWorks, Problem } from './sections/Story';
 
 /**
  * The public front page, shown at `/` without the app shell. It must not read
@@ -21,9 +21,9 @@ export function LandingPage() {
         <Header />
         <main id="main" tabIndex={-1} className="outline-none">
           <Hero />
-          <Placeholder id="problem" title="Problem" />
-          <Placeholder id="how-it-works" title="How it Works" />
-          <Placeholder id="demo" title="Demo" />
+          <Problem />
+          <HowItWorks />
+          <Demo />
         </main>
         <Footer />
       </div>
