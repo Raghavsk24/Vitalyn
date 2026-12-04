@@ -15,6 +15,6 @@
     "noEmit": true,
     "resolveJsonModule": true
   },
-  "include": ["vite.config.ts", "supabase/**/*.ts", "synthetic-data/**/*.ts"],
+  "include": ["vite.config.ts", "supabase/**/*.ts", "data/**/*.ts"],
   "exclude": ["supabase/functions/**/index.ts"]
 }

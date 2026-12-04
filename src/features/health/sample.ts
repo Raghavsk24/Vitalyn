@@ -7,7 +7,7 @@ import {
   parseLocalDate,
   toLocalDateString,
 } from '@/data';
-import raw from '../../../synthetic-data/health-sample.json';
+import raw from '../../../data/health-sample.json';
 
 export type EventKind =
   | 'fall'
