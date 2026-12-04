@@ -57,7 +57,7 @@ The colors are those of the organizer (`cad/src/pill_organizer.scad`).
 - Modern and minimal: thin borders, small radius, little or no shadow, no glow, compact padding.
 - Subtle background animation on the landing page; all motion stops under `prefers-reduced-motion`.
 - Light theme only.
-- WCAG AA contrast, visible keyboard focus, base text at least 16px (18px on patient screens), touch targets at least 48px on patient screens, usable at 360px wide with no sideways scrolling.
+- WCAG AA contrast, visible keyboard focus, base text at least 16px (18px on patient screens), touch targets at least 48px on patient screens (on wider screens see section 5.6), usable at 360px wide with no sideways scrolling.
 
 ## 4. Architecture and layout
 
@@ -198,9 +198,9 @@ Conventions for the other branches:
 
 **Status:** in progress
 
-- The patient view has a side panel (above the screen on a phone) with "Dashboard" and "Health Experts", and "My family" set apart below.
-- Dashboard: the voice agent placeholder in the center, key readings labelled "Sample data", then the medicine screen of section 5.5 under "My medicine today". The central placeholder replaces the two smaller ones.
-- Patient screens follow the landing page: navy voice panel with the green orb, rounded cards, pill buttons.
+- The patient view has its own full-width frame: a top bar with the logo and name, and a side panel (a row above the screen on a phone) with "Dashboard", "Health Experts" and "My family", then "Privacy" and "Sign out".
+- Dashboard: a row of key readings labelled "Sample data", then the medicine screen of section 5.5 beside a large voice agent placeholder (below it on a phone). The one placeholder replaces the two smaller ones.
+- Compact, clean styling in the brand colors. The 18px text and 48px targets of section 3 apply to patient screens on phones; wider screens use 16px text and 40px controls.
 - Health Experts: cards for Memory and Alzheimer's, Blood Pressure, Back Pain and Depression.
 - Placeholder only: choosing or typing a problem shows fixed sample guidance, who to talk to, and previews of a dashboard note and a family text. Nothing is read by an AI, saved or sent. Urgent-help advice is always on screen, with 988 for depression.
 - `askExpert` in `src/features/experts/experts.ts` is where the real agent goes.

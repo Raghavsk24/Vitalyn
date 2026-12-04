@@ -54,7 +54,7 @@ export function PatientPage() {
 
   return (
     <div
-      className={`mx-auto w-full wrap-anywhere ${screen.name === 'today' ? 'max-w-2xl' : 'max-w-lg'}`}
+      className={`mx-auto w-full wrap-anywhere ${screen.name === 'today' ? 'max-w-6xl' : 'max-w-lg'}`}
     >
       {screen.name === 'today' && (
         <Today

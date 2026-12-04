@@ -6,7 +6,7 @@ import { ExpertPage, ExpertsPage } from '@/features/experts';
 import { MedicationsPage, MedicationsRuntime } from '@/features/medications';
 import { AppShell } from './AppShell';
 import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
-import { PatientHomeRoute, PatientLayout } from './PatientLayout';
+import { PatientHomeRoute } from './PatientLayout';
 import { publicRoutes } from './publicRoutes';
 import { RequireRole } from './RequireRole';
 import { SignedOutOnly } from './SignedOutOnly';
@@ -44,7 +44,7 @@ export function AppRoutes() {
           children: (
             <>
               <Route element={<RequireRole role="patient" />}>
-                <Route path="patient" element={<PatientLayout />}>
+                <Route path="patient">
                   <Route index element={<PatientHomeRoute />} />
                   <Route path="family" element={<FamilyAccessPage />} />
                   <Route path="experts" element={<ExpertsPage />} />

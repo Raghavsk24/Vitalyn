@@ -324,55 +324,55 @@
 }
 
 /*
- * Patient screens (set by the role guard): 18px base text and 48px targets.
+ * Patient screens (set by the role guard). On a phone, such as the one on the
+ * organizer's stand: 18px base text and 48px targets. Wider screens keep the
+ * compact dashboard sizes.
  * Unlayered so that a component's own size utilities cannot shrink a target.
  * `html:has` also covers dialogs, which are rendered outside the screen.
  */
-html:has([data-screen='patient']) {
-  /* 112.5% of the browser default of 16px is 18px, and still follows user zoom. */
-  font-size: 112.5%;
-  --target: 48px;
-}
+@media (max-width: 767px) {
+  html:has([data-screen='patient']) {
+    /* 112.5% of the browser default of 16px is 18px, and still follows user zoom. */
+    font-size: 112.5%;
+    --target: 48px;
+  }
 
-html:has([data-screen='patient'])
-  :where(
-    [data-slot='button'],
-    [data-slot='input'],
-    [data-slot='textarea'],
-    [data-slot='select-trigger'],
-    [data-slot='select-item'],
-    [data-slot='tabs-trigger']
-  ) {
-  min-height: 48px;
-  min-width: 48px;
+  html:has([data-screen='patient'])
+    :where(
+      [data-slot='button'],
+      [data-slot='input'],
+      [data-slot='textarea'],
+      [data-slot='select-trigger'],
+      [data-slot='select-item'],
+      [data-slot='tabs-trigger']
+    ) {
+    min-height: 48px;
+    min-width: 48px;
+  }
 }
 
 html:has([data-screen='patient']) :where([data-slot='tabs-list']) {
   height: auto;
 }
 
-/* Patient screens share the landing page's soft shapes: round cards and pill buttons. */
+/* Patient screens: smaller headings and evenly rounded cards. */
 html:has([data-screen='patient']) :where([data-slot='card']) {
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
 }
 
-html:has([data-screen='patient']) :where([data-slot='button']) {
-  border-radius: 999px;
+html:has([data-screen='patient']) .app-content h1 {
+  margin-bottom: 0.125rem;
+  font-size: 1.375rem;
 }
 
-html:has([data-screen='patient']) :where(.choice, fieldset:not([data-slot])) {
-  border-radius: 1rem;
+html:has([data-screen='patient']) .app-content h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
 }
 
-/* A short green rule under each patient heading, as under the name on the landing page. */
-html:has([data-screen='patient']) .app-content h1::after {
-  content: '';
-  display: block;
-  width: 3rem;
-  height: 0.25rem;
-  margin-top: 0.5rem;
-  border-radius: 999px;
-  background: var(--green);
+html:has([data-screen='patient']) .app-content header p {
+  margin-bottom: 0;
+  font-size: 0.875rem;
 }
 
 /* All motion stops for people who ask for less of it. */

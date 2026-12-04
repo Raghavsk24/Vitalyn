@@ -15,17 +15,17 @@ export function ExpertsPage() {
       <p className="m-0">
         <StatusBadge tone="info">Preview: the AI is not connected yet</StatusBadge>
       </p>
-      <ul aria-label="Experts" className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+      <ul aria-label="Experts" className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
         {EXPERTS.map((expert) => (
           <li key={expert.id}>
             <Link
               to={`${PATIENT_EXPERTS_PATH}/${expert.id}`}
-              className="flex h-full flex-col gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-muted"
+              className="flex h-full flex-col gap-3 rounded-xl border bg-card p-4 text-sm transition-colors hover:bg-muted"
             >
               <span className="flex items-center gap-3">
                 <ExpertAvatar expert={expert} />
                 <span className="flex min-w-0 flex-col">
-                  <strong className="leading-tight">{expert.name}</strong>
+                  <strong className="text-base leading-tight">{expert.name}</strong>
                   <span className="text-sm text-muted-foreground">{expert.focus}</span>
                 </span>
               </span>

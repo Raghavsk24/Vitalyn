@@ -6,9 +6,9 @@ export function ExpertAvatar({ expert }: { expert: Expert }) {
   return (
     <span
       aria-hidden="true"
-      className={cn('flex size-14 shrink-0 items-center justify-center rounded-full', expert.color)}
+      className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', expert.color)}
     >
-      <Icon className="size-7" />
+      <Icon className="size-5" />
     </span>
   );
 }

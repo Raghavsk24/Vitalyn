@@ -65,58 +65,63 @@ export function Today({
       headingRef={heading}
     >
       {emergency && <EmergencyAdvice contacts={contacts} />}
-      <VoiceHero />
       <KeyHealth />
-      <h2 ref={medicines} tabIndex={-1} className="m-0 mt-2">
-        My medicine today
-      </h2>
-      {next ? (
-        <DueNow group={next} {...actions} />
-      ) : noMedicines ? (
-        <Card title="No medicines yet">
-          <p>
-            No medicines have been added to Vitalyn. A linked family member can add them. Until
-            then, this screen cannot tell you what to take.
-          </p>
-        </Card>
-      ) : (
-        <NothingDue schedule={schedule} />
-      )}
-      {schedule.missed.length > 0 && (
-        <Card tone="warning" title="Missed medicine">
-          <ul className="mb-3 flex flex-col gap-3">
-            {schedule.missed.map((dose) => (
-              <li key={dose.id} className="flex flex-col gap-2">
-                <span>
-                  {dose.medicationName}, {formatTime(dose.dueAt)}
-                </span>
-                {canRecordLate(dose, now, graceMinutes) && (
-                  <TakenLate dose={dose} onSaved={corrected} />
-                )}
-              </li>
-            ))}
-          </ul>
-          <p>
-            <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, record that here.
-          </p>
-        </Card>
-      )}
-      <CheckInCard due={next !== undefined} />
-      {schedule.others.length > 0 && (
-        <Card title={next ? 'Also today' : "Today's list"}>
-          <ul className="divide-y">
-            {schedule.others.map((item) => (
-              <DoseRow key={item.dose.id} {...item} now={now} onCorrected={corrected} />
-            ))}
-          </ul>
-        </Card>
-      )}
-      <Card title="A problem or your day">
-        <p>Write a note for your family. Notes are not watched in real time.</p>
-        <Button variant="secondary" block onClick={onWriteNote}>
-          Write a note
-        </Button>
-      </Card>
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <h2 ref={medicines} tabIndex={-1} className="visually-hidden">
+            My medicine today
+          </h2>
+          {next ? (
+            <DueNow group={next} {...actions} />
+          ) : noMedicines ? (
+            <Card title="No medicines yet">
+              <p>
+                No medicines have been added to Vitalyn. A linked family member can add them. Until
+                then, this screen cannot tell you what to take.
+              </p>
+            </Card>
+          ) : (
+            <NothingDue schedule={schedule} />
+          )}
+          {schedule.missed.length > 0 && (
+            <Card tone="warning" title="Missed medicine">
+              <ul className="mb-3 flex flex-col gap-3">
+                {schedule.missed.map((dose) => (
+                  <li key={dose.id} className="flex flex-col gap-2">
+                    <span>
+                      {dose.medicationName}, {formatTime(dose.dueAt)}
+                    </span>
+                    {canRecordLate(dose, now, graceMinutes) && (
+                      <TakenLate dose={dose} onSaved={corrected} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, record that here.
+              </p>
+            </Card>
+          )}
+          {schedule.others.length > 0 && (
+            <Card title={next ? 'Also today' : "Today's list"}>
+              <ul className="divide-y">
+                {schedule.others.map((item) => (
+                  <DoseRow key={item.dose.id} {...item} now={now} onCorrected={corrected} />
+                ))}
+              </ul>
+            </Card>
+          )}
+          <Card title="A problem or your day">
+            <p>Write a note for your family. Notes are not watched in real time.</p>
+            <Button variant="secondary" onClick={onWriteNote}>
+              Write a note
+            </Button>
+          </Card>
+        </div>
+        <div className="flex min-w-0 flex-col">
+          <VoiceHero />
+        </div>
+      </div>
     </Page>
   );
 }
@@ -160,19 +165,6 @@ function DueNow({
           </>
         )}
       </div>
-    </Card>
-  );
-}
-
-/** Where the check-in happens, by tapping. */
-function CheckInCard({ due }: { due: boolean }) {
-  return (
-    <Card title="Check-in">
-      <p>
-        {due
-          ? 'Four short questions come before your medicine. You never need them to take it.'
-          : 'The check-in questions are offered when a medicine is due.'}
-      </p>
     </Card>
   );
 }
