@@ -1,25 +1,24 @@
 import { useState } from 'react';
-import { useAppData, useCurrentUser, useNow, usePatient, useStore } from '@/data';
+import { useAppData, useNow, usePatient, useStore } from '@/data';
 import { CheckInQuestions } from './CheckInQuestions';
 import { Confirmation } from './Confirmation';
+import { DispenserSetup, type SetupStep } from './DispenserSetup';
 import { DoseGuide } from './DoseGuide';
 import { hasRedFlagOn, recordSkippedCheckIn, type RecordResult } from './records';
 import { todaySchedule, type DoseGroup } from './schedule';
 import { Today } from './Today';
-import { WriteNote } from './WriteNote';
 
 type Screen =
   | { name: 'today' }
   | { name: 'questions'; group: DoseGroup }
   | { name: 'guide'; group: DoseGroup }
   | { name: 'saved'; group: DoseGroup; result: RecordResult }
-  | { name: 'note' };
+  | { name: 'setup'; step: SetupStep };
 
 /** Patient: the companion screen on the organizer's phone. Shown at `/patient`. */
 export function PatientPage() {
   const store = useStore();
   const { users, doses, checkIns, settings } = useAppData();
-  const user = useCurrentUser();
   const patient = usePatient();
   const now = useNow(15_000);
   const [screen, setScreen] = useState<Screen>({ name: 'today' });
@@ -27,7 +26,6 @@ export function PatientPage() {
   const [returned, setReturned] = useState(false);
   /** Set on a worrying answer, so the advice shows even if saving it failed. */
   const [reported, setReported] = useState(false);
-  const [noteDraft, setNoteDraft] = useState('');
 
   const schedule = todaySchedule(doses, now, settings.graceMinutes);
   const family = users.filter(
@@ -54,12 +52,11 @@ export function PatientPage() {
 
   return (
     <div
-      className={`mx-auto w-full wrap-anywhere ${screen.name === 'today' ? 'max-w-6xl' : 'max-w-lg'}`}
+      className={`mx-auto w-full wrap-anywhere ${screen.name === 'today' || screen.name === 'setup' ? 'max-w-6xl' : 'max-w-lg'}`}
     >
       {screen.name === 'today' && (
         <Today
           {...help}
-          user={user}
           focusOnArrival={returned}
           schedule={schedule}
           now={now}
@@ -67,7 +64,7 @@ export function PatientPage() {
           onCheckIn={(group) => setScreen({ name: 'questions', group })}
           onSkipCheckIn={skipCheckIn}
           onShowMedicine={showMedicine}
-          onWriteNote={() => setScreen({ name: 'note' })}
+          onSetUp={(step) => setScreen({ name: 'setup', step })}
         />
       )}
       {screen.name === 'questions' && (
@@ -101,15 +98,7 @@ export function PatientPage() {
           onDone={showToday}
         />
       )}
-      {screen.name === 'note' && (
-        <WriteNote
-          {...help}
-          draft={noteDraft}
-          onDraftChange={setNoteDraft}
-          hasFamily={family.length > 0}
-          onExit={showToday}
-        />
-      )}
+      {screen.name === 'setup' && <DispenserSetup start={screen.step} onExit={showToday} />}
     </div>
   );
 }

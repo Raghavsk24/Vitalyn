@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { Button, Card, Page, StatusBadge } from '@/components';
 import { describeCorrection, formatDate, formatTime, useAppData, type User } from '@/data';
 import { TakenLate, UndoButton } from './Corrections';
+import { Dispenser } from './Dispenser';
+import type { SetupStep } from './DispenserSetup';
 import { EmergencyAdvice } from './EmergencyAdvice';
 import { MedicineList } from './MedicineList';
 import { canRecordLate, canUndo, latestCheckInFor } from './records';
@@ -22,26 +24,24 @@ interface DueActions {
 }
 
 export interface TodayProps extends DueActions {
-  user: User | null;
   schedule: TodaySchedule;
   now: Date;
   graceMinutes: number;
   focusOnArrival: boolean;
   contacts: readonly User[];
   emergency: boolean;
-  onWriteNote: () => void;
+  onSetUp: (step: SetupStep) => void;
 }
 
 /** The patient's home screen: what to take now, then the rest of the day. */
 export function Today({
-  user,
   schedule,
   now,
   graceMinutes,
   focusOnArrival,
   contacts,
   emergency,
-  onWriteNote,
+  onSetUp,
   ...actions
 }: TodayProps) {
   const { medications, doses } = useAppData();
@@ -52,55 +52,56 @@ export function Today({
     medicines.current?.scrollIntoView?.({ block: 'start' });
     medicines.current?.focus({ preventScroll: true });
   };
-  const greeting = user ? `Hello, ${user.name}. ` : '';
   const { next } = schedule;
-  const noMedicines = medications.length === 0 && doses.length === 0;
+  const noHistory = medications.length === 0 && doses.length === 0;
+  const current = medications.filter((medication) => medication.active);
 
   return (
-    <Page
-      title="My medicines"
-      description={`${greeting}${formatDate(schedule.date)}`}
-      headingRef={heading}
-    >
+    <Page title="My medicines" quiet headingRef={heading}>
       {emergency && <EmergencyAdvice contacts={contacts} />}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-6">
-          <h2 ref={medicines} tabIndex={-1} className="sr-only">
-            My medicine today
-          </h2>
-          {next ? (
-            <DueNow group={next} {...actions} />
-          ) : noMedicines ? (
-            <Card title="No medicines yet">
-              <p>
-                No medicines have been added to Vitalyn. A linked family member can add them. Until
-                then, this screen cannot tell you what to take.
-              </p>
-            </Card>
-          ) : (
-            <NothingDue schedule={schedule} />
-          )}
-          {schedule.missed.length > 0 && (
-            <Card tone="warning" title="Missed medicine">
-              <ul className="mb-3 flex flex-col gap-3">
-                {schedule.missed.map((dose) => (
-                  <li key={dose.id} className="flex flex-col gap-2">
-                    <span>
-                      {dose.medicationName}, {formatTime(dose.dueAt)}
-                    </span>
-                    {canRecordLate(dose, now, graceMinutes) && (
-                      <TakenLate dose={dose} onSaved={corrected} />
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <p>
-                <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, record that here.
-              </p>
-            </Card>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-col gap-6">
+      <h2 ref={medicines} tabIndex={-1} className="sr-only">
+        My medicine today
+      </h2>
+      {next && <DueNow group={next} {...actions} />}
+      {schedule.missed.length > 0 && (
+        <Card tone="warning" title="Missed medicine">
+          <ul className="mb-3 flex flex-col gap-3">
+            {schedule.missed.map((dose) => (
+              <li key={dose.id} className="flex flex-col gap-2">
+                <span>
+                  {dose.medicationName}, {formatTime(dose.dueAt)}
+                </span>
+                {canRecordLate(dose, now, graceMinutes) && (
+                  <TakenLate dose={dose} onSaved={corrected} />
+                )}
+              </li>
+            ))}
+          </ul>
+          <p>
+            <strong>{NO_DOUBLE_DOSE}</strong> If you already took it, record that here.
+          </p>
+        </Card>
+      )}
+      {current.length === 0 ? (
+        <Card title="No medicines added">
+          <Button
+            className="self-start bg-green px-8 text-navy hover:bg-green/85"
+            onClick={() => onSetUp('add')}
+          >
+            Add
+          </Button>
+        </Card>
+      ) : (
+        <section aria-label="Your week" className="flex flex-col gap-3">
+          <Dispenser medications={current} />
+          <Button variant="secondary" className="self-end" onClick={() => onSetUp('fill')}>
+            Change medicines
+          </Button>
+        </section>
+      )}
+      {!noHistory && (
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          {!next && <NothingDue schedule={schedule} />}
           {schedule.others.length > 0 && (
             <Card title={next ? 'Also today' : "Today's list"}>
               <ul className="divide-y">
@@ -110,14 +111,8 @@ export function Today({
               </ul>
             </Card>
           )}
-          <Card title="A problem or your day">
-            <p>Write a note for your family.</p>
-            <Button variant="secondary" onClick={onWriteNote}>
-              Write a note
-            </Button>
-          </Card>
         </div>
-      </div>
+      )}
     </Page>
   );
 }

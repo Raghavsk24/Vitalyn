@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addCheckInNote,
   atLocalTime,
-  CHECK_IN_NOTE_MAX,
   doseId,
   SEED_IDS,
   type AppData,
@@ -91,7 +90,6 @@ describe('today', () => {
     // The check-in comes before the medicine screen.
     expect(queryButton('I took it')).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(button('Write a note')).toBeEnabled();
 
     const rest = screen.getByRole('region', { name: 'Also today' });
     expect(rest).toHaveTextContent('Evening, 8:00 PM');
@@ -123,21 +121,54 @@ describe('today', () => {
     expect(within(table).getAllByText('OPEN')).toHaveLength(1);
   });
 
-  it('has a useful empty state before any medicine is added', () => {
-    setUp({
-      mutate: (draft) => {
-        draft.medications = [];
-        draft.doses = [];
-        draft.checkIns = [];
-        draft.alerts = [];
-      },
-    });
-    expect(screen.getByRole('region', { name: 'No medicines yet' })).toHaveTextContent(
-      'A linked family member can add them.',
-    );
-    expect(queryButton('Skip and show my medicine')).not.toBeInTheDocument();
+  const empty = (draft: AppData) => {
+    draft.medications = [];
+    draft.doses = [];
+    draft.checkIns = [];
+    draft.alerts = [];
+  };
+
+  it('offers to add medicines when there are none', () => {
+    setUp({ mutate: empty });
+    expect(screen.getByRole('region', { name: 'No medicines added' })).toBeInTheDocument();
+    expect(button('Add')).toBeEnabled();
     expect(queryButton('Start check-in')).not.toBeInTheDocument();
-    expect(button('Write a note')).toBeEnabled();
+    expect(screen.queryByRole('list', { name: 'Pill dispenser' })).not.toBeInTheDocument();
+  });
+
+  it('adds a searched medicine, places it and shows the 14 compartments', async () => {
+    const view = setUp({ mutate: empty });
+    await press(view, 'Add');
+    await view.actions.type(screen.getByRole('textbox', { name: 'Search medicines' }), 'metf');
+    await press(view, 'Metformin');
+    await view.actions.clear(screen.getByRole('spinbutton', { name: 'Amount' }));
+    await view.actions.type(screen.getByRole('spinbutton', { name: 'Amount' }), '2');
+    await press(view, 'Add Metformin');
+    await press(view, 'Next: fill the dispenser');
+    expect(button('Save dispenser')).toBeDisabled();
+    for (const name of ['Monday morning', 'Friday evening']) await press(view, name);
+    await press(view, 'Save dispenser');
+
+    const tiles = within(screen.getByRole('list', { name: 'Pill dispenser' }));
+    expect(tiles.getAllByRole('heading', { level: 3 })).toHaveLength(14);
+    expect(tiles.getAllByText('Metformin')).toHaveLength(2);
+    expect(tiles.getAllByText('2 tablets')).toHaveLength(2);
+    expect(tiles.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      view.store.getState().medications.map(({ days, slots }) => ({ days, slots })),
+    ).toEqual([
+      { days: [1], slots: ['morning'] },
+      { days: [5], slots: ['evening'] },
+    ]);
+    expect(view.store.getState().doses.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the records of an unchanged dispenser', async () => {
+    const view = setUp();
+    const before = view.store.getState().medications.map((medication) => medication.id);
+    await press(view, 'Change medicines');
+    await press(view, 'Save dispenser');
+    expect(view.store.getState().medications.map((medication) => medication.id)).toEqual(before);
   });
 
   it('says when the next medicine can be opened', () => {
@@ -571,78 +602,7 @@ describe('coming back to today', () => {
   });
 });
 
-describe('writing a note', () => {
-  const noteBox = () => screen.getByRole('textbox', { name: /A problem, or something/ });
-
-  it('saves it for family without touching a dose or the check-in', async () => {
-    const view = setUp();
-    await press(view, 'Write a note');
-    expect(heading('Write a note')).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911');
-    expect(screen.getByRole('link', { name: 'Call Daniel Sample (family)' })).toBeInTheDocument();
-    expect(noteBox()).toHaveAttribute('maxlength', String(CHECK_IN_NOTE_MAX));
-    expect(mainActions(view)).toHaveLength(1);
-    await view.actions.type(noteBox(), '  The lid is stiff. ');
-    await press(view, 'Save note');
-
-    expect(heading('Note saved')).toHaveFocus();
-    expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent(
-      'The lid is stiff.',
-    );
-    expect(screen.getByText(/may not be seen right away/)).toBeInTheDocument();
-    const [note, ...others] = newCheckIns(view);
-    expect(others).toHaveLength(0);
-    expect(note).toMatchObject({
-      note: 'The lid is stiff.',
-      doseIds: [],
-      skipped: true,
-      redFlag: false,
-    });
-
-    await press(view, 'Done');
-    expect(screen.queryByText('You skipped the check-in.')).not.toBeInTheDocument();
-    expect(button('Start check-in')).toBeEnabled();
-    expect(button('Skip and show my medicine')).toBeEnabled();
-    expect(morningDoses(view).map((dose) => dose.status)).toEqual(['scheduled', 'scheduled']);
-  });
-
-  it('saves nothing when blank', async () => {
-    const view = setUp();
-    await press(view, 'Write a note');
-    await view.actions.type(noteBox(), '   ');
-    await press(view, 'Save note');
-    expect(screen.getByRole('alert')).toHaveTextContent('Write something first.');
-    expect(newCheckIns(view)).toHaveLength(0);
-  });
-
-  it('keeps what was typed when leaving, and when saving fails', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const view = setUp();
-    await press(view, 'Write a note');
-    await view.actions.type(noteBox(), 'Slept badly.');
-    await press(view, 'Back to today');
-    await press(view, 'Write a note');
-    expect(noteBox()).toHaveValue('Slept badly.');
-    vi.spyOn(view.store, 'update').mockImplementation(() => {
-      throw new Error('storage is full');
-    });
-    await press(view, 'Save note');
-    expect(screen.getByRole('alert')).toHaveTextContent('could not be saved');
-    expect(noteBox()).toHaveValue('Slept badly.');
-  });
-
-  it('says so when no family member is linked', async () => {
-    const view = setUp({
-      mutate: (draft) => {
-        draft.users = draft.users.filter((user) => user.role === 'patient');
-      },
-    });
-    await press(view, 'Write a note');
-    expect(screen.getByText(/No family member is linked yet/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
-    expect(screen.getByText(/No family phone number/)).toBeInTheDocument();
-  });
-
+describe('a note on its own', () => {
   it('about the due dose does not pass for a skipped check-in', () => {
     const view = setUp();
     act(() => void addCheckInNote(view.store, { note: 'Felt tired.', doseIds: MORNING }));
