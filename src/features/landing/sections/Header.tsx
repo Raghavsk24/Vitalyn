@@ -4,7 +4,6 @@ const LINKS = [
   ['#home', 'Home'],
   ['#problem', 'Problem'],
   ['#how-it-works', 'How it Works'],
-  ['#demo', 'Demo'],
 ] as const;
 
 /** A pill that floats just below the top of the screen. */
@@ -29,9 +28,12 @@ export function Header() {
             <a
               key={href}
               href={href}
-              className="inline-flex min-h-10 items-center rounded-full px-2 text-[0.95rem] whitespace-nowrap sm:px-3 font-medium text-muted-foreground hover:text-foreground"
+              className="group inline-flex min-h-10 items-center rounded-full px-2 text-[0.95rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary sm:px-3"
             >
-              {label}
+              {/* On hover the word lifts and a line grows under it. */}
+              <span className="relative transition-transform after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-green after:transition-transform group-hover:-translate-y-0.5 group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100 motion-reduce:transition-none motion-reduce:after:transition-none">
+                {label}
+              </span>
             </a>
           ))}
         </nav>

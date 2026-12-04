@@ -1,6 +1,5 @@
 import { domAnimation, LazyMotion } from 'motion/react';
 import { useEffect } from 'react';
-import { Demo } from './sections/Demo';
 import { Footer } from './sections/Footer';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
@@ -25,7 +24,6 @@ export function LandingPage() {
           <Hero />
           <Problem />
           <HowItWorks />
-          <Demo />
         </main>
         <Footer />
       </div>

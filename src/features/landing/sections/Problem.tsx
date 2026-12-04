@@ -23,12 +23,7 @@ const FIGURES = [
 
 export function Problem() {
   return (
-    <Section
-      id="problem"
-      title="Problem"
-      lead="Many families have to look after a parent’s health from a long distance, without seeing how each day goes."
-      tinted
-    >
+    <Section id="problem" title="Problem" tinted>
       <ul className="grid gap-4 md:grid-cols-3">
         {FIGURES.map(({ figure, label, facts }) => (
           <li key={figure} className="flex flex-col items-center gap-4 rounded-xl border bg-card p-6">

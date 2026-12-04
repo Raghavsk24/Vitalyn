@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from './index';
@@ -46,7 +46,7 @@ describe('landing page', () => {
     expect(document.title).toBe('Vitalyn');
   });
 
-  it('has four tabs that each lead somewhere', () => {
+  it('has three tabs that each lead somewhere', () => {
     const { container } = renderPage();
     const nav = screen.getByRole('navigation', { name: 'On this page' });
     const links = within(nav).getAllByRole('link');
@@ -54,7 +54,6 @@ describe('landing page', () => {
       'Home',
       'Problem',
       'How it Works',
-      'Demo',
     ]);
     for (const link of links) {
       expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
@@ -88,24 +87,19 @@ describe('the sections', () => {
     for (const figure of ['63M', '26%', '11%+']) expect(problem).toHaveTextContent(figure);
   });
 
-  it('runs from the tray to the family', () => {
-    renderPage();
-    const flow = screen.getByRole('list', { name: 'From tray to family' });
+  it('explains how it works in four parts', () => {
+    const { container } = renderPage();
+    const section = container.querySelector<HTMLElement>('#how-it-works')!;
     expect(
-      within(flow)
-        .getAllByRole('heading')
+      within(section)
+        .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent),
-    ).toEqual(['Tray', 'Check-in', 'Cloud', 'Trends', 'Family']);
-  });
-
-  it('walks through a dose on both screens', () => {
-    renderPage();
-    expect(screen.getByText('Time for your morning medicine')).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Take the pills' }));
-    expect(screen.getByText('Open the Monday morning compartment')).toBeInTheDocument();
-    expect(screen.getByText('Marked taken')).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'If it is missed' }));
-    expect(screen.getByText('1 alert needs attention')).toBeInTheDocument();
+    ).toEqual([
+      'Smart Pill Organizer',
+      'AI-Assisted Healthcare',
+      'Remote Health Monitoring',
+      'Emergency Alerts',
+    ]);
   });
 });
 
