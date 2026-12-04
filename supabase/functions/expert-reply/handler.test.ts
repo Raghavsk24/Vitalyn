@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { createHandler, type HandlerDependencies } from './handler.ts';
+import { EXPERTS } from '../../../src/features/experts/experts';
+import { createHandler, TOPICS, type HandlerDependencies } from './handler.ts';
 
 const BODY = { expert: 'Back Pain', messages: [{ from: 'patient', text: 'My back hurts' }] };
 
@@ -39,10 +40,28 @@ describe('expert reply', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it('hands over to a listed expert only when Vitalyn is asked', async () => {
+    expect(TOPICS).toEqual(EXPERTS.map((expert) => expert.name));
+    const fetcher = answering([{ text: 'I will connect you.\nCONNECT: back pain' }]);
+    const hosted = await handler({ fetch: fetcher })(post({ ...BODY, expert: 'Vitalyn' }));
+    expect(await hosted.json()).toEqual({ text: 'I will connect you.', connect: 'Back Pain' });
+
+    const unknown = answering([{ text: 'Tell me more.\nCONNECT: Astrology' }]);
+    const stayed = await handler({ fetch: unknown })(post({ ...BODY, expert: 'Vitalyn' }));
+    expect(await stayed.json()).toEqual({ text: 'Tell me more.' });
+  });
+
   it('turns away someone who is not signed in', async () => {
     const guarded = handler({ isSignedIn: async (token) => token === 'good' });
     expect((await guarded(post(BODY))).status).toBe(401);
     expect((await guarded(post(BODY, { Authorization: 'Bearer good' }))).status).toBe(200);
+  });
+
+  it('tries again when the model is briefly overloaded', async () => {
+    const fetcher = answering([{ text: 'Hello.' }]);
+    fetcher.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    expect((await handler({ fetch: fetcher })(post(BODY))).status).toBe(200);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('says when there is no key, or the model fails', async () => {

@@ -190,19 +190,14 @@ describe('today', () => {
     expect(card).toHaveTextContent('Next: morning medicine, Wed, Mar 11 at 8:00 AM');
   });
 
-  it('handles a day without medicine, and an empty schedule', () => {
-    const view = setUp({
+  it('shows no card on a day without medicine', () => {
+    setUp({
       mutate: (draft) => {
         draft.doses = draft.doses.filter((dose) => dose.date !== TODAY);
       },
     });
-    expect(screen.getByRole('region', { name: 'No medicine scheduled today' })).toHaveTextContent(
-      'Wed, Mar 11',
-    );
-    changeStore(view, (draft) => {
-      draft.doses = [];
-    });
-    expect(screen.getByText('No later medicine is on the schedule.')).toBeInTheDocument();
+    expect(screen.queryByText(/No medicine scheduled/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Nothing to take right now')).not.toBeInTheDocument();
   });
 
   it('warns against doubling up on a missed dose and does not offer it', () => {

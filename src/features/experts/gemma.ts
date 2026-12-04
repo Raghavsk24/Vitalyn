@@ -3,6 +3,12 @@ import type { ExpertMessage } from '../../../supabase/functions/expert-reply/han
 
 export type { ExpertMessage };
 
+export interface GemmaReply {
+  text: string;
+  /** The health expert Vitalyn is handing the patient to. */
+  connect?: string;
+}
+
 export interface ExpertRequest {
   expert: string;
   messages: ExpertMessage[];
@@ -37,10 +43,12 @@ const recent = (messages: ExpertMessage[]) => {
   return kept.slice(kept.findIndex((message) => message.from === 'patient'));
 };
 
-export async function askGemma({ expert, messages }: ExpertRequest): Promise<string> {
-  const data = (await transport({ expert, messages: recent(messages) })) as { text?: unknown };
+export async function askGemma({ expert, messages }: ExpertRequest): Promise<GemmaReply> {
+  const data = (await transport({ expert, messages: recent(messages) })) as Partial<GemmaReply>;
   if (typeof data?.text !== 'string' || !data.text) throw new Error('Expert reply was empty.');
-  return data.text;
+  return typeof data.connect === 'string'
+    ? { text: data.text, connect: data.connect }
+    : { text: data.text };
 }
 
 export type Consent = 'yes' | 'no' | null;

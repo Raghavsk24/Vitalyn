@@ -161,14 +161,13 @@ function DueNow({
   );
 }
 
-/** Nothing is due: all done, waiting for later, or nothing scheduled. */
+/** Nothing is due: all done, or waiting for later. */
 function NothingDue({ schedule }: { schedule: TodaySchedule }) {
   const { upcoming, missed, hasDosesToday, date } = schedule;
   const laterToday = upcoming?.date === date;
   const allDone = hasDosesToday && missed.length === 0 && !laterToday;
-  let title = 'Nothing to take right now';
-  if (!hasDosesToday) title = 'No medicine scheduled today';
-  else if (allDone) title = 'All done for today';
+  if (!hasDosesToday) return null;
+  const title = allDone ? 'All done for today' : 'Nothing to take right now';
   return (
     <Card tone={allDone ? 'success' : 'neutral'} title={title}>
       {allDone && <p>Everything for today is recorded.</p>}

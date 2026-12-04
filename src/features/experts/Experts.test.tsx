@@ -6,10 +6,12 @@ import { renderWithStore } from '../../data/testing';
 import { ExpertPage } from './ExpertPage';
 import { EXPERTS } from './experts';
 import { ExpertsPage } from './ExpertsPage';
+import { VoiceHome } from '../voice/VoiceHome';
 
 const renderAt = (route: string) =>
   renderWithStore(
     <Routes>
+      <Route path="/patient" element={<VoiceHome />} />
       <Route path="/patient/experts" element={<ExpertsPage />} />
       <Route path="/patient/experts/:expertId" element={<ExpertPage />} />
     </Routes>,
@@ -110,6 +112,64 @@ describe('health experts', () => {
     await failing.actions.click(screen.getByRole('button', { name: 'My lower back aches' }));
     await failing.actions.click(screen.getByRole('button', { name: 'Use Gemma' }));
     expect(await screen.findByText(/Gemma could not be reached/)).toBeInTheDocument();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('talks with Vitalyn, which hands a health problem to an expert', async () => {
+    vi.stubEnv('VITE_EXPERT_AI', 'true');
+    const replies = [
+      { text: 'Lovely. What did you do?' },
+      { text: 'Connecting you now.', connect: 'Back Pain' },
+      { text: 'Where does your back hurt?' },
+    ];
+    const send = vi.fn(async (_url: string, _init: RequestInit) => Response.json(replies.shift()));
+    vi.stubGlobal('fetch', send);
+    const { actions } = renderAt('/patient');
+    const say = async (text: string) => {
+      await actions.type(screen.getByRole('textbox', { name: 'Or type to Vitalyn' }), text);
+      await actions.click(screen.getByRole('button', { name: 'Send' }));
+    };
+
+    await say('I had a nice morning');
+    await actions.click(screen.getByRole('button', { name: 'Use Gemma' }));
+    expect(await screen.findByText('Lovely. What did you do?')).toBeInTheDocument();
+    await say('My back hurts');
+
+    expect(await screen.findByText('Where does your back hurt?')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Back Pain' })).toBeInTheDocument();
+    const last = JSON.parse(String(send.mock.calls[2]![1].body));
+    expect(last).toEqual({ expert: 'Back Pain', messages: [{ from: 'patient', text: 'My back hurts' }] });
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('listens again after reading a spoken exchange aloud', async () => {
+    vi.stubEnv('VITE_EXPERT_AI', 'true');
+    window.localStorage.setItem(`vitalyn.expert-ai.${SEED_IDS.patient}`, 'yes');
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ text: 'And then?' })));
+    const heard: { onresult: ((event: unknown) => void) | null; onend: (() => void) | null }[] = [];
+    class FakeRecognition {
+      onresult = null;
+      onend: (() => void) | null = null;
+      start = () => void heard.push(this);
+      stop = () => this.onend?.();
+      abort = () => {};
+    }
+    vi.stubGlobal('SpeechRecognition', FakeRecognition);
+    const speak = vi.fn((utterance: { onend: () => void }) => act(() => utterance.onend()));
+    vi.stubGlobal('speechSynthesis', { speak, cancel: vi.fn() });
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    const { actions, unmount } = renderAt('/patient');
+
+    await actions.click(screen.getByRole('button', { name: 'Start listening' }));
+    act(() => heard[0]!.onresult!({ results: [[{ transcript: 'Hello' }]] }));
+    await actions.click(screen.getByRole('button', { name: 'Stop listening' }));
+
+    expect(await screen.findByText('And then?')).toBeInTheDocument();
+    expect(heard).toHaveLength(2);
+    unmount();
+    window.localStorage.clear();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
