@@ -55,7 +55,7 @@ describe('signed out on Supabase', () => {
     expect(window.location.pathname).toBe(path);
   });
 
-  it.each(['/patient', '/patient/family', '/family', '/family/medications', '/family/alerts'])(
+  it.each(['/patient', '/patient/health', '/family', '/family/medications', '/family/alerts'])(
     'sends a signed-out visitor from %s to sign-in',
     async (path) => {
       renderAt(path);

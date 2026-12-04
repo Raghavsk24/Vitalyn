@@ -13,14 +13,18 @@ const mounts = vi.hoisted(() => ({ alerts: 0, medications: 0 }));
 
 vi.mock('../features/patient', () => ({ PatientPage: () => <h1>fake patient</h1> }));
 vi.mock('../features/family', () => ({ FamilyDashboardPage: () => <h1>fake dashboard</h1> }));
-vi.mock('../features/health', () => ({ HealthSection: () => <p>fake health</p> }));
+vi.mock('../features/health', () => ({
+  HealthSection: () => <p>fake health</p>,
+  HealthPage: () => <h1>fake health data</h1>,
+  HealthTopicPage: () => <h1>fake health topic</h1>,
+}));
 vi.mock('../features/landing', () => ({ LandingPage: () => <h1>fake landing</h1> }));
 vi.mock('../features/auth', () => ({
   SignInPage: () => <h1>fake sign in</h1>,
   SignUpPage: () => <h1>fake sign up</h1>,
   ForgotPasswordPage: () => <h1>fake forgot password</h1>,
   ResetPasswordPage: () => <h1>fake reset password</h1>,
-  FamilyAccessPage: () => <h1>fake family access</h1>,
+  FamilyAccess: () => <p>fake family access</p>,
   LinkPatientPage: () => <h1>fake link patient</h1>,
 }));
 vi.mock('../features/medications', () => ({
@@ -103,7 +107,7 @@ describe('public pages', () => {
 });
 
 describe('role guard', () => {
-  it.each(['/patient', '/patient/family', '/family', '/family/medications', '/family/alerts'])(
+  it.each(['/patient', '/patient/health', '/family', '/family/medications', '/family/alerts'])(
     'sends a signed-out visitor from %s to sign-in',
     (route) => {
       renderApp({ route });
@@ -188,8 +192,8 @@ describe('patient layout', () => {
     expect(heading('Health Experts')).toBeInTheDocument();
     await actions.click(screen.getByRole('link', { name: 'My medicines' }));
     expect(heading('fake patient')).toBeInTheDocument();
-    await actions.click(screen.getByRole('link', { name: 'My family' }));
-    expect(heading('fake family access')).toBeInTheDocument();
+    await actions.click(screen.getByRole('link', { name: 'Health data' }));
+    expect(heading('fake health data')).toBeInTheDocument();
     await actions.click(screen.getByRole('link', { name: 'Settings' }));
     expect(heading('Settings')).toBeInTheDocument();
   });

@@ -83,13 +83,14 @@ export function Today({
         </Card>
       )}
       {current.length === 0 ? (
-        <Card title="No medicines added">
+        <Card title="No medicines added" className="flex flex-col items-center gap-2 text-center">
           <Button
-            className="self-start bg-green px-8 text-navy hover:bg-green/85"
+            className="bg-green px-10 text-navy hover:bg-green/85"
             onClick={() => onSetUp('add')}
           >
             Add
           </Button>
+          <p className="text-xs text-muted-foreground">Add your medication</p>
         </Card>
       ) : (
         <section aria-label="Your week" className="flex flex-col gap-3">

@@ -46,7 +46,7 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 ### Accounts and Family Linking
 
-People sign up as either a patient or a family member, because each role gets its own screens. A patient makes an invite code under "My family", and a family member enters it to see that patient. The code works once and expires after 30 minutes, so an old message with a code in it can't be used later.
+People sign up as either a patient or a family member, because each role gets its own screens. A patient makes an invite code under "Settings", and a family member enters it to see that patient. The code works once and expires after 30 minutes, so an old message with a code in it can't be used later.
 
 The database enforces the rules, so the website is not the only thing protecting records:
 
@@ -79,12 +79,12 @@ The family dashboard shows the family's own records first: today's doses, adhere
 
 All of that health data is invented by a seeded generator for one made-up person, and no wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
 
-On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser.
+On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser. "Health data" shows the same invented readings as the family dashboard, as ten topics.
 
 Two features are not connected yet:
 
 - **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
-- **Health experts:** four cartoon doctors the patient can talk to or type to. Replies are fixed guidance; no AI reads what is said, and nothing is saved or sent. Speech recognition is the browser's own, which may send audio to its maker.
+- **Health experts:** twelve cartoon doctors the patient can talk to or type to. Replies are fixed guidance; no AI reads what is said, and nothing is saved or sent. Speech recognition is the browser's own, which may send audio to its maker.
 
 ```ts
 const recent = average(recentList, rule.metric)!;

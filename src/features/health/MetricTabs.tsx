@@ -11,7 +11,7 @@ const GREEN = 'var(--chart-3)';
 const SKY = 'var(--chart-4)';
 const MINT = 'var(--chart-5)';
 
-const one = (metric: Metric): Series[] => [{ metric, color: BLUE }];
+const one = (metric: Metric): Series[] => [{ metric, color: GREEN }];
 
 const LIST = 'm-0 flex list-none flex-col divide-y p-0';
 
@@ -19,7 +19,7 @@ interface TabProps {
   now: Date;
 }
 
-function HourlyHeartRate({ now }: TabProps) {
+export function HourlyHeartRate({ now }: TabProps) {
   const readings = SAMPLE.hourlyHeartRate;
   const byRate = [...readings].sort((a, b) => a.bpm - b.bpm);
   const low = byRate[0]!;
@@ -46,7 +46,7 @@ function HourlyHeartRate({ now }: TabProps) {
   );
 }
 
-function Ecg({ now }: TabProps) {
+export function Ecg({ now }: TabProps) {
   return (
     <Panel title="ECG recordings">
       <ul className={LIST}>
@@ -64,7 +64,7 @@ function Ecg({ now }: TabProps) {
   );
 }
 
-function CardioFitness({ now }: TabProps) {
+export function CardioFitness({ now }: TabProps) {
   const readings = newestFirst(SAMPLE.cardioFitness);
   return (
     <Panel title="Cardio fitness (VO2 max)">

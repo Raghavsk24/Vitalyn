@@ -53,7 +53,7 @@ describe('a new patient and family member', () => {
     expect(await heading('Talk to Vitalyn')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/patient');
     expect(screen.getByRole('button', { name: 'Signed in as Ada' })).toBeInTheDocument();
-    await follow('My family');
+    await follow('Settings');
     expect(await screen.findByText('Nobody. No family member is linked.')).toBeInTheDocument();
     await click('Create invite code');
     const code = (await screen.findByTestId('invite-code')).textContent!;
@@ -73,7 +73,7 @@ describe('a new patient and family member', () => {
 
     await click('Sign out');
     await signIn('Ada');
-    await follow('My family');
+    await follow('Settings');
     expect(await screen.findByText('ben@example.test')).toBeInTheDocument();
     await click('Create invite code');
     await screen.findByTestId('invite-code');

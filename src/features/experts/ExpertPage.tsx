@@ -1,8 +1,8 @@
 import { Mic, Square } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { PATIENT_EXPERTS_PATH } from '@/app/paths';
-import { Button, Card, Page } from '@/components';
+import { BackButton, Button, Card, Page } from '@/components';
 import { Input } from '@/components/ui/input';
 import { useCurrentUser } from '@/data';
 import { cn } from '@/lib/utils';
@@ -40,9 +40,7 @@ function Conversation({ expert }: { expert: Expert }) {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center wrap-anywhere">
-      <Link className="inline-flex min-h-12 items-center self-start underline" to={PATIENT_EXPERTS_PATH}>
-        Back to all experts
-      </Link>
+      <BackButton to={PATIENT_EXPERTS_PATH} label="Back to all experts" />
       <div className={cn('doctor', voice.listening && 'doctor--listening')}>
         <Doctor expertId={expert.id} talking={voice.speaking} className="size-52" />
       </div>

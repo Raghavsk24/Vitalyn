@@ -1,4 +1,4 @@
-export { FamilyAccessPage } from './FamilyAccessPage';
+export { FamilyAccess } from './FamilyAccessPage';
 export { ForgotPasswordPage } from './ForgotPasswordPage';
 export { LinkPatientPage } from './LinkPatientPage';
 export { ResetPasswordPage } from './ResetPasswordPage';
