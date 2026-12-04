@@ -3,7 +3,6 @@ import { Button, Card, Page, StatusBadge } from '@/components';
 import { describeCorrection, formatDate, formatTime, useAppData, type User } from '@/data';
 import { TakenLate, UndoButton } from './Corrections';
 import { EmergencyAdvice } from './EmergencyAdvice';
-import { KeyHealth } from './KeyHealth';
 import { MedicineList } from './MedicineList';
 import { canRecordLate, canUndo, latestCheckInFor } from './records';
 import {
@@ -15,7 +14,6 @@ import {
 } from './schedule';
 import { NO_DOUBLE_DOSE, SLOT_NAMES } from './text';
 import { useScreenFocus } from './useScreenFocus';
-import { VoiceHero } from './VoiceHero';
 
 interface DueActions {
   onCheckIn: (group: DoseGroup) => void;
@@ -60,17 +58,13 @@ export function Today({
 
   return (
     <Page
-      title="My dashboard"
+      title="My medicines"
       description={`${greeting}${formatDate(schedule.date)}`}
       headingRef={heading}
     >
       {emergency && <EmergencyAdvice contacts={contacts} />}
-      {/* On a phone the medicine comes first, so it is on the first screen. */}
-      <div className="max-md:order-last">
-        <KeyHealth />
-      </div>
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-6">
           <h2 ref={medicines} tabIndex={-1} className="sr-only">
             My medicine today
           </h2>
@@ -105,6 +99,8 @@ export function Today({
               </p>
             </Card>
           )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
           {schedule.others.length > 0 && (
             <Card title={next ? 'Also today' : "Today's list"}>
               <ul className="divide-y">
@@ -115,14 +111,11 @@ export function Today({
             </Card>
           )}
           <Card title="A problem or your day">
-            <p>Write a note for your family. Notes are not watched in real time.</p>
+            <p>Write a note for your family.</p>
             <Button variant="secondary" onClick={onWriteNote}>
               Write a note
             </Button>
           </Card>
-        </div>
-        <div className="flex min-w-0 flex-col">
-          <VoiceHero />
         </div>
       </div>
     </Page>

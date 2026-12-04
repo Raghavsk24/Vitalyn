@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from 'react';
-import { StatusBadge } from '@/components';
 import {
   clockLabel,
   EVENT_LABELS,
@@ -9,22 +8,17 @@ import {
   type EventKind,
 } from './sample';
 
-export const SampleBadge = () => <StatusBadge tone="warning">Sample data</StatusBadge>;
-
-/** A titled block of sample data; every one carries the label. */
+/** A titled block of readings. */
 export function Panel({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
-      className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3"
+      className="flex min-w-0 flex-col gap-3 rounded-3xl border bg-card/90 p-6 shadow-soft"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 id={id} className="m-0 text-base font-semibold">
-          {title}
-        </h3>
-        <SampleBadge />
-      </div>
+      <h3 id={id} className="m-0 text-lg font-semibold">
+        {title}
+      </h3>
       {children}
     </section>
   );
@@ -34,15 +28,8 @@ export const Note = ({ children }: { children: ReactNode }) => (
   <p className="m-0 text-sm text-muted-foreground">{children}</p>
 );
 
-/** A highlighted statement that must be read before the data beside it. */
-export const Callout = ({ children }: { children: ReactNode }) => (
-  <p className="m-0 rounded-md border border-info-foreground/40 bg-info p-3 text-info-foreground">
-    {children}
-  </p>
-);
-
 export const Grid = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">{children}</div>
+  <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">{children}</div>
 );
 
 export const DISCLOSURE = 'min-h-10 cursor-pointer py-2 text-sm font-medium underline';

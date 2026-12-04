@@ -1,6 +1,6 @@
 /** The website around its accounts: public pages when signed out, the app when signed in. */
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Button, Page } from '@/components';
 import {
   AccountsContext,
@@ -12,7 +12,6 @@ import {
   type SessionStorageLike,
 } from '@/data';
 import { SignInPage } from '@/features/auth';
-import { ShellFrame } from './AppShell';
 import { LOGIN_PATH } from './paths';
 import { publicRoutes } from './publicRoutes';
 import { SHELL_MAIN, SHELL_WIDTH } from './shellClasses';
@@ -30,11 +29,6 @@ function SignedOut() {
     <BrowserRouter>
       <Routes>
         {publicRoutes({
-          shell: (
-            <ShellFrame>
-              <Outlet />
-            </ShellFrame>
-          ),
           login: <SignInPage />,
           children: (
             <>

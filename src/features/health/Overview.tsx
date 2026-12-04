@@ -8,19 +8,16 @@ import {
   RECENT_DAYS,
   type Metric,
 } from './metrics';
-import { DISCLOSURE, Note, Panel, SampleBadge } from './Panel';
+import { DISCLOSURE, Note, Panel } from './Panel';
 import { compareAll, describeChange, MIN_READINGS } from './rules';
 import { clockLabel, daysAgoText, EVENT_LABELS, newestFirst, relativeDay, SAMPLE } from './sample';
 
 function SummaryCard({ title, value, detail }: { title: string; value: string; detail: string }) {
   return (
-    <li className="flex min-w-0 flex-col gap-1 rounded-lg border bg-card p-3 break-words">
+    <li className="flex min-w-0 flex-col gap-1 rounded-3xl border bg-card/90 p-5 break-words shadow-soft">
       <h3 className="m-0 text-sm font-medium text-muted-foreground">{title}</h3>
       <span className="text-xl leading-tight font-bold">{value}</span>
       <span className="text-sm text-muted-foreground">{detail}</span>
-      <span className="mt-auto pt-1">
-        <SampleBadge />
-      </span>
     </li>
   );
 }
@@ -50,7 +47,7 @@ function SummaryCards({ now }: { now: Date }) {
   const fall = newestFirst(events.filter((event) => event.kind === 'fall'))[0];
   const talk = newestFirst(conversations)[0];
   return (
-    <ul aria-label="Summary" className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-4">
+    <ul aria-label="Summary" className="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-4">
       {latest('Resting heart rate', METRICS.resting)}
       <SummaryCard
         title="Last night asleep"
@@ -77,7 +74,7 @@ function SummaryCards({ now }: { now: Date }) {
       <SummaryCard
         title="Mood in last conversation"
         value={talk ? talk.insights.mood.label : 'No conversation'}
-        detail={talk ? `${relativeDay(talk.daysAgo, now)}. Voice agent preview.` : ''}
+        detail={talk ? `${relativeDay(talk.daysAgo, now)}.` : ''}
       />
     </ul>
   );
@@ -92,8 +89,7 @@ function NotableChanges({ now }: { now: Date }) {
     <Panel title="Notable changes">
       <Note>
         Simple arithmetic: the average of the last {RECENT_DAYS} days against the {earlierCount} days
-        before, plus every notification or fall from the last {RECENT_DAYS} days. This is not a
-        diagnosis or medical advice.
+        before, plus every notification or fall from the last {RECENT_DAYS} days.
       </Note>
       {met.length + events.length === 0 ? (
         <p className="m-0">No rule was met and there were no notifications or falls.</p>

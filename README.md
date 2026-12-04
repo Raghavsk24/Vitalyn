@@ -39,7 +39,7 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
                                        ▼
                                    AgentPhone
 
- data/generate.ts ──► health-sample.json ──► "Sample data" charts in the website
+ data/generate.ts ──► health-sample.json ──► health charts in the website
 ```
 
 ## How it Works
@@ -55,7 +55,7 @@ The database enforces the rules, so the website is not the only thing protecting
 - **Access:** row-level security hides a patient's records from anyone who is not linked to them.
 - **Removal:** the patient can remove a family member, which ends their access at once. What is already on that person's open page clears at its next reload.
 
-Anyone signed in can also delete their own account from the privacy page, and a patient's records are deleted with it.
+Anyone signed in can also delete their own account from the account menu, and a patient's records are deleted with it.
 
 ### Medications and Check-ins
 
@@ -77,12 +77,14 @@ No phone rings today. In local development without Supabase the website records 
 
 The family dashboard shows the family's own records first: today's doses, adherence over seven days, check-ins with the patient's notes, and alerts. Below them are heart, sleep, mobility, activity, and other readings of the kind an Apple Watch collects, plus insights from voice conversations.
 
-All of that health data is invented by a seeded generator for one made-up person, and every view of it is labelled "Sample data". No wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
+All of that health data is invented by a seeded generator for one made-up person, and no wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
 
-Two features on the patient side are placeholders:
+On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser.
 
-- **Voice agent:** marked "Coming soon", and the page never uses the microphone.
-- **Health experts:** four topics that answer with fixed sample guidance. No AI reads what is typed, and nothing is saved or sent.
+Two features are not connected yet:
+
+- **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
+- **Health experts:** four topics that answer with fixed guidance. No AI reads what is typed, and nothing is saved or sent.
 
 ```ts
 const recent = average(recentList, rule.metric)!;

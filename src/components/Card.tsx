@@ -6,10 +6,10 @@ export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 const TONE: Record<Tone, string> = {
   neutral: '',
-  info: 'border-info-foreground/40 bg-info',
-  success: 'border-success-soft-foreground/40 bg-success-soft',
-  warning: 'border-warning-foreground/40 bg-warning',
-  danger: 'border-2 border-destructive bg-danger',
+  info: 'border-green/60 bg-accent',
+  success: 'border-green/60 bg-success-soft',
+  warning: 'border-warning-foreground/20',
+  danger: 'border-destructive/30 bg-danger',
 };
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -24,7 +24,7 @@ export function Card({ title, tone = 'neutral', className, children, ...props }:
   return (
     <BaseCard
       asChild
-      className={cn('block min-w-0 p-4 [&>:last-child]:mb-0', TONE[tone], className)}
+      className={cn('block min-w-0 rounded-3xl bg-card/90 p-6 shadow-soft md:p-8 [&>:last-child]:mb-0', TONE[tone], className)}
     >
       <section aria-labelledby={title ? titleId : undefined} {...props}>
         {title && <h2 id={titleId}>{title}</h2>}

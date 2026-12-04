@@ -1,4 +1,4 @@
-import { Callout, DISCLOSURE, Grid, Note, Panel } from './Panel';
+import { DISCLOSURE, Grid, Panel } from './Panel';
 import { clockLabel, newestFirst, relativeDay, SAMPLE, type Conversation } from './sample';
 
 interface Dated {
@@ -47,11 +47,6 @@ export function Conversations({ now }: { now: Date }) {
     all.flatMap((item) => item.insights[key].map((text) => ({ text, when: when(item) })));
   return (
     <div className="flex flex-col gap-3">
-      <Callout>
-        <strong>Preview of a voice agent that does not exist yet.</strong> These conversations and
-        the notes drawn from them are invented. When it is built, it will record what the patient
-        says; it will not diagnose.
-      </Callout>
       <Grid>
         <Panel title="Concerns mentioned">
           <DatedList items={gather('concerns')} none="No concerns noted." />
@@ -60,7 +55,6 @@ export function Conversations({ now }: { now: Date }) {
           <DatedList items={gather('followUps')} none="No follow-ups noted." />
         </Panel>
       </Grid>
-      <Note>Mood is a 1 to 5 label given to invented words, not a measurement or an assessment.</Note>
       <Grid>
         {all.map((item) => (
           <Panel key={item.daysAgo} title={`${when(item)} at ${clockLabel(item.time, now)}`}>

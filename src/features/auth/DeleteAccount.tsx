@@ -2,21 +2,26 @@ import { useContext, useState } from 'react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { FamilyLinksContext } from '@/data';
+import { clearProfile } from '@/features/profile/profile';
 import { FormError, messageOf } from './fields';
 
-/** The delete button, for someone signed in; nothing for a visitor. */
-export function DeleteAccount() {
+export interface DeleteAccountDialogProps {
+  userId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+/** Asks before deleting the signed-in account. Nothing for a visitor. */
+export function DeleteAccountDialog({ userId, open, onOpenChange }: DeleteAccountDialogProps) {
   const links = useContext(FamilyLinksContext);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,6 +32,7 @@ export function DeleteAccount() {
     setError('');
     try {
       await links.deleteAccount();
+      await clearProfile(userId);
       toast.success('Your account was deleted.');
     } catch (failure) {
       setError(messageOf(failure));
@@ -35,34 +41,29 @@ export function DeleteAccount() {
   };
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <FormError>{error}</FormError>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button type="button" variant="destructive" className="min-h-12" disabled={busy}>
-            Delete my account
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This cannot be undone. A patient account takes its medicines, doses, check-ins and alerts
+            with it. A family account loses its link; the patient's records stay.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <FormError>{error}</FormError>
+        <AlertDialogFooter>
+          <AlertDialogCancel className="min-h-12">Keep my account</AlertDialogCancel>
+          <Button
+            type="button"
+            variant="destructive"
+            className="min-h-12"
+            disabled={busy}
+            onClick={() => void remove()}
+          >
+            Delete forever
           </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This cannot be undone. A patient account takes its medicines, doses, check-ins and
-              alerts with it. A family account loses its link; the patient's records stay.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="min-h-12">Keep my account</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              className="min-h-12"
-              onClick={() => void remove()}
-            >
-              Delete forever
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

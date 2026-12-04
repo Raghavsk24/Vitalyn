@@ -154,10 +154,6 @@ export function CheckInsCard({ now }: { now: Date }) {
           )}
         </>
       )}
-      <p className="text-sm text-muted-foreground">
-        Answers and notes are what the patient entered. Vitalyn does not assess them or give medical
-        advice.
-      </p>
     </Card>
   );
 }

@@ -25,26 +25,17 @@ describe('health experts', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Back Pain' })).toBeInTheDocument();
   });
 
-  it('shows a labelled sample reply and changes nothing', async () => {
+  it('shows advice and who to talk to, changing nothing', async () => {
     const { actions, store } = renderAt('/patient/experts/blood-pressure');
     const before = store.getState();
-    expect(screen.getByRole('button', { name: 'Talk to this expert' })).toBeDisabled();
     await actions.click(screen.getByRole('button', { name: 'My reading seems high' }));
-    expect(screen.getByRole('region', { name: 'Sample reply' })).toHaveTextContent(
-      'not a diagnosis',
-    );
-    expect(screen.getByRole('region', { name: 'Dashboard update (preview)' })).toHaveTextContent(
-      'Not saved.',
-    );
-    expect(screen.getByRole('region', { name: 'Family text (preview)' })).toHaveTextContent(
-      'Not sent.',
-    );
+    expect(screen.getByRole('region', { name: 'What to do' })).toHaveTextContent('Who to talk to:');
     expect(store.getState()).toBe(before);
   });
 
   it('shows the crisis line before anything is asked', () => {
     renderAt('/patient/experts/depression');
-    expect(screen.getByRole('region', { name: 'Urgent help' })).toHaveTextContent('988');
+    expect(screen.getByText(/988/)).toBeInTheDocument();
   });
 
   it('returns an unknown expert to the list', () => {

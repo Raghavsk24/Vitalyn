@@ -78,34 +78,23 @@ const GROUPS: [string, string[]][] = [
 ];
 
 describe('health section', () => {
-  it('says that everything is invented and nothing is connected', async () => {
-    await renderSection();
-    const section = screen.getByRole('region', { name: 'Health and conversations' });
-    expect(section).toHaveTextContent('Sample data');
-    expect(section).toHaveTextContent('Everything in this section is invented');
-    expect(section).toHaveTextContent('No watch, cuff or voice agent is connected.');
-  });
-
   it('opens on summary cards and notable changes, with the rules stated', async () => {
     await renderSection();
     const cards = within(screen.getByRole('list', { name: 'Summary' })).getAllByRole('listitem');
     expect(cards).toHaveLength(8);
-    for (const card of cards) expect(card).toHaveTextContent('Sample data');
     const changes = region('Notable changes');
-    expect(changes).toHaveTextContent('not a diagnosis or medical advice');
     expect(changes).toHaveTextContent('Time asleep was lower');
     expect(changes).toHaveTextContent('High heart rate notification, 3 days ago (Sat, Mar 7)');
     expect(changes).toHaveTextContent('listed when the averages differ by 45 minutes or more.');
   });
 
-  it.each(GROUPS)('shows every part of the %s group, each labelled', async (tab, titles) => {
+  it.each(GROUPS)('shows every part of the %s group', async (tab, titles) => {
     await renderSection(tab);
-    for (const title of titles) expect(region(title)).toHaveTextContent('Sample data');
+    for (const title of titles) expect(region(title)).toBeInTheDocument();
   });
 
   it('says that blood pressure comes from a cuff, not the watch', async () => {
     await renderSection('Blood pressure');
-    expect(panel()).toHaveTextContent('Apple Watch does not measure blood pressure.');
     expect(panel()).toHaveTextContent('separate blood pressure cuff recorded in Apple Health');
     expect(region('Hypertension notifications from the watch')).toHaveTextContent(
       'It is not a blood pressure reading.',
@@ -124,9 +113,8 @@ describe('health section', () => {
     expect(rows[1]).toHaveTextContent('Mon, Mar 9');
   });
 
-  it('presents conversations as a preview of an agent that does not exist', async () => {
+  it('shows conversations and what was drawn from them', async () => {
     await renderSection('Conversations');
-    expect(panel()).toHaveTextContent('Preview of a voice agent that does not exist yet.');
     const newest = region('Yesterday at 8:08 AM');
     for (const term of ['Mood', 'Sleep', 'Appetite', 'Pain', 'Concerns', 'Follow-ups']) {
       expect(newest).toHaveTextContent(term);

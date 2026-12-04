@@ -11,8 +11,6 @@ import {
   SleepTab,
 } from './MetricTabs';
 import { Overview } from './Overview';
-import { SampleBadge } from './Panel';
-import { SAMPLE } from './sample';
 
 const TABS = [
   { value: 'overview', label: 'Overview', Content: Overview },
@@ -26,33 +24,21 @@ const TABS = [
   { value: 'conversations', label: 'Conversations', Content: Conversations },
 ];
 
-/**
- * Wearable data and conversation insights, shown below the family dashboard.
- * All of it is invented, so it reads nothing from the data store.
- */
+/** Wearable data and conversation insights, shown below the family dashboard. */
 export function HealthSection() {
   const now = useNow(60_000);
-  const { person, days } = SAMPLE;
   return (
     <section
       id="health"
       aria-labelledby="health-title"
-      className="mt-6 flex min-w-0 scroll-mt-2 flex-col gap-3 border-t-2 border-dashed pt-4"
+      className="mt-12 flex min-w-0 flex-col gap-6"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="health-title" className="m-0">
-          Health and conversations
-        </h2>
-        <SampleBadge />
-      </div>
-      <p className="m-0 rounded-md border border-warning-foreground/40 bg-warning p-3 text-warning-foreground">
-        Everything in this section is invented to show what the dashboard could hold. It describes a
-        made-up person ({person.name}, {person.age}), not anyone using Vitalyn. No watch, cuff or
-        voice agent is connected. The {days} days of sample data are dated to end yesterday.
-      </p>
+      <h2 id="health-title" className="m-0">
+        Health and conversations
+      </h2>
       <Tabs defaultValue="overview" className="min-w-0 gap-3">
         <TabsList
-          aria-label="Sample data groups"
+          aria-label="Health data groups"
           className="grid w-full grid-cols-2 gap-1 group-data-[orientation=horizontal]/tabs:h-auto sm:flex sm:flex-wrap sm:justify-start"
         >
           {TABS.map((tab) => (

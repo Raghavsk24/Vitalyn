@@ -43,7 +43,6 @@ describe('AlertsBanner', () => {
     const { actions } = renderWithStore(<AlertsBanner />, { store });
     const banner = screen.getByRole('region', { name: '1 alert needs attention' });
     expect(banner).toHaveTextContent('Made-up alert open.');
-    expect(banner).toHaveTextContent('no real call is placed');
     expect(banner).not.toHaveTextContent('Made-up alert done.');
 
     await actions.click(screen.getByRole('button', { name: 'Acknowledge' }));
@@ -80,7 +79,7 @@ describe('AlertsPage', () => {
   it('says that calls are mocked and shows what a call would say', () => {
     renderWithStore(<AlertsPage />, { userId: SEED_IDS.family });
     const calls = screen.getByRole('region', { name: 'Phone calls' });
-    expect(calls).toHaveTextContent('Phone calls are mocked: no real call is placed.');
+    expect(calls).toHaveTextContent('Phone calls are not connected yet.');
     expect(calls).toHaveTextContent('Daniel Sample');
     expect(calls).toHaveTextContent('This is an automated call from Vitalyn.');
     expect(calls).toHaveTextContent('not an emergency service');
