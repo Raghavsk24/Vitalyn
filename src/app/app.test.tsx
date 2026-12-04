@@ -179,9 +179,13 @@ describe('feature runtimes', () => {
 });
 
 describe('patient layout', () => {
-  it('moves between medicine and family', async () => {
+  it('moves between the dashboard, health experts and family', async () => {
     const { actions } = renderApp({ userId: SEED_IDS.patient, route: '/patient' });
     expect(screen.queryByRole('link', { name: 'Invite family' })).not.toBeInTheDocument();
+    await actions.click(screen.getByRole('link', { name: 'Health Experts' }));
+    expect(heading('Health Experts')).toBeInTheDocument();
+    await actions.click(screen.getByRole('link', { name: 'Dashboard' }));
+    expect(heading('fake patient')).toBeInTheDocument();
     await actions.click(screen.getByRole('link', { name: 'My family' }));
     expect(path()).toBe('/patient/family');
     expect(heading('fake family access')).toBeInTheDocument();

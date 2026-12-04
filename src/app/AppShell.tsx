@@ -3,6 +3,7 @@ import { Link, Outlet, useNavigate } from 'react-router';
 import { Button } from '@/components';
 import { useSession } from '@/data';
 import { HOME_PATH, LOGIN_PATH, PRIVACY_PATH } from './paths';
+import { PatientShell } from './PatientShell';
 import { SafetyNotice } from './SafetyNotice';
 import { SHELL_MAIN, SHELL_WIDTH } from './shellClasses';
 
@@ -53,6 +54,7 @@ export function ShellFrame({ homePath = '/', actions, footer, children }: ShellF
 export function AppShell() {
   const { user, signOut } = useSession();
   const navigate = useNavigate();
+  if (user?.role === 'patient') return <PatientShell user={user} onSignOut={signOut} />;
   return (
     <ShellFrame
       homePath={user ? HOME_PATH[user.role] : '/'}
