@@ -20,6 +20,12 @@ export interface DataStore {
    * recipe throws, nothing is saved. Do not call `update` inside a recipe.
    */
   update(recipe: (draft: AppData) => void): void;
+  /**
+   * Only for stores that send changes on after `update` returns. Resolves once
+   * the server has accepted what the latest `update` wrote, and rejects when it
+   * did not. Call it straight after that `update`.
+   */
+  confirm?(): Promise<void>;
 }
 
 export const STORAGE_KEY = 'vitalyn.appData';

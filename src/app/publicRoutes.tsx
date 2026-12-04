@@ -1,6 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Navigate, Route } from 'react-router';
-import { PrivacyPage, SignUpPage } from '@/features/auth';
+import {
+  ForgotPasswordPage,
+  PrivacyPage,
+  ResetPasswordPage,
+  SignUpPage,
+} from '@/features/auth';
 import { LandingPage } from '@/features/landing';
 import { AuthLayout } from './AuthLayout';
 
@@ -31,6 +36,8 @@ export function publicRoutes({
       <Route element={<AuthLayout />}>
         <Route path="login" element={login} />
         <Route path="signup" element={signup} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
       </Route>
       <Route element={shell}>
         <Route path="privacy" element={<PrivacyPage />} />

@@ -1,9 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AccountsApp } from '../AccountsApp';
 import { DatabaseApp } from './DatabaseApp';
+
+// The signed-in screens load on demand; loading them first keeps slow runs from timing out.
+beforeAll(() => import('../App'));
 
 function signedOutClient(auth: object = {}) {
   return {

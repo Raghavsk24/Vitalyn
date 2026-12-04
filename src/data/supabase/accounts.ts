@@ -10,6 +10,9 @@ import {
 import { createSupabaseRemote } from './remote';
 import { createRemoteStore, type RemoteStore } from './store';
 
+/** Where the link in the password email leads. It must be an allowed redirect URL. */
+const resetUrl = () => `${window.location.origin}/reset-password`;
+
 /** Where the link in the confirmation email leads. It must be an allowed redirect URL. */
 const confirmationUrl = () => `${window.location.origin}/login`;
 
@@ -60,6 +63,23 @@ export function createSupabaseAccounts(client: SupabaseClient): Accounts {
         options: { emailRedirectTo: confirmationUrl() },
       });
       if (error) throw new AccountError(error.message);
+    },
+
+    passwordReset: {
+      async request(email) {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: resetUrl(),
+        });
+        if (!error) return;
+        // Not the server's words, which could differ between addresses.
+        console.warn('Could not send a password email.', error);
+        throw new AccountError('The email could not be sent. Try again in a few minutes.');
+      },
+
+      async setPassword(password) {
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw new AccountError(error.message);
+      },
     },
   };
 }
@@ -119,6 +139,17 @@ export function createSupabaseFamilyLinks(
       const outcome = await call<RedeemOutcome>('redeem_invite_code', { p_code: code });
       if (outcome === 'linked' || outcome === 'already_linked') await reload();
       return outcome;
+    },
+
+    async setPhone(phone) {
+      await call('set_my_phone', { p_phone: phone ?? '' });
+      await reload();
+    },
+
+    async deleteAccount() {
+      await call('delete_my_account');
+      // The account is gone; this only forgets the token in this browser.
+      await client.auth.signOut({ scope: 'local' });
     },
   };
 }

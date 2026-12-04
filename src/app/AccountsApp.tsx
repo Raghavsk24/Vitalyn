@@ -1,5 +1,5 @@
 /** The website around its accounts: public pages when signed out, the app when signed in. */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { Button, Page } from '@/components';
 import {
@@ -12,11 +12,13 @@ import {
   type SessionStorageLike,
 } from '@/data';
 import { SignInPage } from '@/features/auth';
-import { App } from './App';
 import { ShellFrame } from './AppShell';
 import { LOGIN_PATH } from './paths';
 import { publicRoutes } from './publicRoutes';
 import { SHELL_MAIN, SHELL_WIDTH } from './shellClasses';
+
+/** The signed-in screens, downloaded only once someone signs in. */
+const App = lazy(() => import('./App').then((module) => ({ default: module.App })));
 
 /**
  * The website for a signed-out visitor. There is no data store, so nothing here
@@ -108,7 +110,9 @@ function SignedIn({ backend, userId }: { backend: AccountBackend; userId: string
           </div>
         </div>
       )}
-      <App store={session.store} sessionStorage={sessionFor(backend.accounts, userId)} />
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        <App store={session.store} sessionStorage={sessionFor(backend.accounts, userId)} />
+      </Suspense>
     </FamilyLinksContext.Provider>
   );
 }

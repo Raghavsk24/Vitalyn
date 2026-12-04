@@ -1,7 +1,10 @@
+// The signed-in screens load on demand; loading them first keeps slow runs from timing out.
+beforeAll(() => import('./App'));
+
 /** Whole journeys on the development accounts, with the real screens. */
 import { render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createLocalBackend } from '@/data/local/backend';
 import { AccountsApp } from './AccountsApp';
 

@@ -8,9 +8,10 @@
  * - nothing for an alert that was already acknowledged.
  */
 import type { Alert, AppData, IsoDateTime } from '../../data';
-import type { CallResult } from './caller';
+import { findRecipient, type CallResult } from './caller';
 
 const MINUTE = 60_000;
+export const NO_NUMBER = 'No linked family member has added a phone number.';
 
 export interface CallClaim {
   alertId: string;
@@ -56,7 +57,14 @@ export function claimCalls(draft: AppData, now: Date): CallClaim[] {
   const claims: CallClaim[] = [];
   const at = now.toISOString();
 
+  const reachable = findRecipient(draft.users) !== null;
+
   for (const alert of waiting) {
+    // Nobody to dial is not a failed call, and does not start a cooldown.
+    if (!reachable) {
+      alert.call = { status: 'cooldown', at, detail: NO_NUMBER };
+      continue;
+    }
     const last = lastCallAt(draft.alerts, alert);
     const coolingDown =
       cooldownMinutes > 0 && last !== undefined && now.getTime() - last < cooldownMinutes * MINUTE;

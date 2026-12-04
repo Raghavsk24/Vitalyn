@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import { FORGOT_PASSWORD_PATH } from '@/app/paths';
 import { Button } from '@/components/ui/button';
 import { AccountError, useAccounts, type Accounts } from '@/data';
 import { AuthCard } from './AuthCard';
-import { FormError, messageOf, TextField, WIDE_BUTTON } from './fields';
+import { FormError, messageOf, TEXT_LINK, TextField, WIDE_BUTTON } from './fields';
 import { NotSetUp } from './NotSetUp';
 import { ResendConfirmation } from './ResendConfirmation';
 
@@ -54,6 +56,9 @@ function SignInForm({ accounts }: { accounts: Accounts }) {
           autoComplete="current-password"
           required
         />
+        <Link to={FORGOT_PASSWORD_PATH} className={`${TEXT_LINK} -my-2 self-end`}>
+          Forgot password?
+        </Link>
         <FormError>{error}</FormError>
         <Button type="submit" variant="success" className={WIDE_BUTTON} disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in with Email'}

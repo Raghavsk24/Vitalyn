@@ -65,10 +65,13 @@ export function Today({
       headingRef={heading}
     >
       {emergency && <EmergencyAdvice contacts={contacts} />}
-      <KeyHealth />
+      {/* On a phone the medicine comes first, so it is on the first screen. */}
+      <div className="max-md:order-last">
+        <KeyHealth />
+      </div>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <h2 ref={medicines} tabIndex={-1} className="visually-hidden">
+          <h2 ref={medicines} tabIndex={-1} className="sr-only">
             My medicine today
           </h2>
           {next ? (

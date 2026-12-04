@@ -64,7 +64,7 @@ export function AdherenceCard({ now }: { now: Date }) {
         </p>
       )}
       <div className="overflow-x-auto">
-        <table className="mb-3 text-sm [&_td]:px-1! [&_th]:px-1!">
+        <table className="mb-3 w-full border-collapse text-sm [&_td]:px-1 [&_th]:px-1 [&_td]:border-b [&_th]:border-b [&_td]:py-1.5 [&_th]:py-1.5 [&_td]:text-left [&_th]:text-left [&_td]:align-top [&_th]:align-top">
           <caption className="sr-only">Doses by day, today first</caption>
           <thead>
             <tr>
