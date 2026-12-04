@@ -1,3 +1,4 @@
+import { Textarea } from '@/components/ui/textarea';
 import { Mic } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
@@ -61,9 +62,10 @@ function Conversation({ expert }: { expert: Expert }) {
           ))}
         </div>
         <form onSubmit={submit} className="flex flex-col gap-2">
-          <label className="field">
+          <label className="flex flex-col gap-1 font-semibold">
             Or type it
-            <textarea
+            <Textarea
+              className="font-normal"
               rows={3}
               maxLength={500}
               value={problem}
