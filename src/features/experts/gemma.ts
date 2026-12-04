@@ -1,0 +1,54 @@
+/** Replies from Gemma, fetched through our server function; see `supabase/functions/expert-reply`. */
+import type { ExpertMessage } from '../../../supabase/functions/expert-reply/handler';
+
+export type { ExpertMessage };
+
+export interface ExpertRequest {
+  expert: string;
+  messages: ExpertMessage[];
+}
+
+type Transport = (request: ExpertRequest) => Promise<unknown>;
+
+/** The local development server answers this address itself. */
+const localServer: Transport = async (request) => {
+  const response = await fetch('/api/expert-reply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) throw new Error(`Expert reply failed: ${response.status}`);
+  return response.json();
+};
+
+let transport = localServer;
+
+/** A server-backed website sends the request its own way. */
+export function setExpertTransport(next: Transport) {
+  transport = next;
+}
+
+/** Off unless the website was built with `VITE_EXPERT_AI=true`. */
+export const gemmaEnabled = () => import.meta.env.VITE_EXPERT_AI === 'true';
+
+/** The last turns of the talk, which is all the server accepts. */
+const recent = (messages: ExpertMessage[]) => {
+  const kept = messages.slice(-11);
+  return kept.slice(kept.findIndex((message) => message.from === 'patient'));
+};
+
+export async function askGemma({ expert, messages }: ExpertRequest): Promise<string> {
+  const data = (await transport({ expert, messages: recent(messages) })) as { text?: unknown };
+  if (typeof data?.text !== 'string' || !data.text) throw new Error('Expert reply was empty.');
+  return data.text;
+}
+
+export type Consent = 'yes' | 'no' | null;
+
+const consentKey = (userId: string) => `vitalyn.expert-ai.${userId}`;
+
+export const readConsent = (userId: string) =>
+  window.localStorage.getItem(consentKey(userId)) as Consent;
+
+export const saveConsent = (userId: string, consent: 'yes' | 'no') =>
+  window.localStorage.setItem(consentKey(userId), consent);

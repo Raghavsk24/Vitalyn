@@ -77,6 +77,43 @@ describe('health experts', () => {
     expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
   });
 
+  it('asks first, then shows what Gemma answers', async () => {
+    vi.stubEnv('VITE_EXPERT_AI', 'true');
+    const send = vi.fn(async () => Response.json({ text: 'That sounds sore. Since when?' }));
+    vi.stubGlobal('fetch', send);
+    const { actions } = renderAt('/patient/experts/back-pain');
+
+    await actions.click(screen.getByRole('button', { name: 'My lower back aches' }));
+    expect(send).not.toHaveBeenCalled();
+    await actions.click(screen.getByRole('button', { name: 'Use Gemma' }));
+
+    expect(await screen.findByText('That sounds sore. Since when?')).toBeInTheDocument();
+    expect(send).toHaveBeenCalledOnce();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends nothing when Gemma is declined, and falls back when it fails', async () => {
+    vi.stubEnv('VITE_EXPERT_AI', 'true');
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const send = vi.fn(async () => new Response(null, { status: 502 }));
+    vi.stubGlobal('fetch', send);
+    const declined = renderAt('/patient/experts/back-pain');
+    await declined.actions.click(screen.getByRole('button', { name: 'My lower back aches' }));
+    await declined.actions.click(screen.getByRole('button', { name: 'Keep basic replies' }));
+    expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
+    expect(send).not.toHaveBeenCalled();
+    declined.unmount();
+
+    window.localStorage.clear();
+    const failing = renderAt('/patient/experts/back-pain');
+    await failing.actions.click(screen.getByRole('button', { name: 'My lower back aches' }));
+    await failing.actions.click(screen.getByRole('button', { name: 'Use Gemma' }));
+    expect(await screen.findByText(/Gemma could not be reached/)).toBeInTheDocument();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
   it('returns an unknown expert to the list', () => {
     renderAt('/patient/experts/nobody');
     expect(screen.getByRole('heading', { level: 1, name: 'Health Experts' })).toBeInTheDocument();
