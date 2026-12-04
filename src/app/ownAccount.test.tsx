@@ -1,7 +1,10 @@
+// The signed-in screens load on demand; loading them first keeps slow runs from timing out.
+beforeAll(() => import('./App'));
+
 /** Phone numbers, account deletion and password reset, through the whole website. */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AccountBackend, Accounts, SignUpDetails } from '@/data';
 import { createLocalBackend, DEV_DIRECTORY_KEY } from '@/data/local/backend';
 import { AccountsApp } from './AccountsApp';
