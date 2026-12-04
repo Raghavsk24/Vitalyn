@@ -123,21 +123,6 @@ describe('today', () => {
     expect(within(table).getAllByText('OPEN')).toHaveLength(1);
   });
 
-  it('centers a voice agent placeholder that cannot be started', () => {
-    setUp();
-    const voice = screen.getByRole('region', { name: 'Talk to Vitalyn' });
-    expect(voice).toHaveTextContent('Coming soon');
-    expect(voice).toHaveTextContent('does not use the microphone');
-    expect(within(voice).getByRole('button', { name: 'Start talking' })).toBeDisabled();
-  });
-
-  it('shows key health data labelled as sample data', () => {
-    setUp();
-    const health = screen.getByRole('region', { name: 'Key health data' });
-    expect(health).toHaveTextContent('Sample data');
-    expect(within(health).getAllByRole('listitem')).toHaveLength(5);
-  });
-
   it('has a useful empty state before any medicine is added', () => {
     setUp({
       mutate: (draft) => {
@@ -573,7 +558,7 @@ describe('one main action', () => {
 describe('coming back to today', () => {
   it('does not take focus on first load', () => {
     setUp();
-    expect(heading('My dashboard')).not.toHaveFocus();
+    expect(heading('My medicines')).not.toHaveFocus();
   });
 
   it.each([
@@ -582,7 +567,7 @@ describe('coming back to today', () => {
   ])('focuses the heading after "%s"', async (_label, buttons) => {
     const view = setUp();
     for (const name of buttons) await press(view, name);
-    expect(heading('My dashboard')).toHaveFocus();
+    expect(heading('My medicines')).toHaveFocus();
   });
 });
 
@@ -593,7 +578,6 @@ describe('writing a note', () => {
     const view = setUp();
     await press(view, 'Write a note');
     expect(heading('Write a note')).toHaveFocus();
-    expect(screen.getByText(/not watched in real time/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911');
     expect(screen.getByRole('link', { name: 'Call Daniel Sample (family)' })).toBeInTheDocument();
     expect(noteBox()).toHaveAttribute('maxlength', String(CHECK_IN_NOTE_MAX));

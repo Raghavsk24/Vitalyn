@@ -48,10 +48,12 @@ describe('a new patient and family member', () => {
     render(<AccountsApp backend={createLocalBackend()} />);
 
     await signUp('Ada', 'patient');
-    expect(await heading('My dashboard')).toBeInTheDocument();
+    expect(await heading('What should we call you?')).toBeInTheDocument();
+    await click('Skip setup');
+    expect(await heading('Talk to Vitalyn')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/patient');
-    expect(screen.getByRole('group', { name: 'Signed in as Ada' })).toBeInTheDocument();
-    await follow('Invite family');
+    expect(screen.getByRole('button', { name: 'Signed in as Ada' })).toBeInTheDocument();
+    await follow('My family');
     expect(await screen.findByText('Nobody. No family member is linked.')).toBeInTheDocument();
     await click('Create invite code');
     const code = (await screen.findByTestId('invite-code')).textContent!;
@@ -117,7 +119,7 @@ describe('the sign-up form', () => {
     });
     window.history.replaceState(null, '', path);
     render(<AccountsApp backend={backend} />);
-    expect(await heading('My dashboard')).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/patient');
+    expect(await heading('What should we call you?')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/patient/welcome');
   });
 });

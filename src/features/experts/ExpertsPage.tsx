@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { PATIENT_EXPERTS_PATH } from '@/app/paths';
-import { Page, StatusBadge } from '@/components';
+import { Page } from '@/components';
 import { ExpertAvatar } from './ExpertAvatar';
 import { EXPERTS } from './experts';
 
@@ -10,22 +10,19 @@ export function ExpertsPage() {
   return (
     <Page
       title="Health Experts"
-      description="Choose a topic. Experts offer general guidance and who to see. They do not diagnose."
+      description="Choose a topic to talk through."
     >
-      <p className="m-0">
-        <StatusBadge tone="info">Preview: the AI is not connected yet</StatusBadge>
-      </p>
-      <ul aria-label="Experts" className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
+      <ul aria-label="Experts" className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2">
         {EXPERTS.map((expert) => (
           <li key={expert.id}>
             <Link
               to={`${PATIENT_EXPERTS_PATH}/${expert.id}`}
-              className="flex h-full flex-col gap-3 rounded-xl border bg-card p-4 text-sm transition-colors hover:bg-muted"
+              className="flex h-full flex-col gap-5 rounded-3xl border bg-card/90 p-7 shadow-soft transition-transform hover:-translate-y-1 hover:border-green"
             >
               <span className="flex items-center gap-3">
                 <ExpertAvatar expert={expert} />
                 <span className="flex min-w-0 flex-col">
-                  <strong className="text-base leading-tight">{expert.name}</strong>
+                  <strong className="text-xl leading-tight">{expert.name}</strong>
                   <span className="text-sm text-muted-foreground">{expert.focus}</span>
                 </span>
               </span>

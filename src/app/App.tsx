@@ -4,6 +4,9 @@ import { AlertsPage, AlertsRuntime } from '@/features/alerts';
 import { FamilyAccessPage, SignInPage, SignUpPage } from '@/features/auth';
 import { ExpertPage, ExpertsPage } from '@/features/experts';
 import { MedicationsPage, MedicationsRuntime } from '@/features/medications';
+import { PatientPage } from '@/features/patient';
+import { OnboardingPage } from '@/features/profile/OnboardingPage';
+import { SettingsPage } from '@/features/profile/SettingsPage';
 import { AppShell } from './AppShell';
 import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
 import { PatientHomeRoute } from './PatientLayout';
@@ -30,7 +33,6 @@ export function AppRoutes() {
       <Runtimes />
       <Routes>
         {publicRoutes({
-          shell: <AppShell />,
           login: (
             <SignedOutOnly>
               <SignInPage />
@@ -43,19 +45,27 @@ export function AppRoutes() {
           ),
           children: (
             <>
+              {/* The welcome questions fill the screen, without the app frame. */}
               <Route element={<RequireRole role="patient" />}>
-                <Route path="patient">
-                  <Route index element={<PatientHomeRoute />} />
-                  <Route path="family" element={<FamilyAccessPage />} />
-                  <Route path="experts" element={<ExpertsPage />} />
-                  <Route path="experts/:expertId" element={<ExpertPage />} />
-                </Route>
+                <Route path="patient/welcome" element={<OnboardingPage />} />
               </Route>
-              <Route element={<RequireRole role="family" />}>
-                <Route path="family" element={<FamilyLayout />}>
-                  <Route index element={<FamilyDashboardRoute />} />
-                  <Route path="medications" element={<MedicationsPage />} />
-                  <Route path="alerts" element={<AlertsPage />} />
+              <Route element={<AppShell />}>
+                <Route element={<RequireRole role="patient" />}>
+                  <Route path="patient">
+                    <Route index element={<PatientHomeRoute />} />
+                    <Route path="medicines" element={<PatientPage />} />
+                    <Route path="family" element={<FamilyAccessPage />} />
+                    <Route path="experts" element={<ExpertsPage />} />
+                    <Route path="experts/:expertId" element={<ExpertPage />} />
+                    <Route path="settings" element={<SettingsPage />} />
+                  </Route>
+                </Route>
+                <Route element={<RequireRole role="family" />}>
+                  <Route path="family" element={<FamilyLayout />}>
+                    <Route index element={<FamilyDashboardRoute />} />
+                    <Route path="medications" element={<MedicationsPage />} />
+                    <Route path="alerts" element={<AlertsPage />} />
+                  </Route>
                 </Route>
               </Route>
             </>

@@ -188,10 +188,6 @@ export function Demo() {
           </p>
         </Screen>
       </div>
-      <p className="max-w-2xl text-muted-foreground">
-        Vitalyn is an early product, not a medical device. It cannot confirm that pills were
-        swallowed or contact emergency services. The voice agent and phone calls are coming soon.
-      </p>
     </Section>
   );
 }

@@ -28,7 +28,7 @@ function DailyTable({ title, series, now }: { title: string; series: Series[]; n
     // Focusable, so the keyboard can scroll it.
     <div className="max-h-64 overflow-auto" tabIndex={0} role="group" aria-label={`${title} table`}>
       <table className="w-full border-collapse text-sm [&_td]:px-2 [&_th]:px-2 [&_td]:border-b [&_th]:border-b [&_td]:py-1.5 [&_th]:py-1.5 [&_td]:text-left [&_th]:text-left [&_td]:align-top [&_th]:align-top">
-        <caption className="sr-only">{title} by day, newest first (sample data)</caption>
+        <caption className="sr-only">{title} by day, newest first</caption>
         <thead>
           <tr>
             <th scope="col">Day</th>

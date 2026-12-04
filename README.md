@@ -39,7 +39,7 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
                                        ▼
                                    AgentPhone
 
- synthetic-data/generate.ts ──► health-sample.json ──► "Sample data" charts in the website
+ synthetic-data/generate.ts ──► health-sample.json ──► health charts in the website
 ```
 
 ## Repository Layout
@@ -64,7 +64,7 @@ Vitalyn/
 │   │   └── supabase/                         <- Supabase accounts, store, and live updates
 │   ├── features/                             <- One folder for each product feature
 │   │   ├── alerts/                           <- Alert rules, call policy, mock caller
-│   │   ├── auth/                             <- Sign up, family linking, privacy page
+│   │   ├── auth/                             <- Sign up and family linking
 │   │   ├── experts/                          <- Health expert cards with fixed replies
 │   │   ├── family/                           <- Today, adherence, and check-in cards
 │   │   ├── health/                           <- Sample health data charts and rules
@@ -73,7 +73,9 @@ Vitalyn/
 │   │   │   ├── illustrations/                <- Drawn people, logo, and color palette
 │   │   │   └── sections/                     <- Header, hero, story, and footer sections
 │   │   ├── medications/                      <- Weekly schedule and medication management screens
-│   │   └── patient/                          <- Dose guide, check-in, and notes screens
+│   │   ├── patient/                          <- Dose guide, check-in, and notes screens
+│   │   ├── profile/                          <- First-time setup, settings, and documents
+│   │   └── voice/                            <- Voice agent dashboard
 │   └── lib/                                  <- Small shared helper functions
 ├── supabase/                                 <- Database schema, server function, and tests
 │   ├── functions/                            <- Server functions that run on Supabase
@@ -100,7 +102,7 @@ The database enforces the rules, so the website is not the only thing protecting
 - **Access:** row-level security hides a patient's records from anyone who is not linked to them.
 - **Removal:** the patient can remove a family member, which ends their access at once. What is already on that person's open page clears at its next reload.
 
-Anyone signed in can also delete their own account from the privacy page, and a patient's records are deleted with it.
+Anyone signed in can also delete their own account from the account menu, and a patient's records are deleted with it.
 
 ### Medications and Check-ins
 
@@ -122,12 +124,14 @@ No phone rings today. In local development without Supabase the website records 
 
 The family dashboard shows the family's own records first: today's doses, adherence over seven days, check-ins with the patient's notes, and alerts. Below them are heart, sleep, mobility, activity, and other readings of the kind an Apple Watch collects, plus insights from voice conversations.
 
-All of that health data is invented by a seeded generator for one made-up person, and every view of it is labelled "Sample data". No wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
+All of that health data is invented by a seeded generator for one made-up person, and no wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
 
-Two features on the patient side are placeholders:
+On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser.
 
-- **Voice agent:** marked "Coming soon", and the page never uses the microphone.
-- **Health experts:** four topics that answer with fixed sample guidance. No AI reads what is typed, and nothing is saved or sent.
+Two features are not connected yet:
+
+- **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
+- **Health experts:** four topics that answer with fixed guidance. No AI reads what is typed, and nothing is saved or sent.
 
 ```ts
 const recent = average(recentList, rule.metric)!;

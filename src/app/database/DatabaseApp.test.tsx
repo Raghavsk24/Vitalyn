@@ -49,7 +49,6 @@ describe('signed out on Supabase', () => {
   it.each([
     ['/', 'Vitalyn'],
     ['/signup', 'Sign up for Vitalyn'],
-    ['/privacy', 'Privacy'],
   ])('shows the public page %s', async (path, title) => {
     renderAt(path);
     expect(await heading(title)).toBeInTheDocument();
@@ -133,7 +132,6 @@ describe('without Supabase settings in a production build', () => {
 
   it.each([
     ['/', 'Vitalyn'],
-    ['/privacy', 'Privacy'],
   ])('still shows %s', async (path, title) => {
     renderUnset(path);
     expect(await heading(title)).toBeInTheDocument();

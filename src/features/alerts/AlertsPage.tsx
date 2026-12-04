@@ -17,18 +17,17 @@ function CallCard() {
   const recipient = findRecipient(users);
   if (remote) {
     return (
-      <Card title="Phone calls" tone="info">
+      <Card title="Phone calls">
         <p>
-          <strong>Phone calls are not connected: nobody is called.</strong> Check this page for new
-          alerts. Vitalyn cannot contact emergency services.
+          Phone calls are not connected yet. New alerts appear on this page.
         </p>
       </Card>
     );
   }
   return (
-    <Card title="Phone calls" tone="info">
+    <Card title="Phone calls">
       <p>
-        <strong>Phone calls are mocked: no real call is placed.</strong>
+        Phone calls are not connected yet.
       </p>
       <p>
         {recipient
@@ -40,8 +39,7 @@ function CallCard() {
       </blockquote>
       <p className="text-sm">
         Each alert gets at most one call, with at least {settings.callCooldownMinutes} minutes
-        between calls. A red flag only waits for an earlier red-flag call. Vitalyn cannot contact
-        emergency services.
+        between calls. A red flag only waits for an earlier red-flag call.
       </p>
     </Card>
   );

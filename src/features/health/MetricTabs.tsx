@@ -1,6 +1,6 @@
 /** One tab for each group of readings in section 5.4 of the specification. */
 import { METRICS, type Metric } from './metrics';
-import { Callout, DISCLOSURE, Events, Grid, Note, Panel } from './Panel';
+import { DISCLOSURE, Events, Grid, Note, Panel } from './Panel';
 import { clockLabel, daysAgoText, newestFirst, relativeDay, SAMPLE } from './sample';
 import { Trend, type Series } from './Trend';
 
@@ -59,7 +59,7 @@ function Ecg({ now }: TabProps) {
           </li>
         ))}
       </ul>
-      <Note>Results as a watch would word them. Vitalyn does not read or interpret ECGs.</Note>
+      <Note>Results as the watch words them.</Note>
     </Panel>
   );
 }
@@ -118,11 +118,7 @@ export function BloodPressureTab({ now }: TabProps) {
   const reading = latest?.bloodPressure;
   return (
     <div className="flex flex-col gap-3">
-      <Callout>
-        <strong>Apple Watch does not measure blood pressure.</strong> The readings here stand for a
-        separate blood pressure cuff recorded in Apple Health. The watch can only notify of possible
-        hypertension, which is listed separately.
-      </Callout>
+      <Note>Readings come from a separate blood pressure cuff recorded in Apple Health.</Note>
       <Grid>
         <Panel title="Latest cuff reading">
           {latest && reading ? (
@@ -212,7 +208,6 @@ export function MobilityTab({ now }: TabProps) {
     <div className="flex flex-col gap-3">
       <Panel title="Falls">
         <Events kinds={['fall']} now={now} />
-        <Note>Fall detection can miss falls. Vitalyn cannot contact emergency services.</Note>
       </Panel>
       <Note>Walking measures stand for what an iPhone carried on walks records in Apple Health.</Note>
       <Grid>

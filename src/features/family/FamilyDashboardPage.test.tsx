@@ -35,12 +35,9 @@ const vitaminRow = () => {
 };
 
 describe("today's doses", () => {
-  it('names the patient and says what "taken" means', () => {
+  it('names the patient', () => {
     renderDashboard();
     expect(screen.getByText('Following Rose Sample.')).toBeInTheDocument();
-    expect(
-      screen.getByText(/does not confirm that any medicine was swallowed/),
-    ).toBeInTheDocument();
   });
 
   it('lists each dose of today with a worded status', () => {
@@ -256,20 +253,6 @@ describe('check-in notes', () => {
 });
 
 describe('the rest of the page', () => {
-  it('describes the pill organizer as a plain tray, without calling it unbuilt', () => {
-    renderDashboard();
-    const organizer = card('3D-printed pill organizer');
-    expect(organizer).toHaveTextContent('weekly tray with a phone stand');
-    expect(organizer).toHaveTextContent('no lock, sensors or electronics');
-    expect(organizer).not.toHaveTextContent(/no design file|coming soon/i);
-  });
-
-  it('marks the records apart from the sample data further down', () => {
-    renderDashboard();
-    expect(screen.getByText('Your records')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /sample data/ })).toHaveAttribute('href', '#health');
-  });
-
   it('gives a new account somewhere to start', () => {
     renderDashboard(
       createTestStore({

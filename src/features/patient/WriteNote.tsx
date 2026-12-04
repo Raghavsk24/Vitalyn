@@ -90,8 +90,7 @@ function NoteForm({
     <Page title="Write a note" headingRef={heading}>
       {emergency && <EmergencyAdvice contacts={contacts} />}
       <p id={`${id}-about`} className="mb-0">
-        {whoReads(hasFamily)}{' '}
-        <strong>Notes are not watched in real time, so do not wait for an answer.</strong>
+        {whoReads(hasFamily)}
       </p>
       <form className="flex flex-col gap-2" onSubmit={(event) => void submit(event)} noValidate>
         <label htmlFor={id} className="font-semibold">

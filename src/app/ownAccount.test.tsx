@@ -56,13 +56,14 @@ describe('a family phone number', () => {
 
 describe('deleting an account', () => {
   it('asks first, removes the account and signs out', async () => {
-    const actions = open('/privacy', await linkedFamily());
+    const actions = open('/family', await linkedFamily());
 
-    await actions.click(await screen.findByRole('button', { name: 'Delete my account' }));
+    await actions.click(await screen.findByRole('button', { name: 'Signed in as Ben' }));
+    await actions.click(screen.getByRole('menuitem', { name: 'Delete account' }));
     await actions.click(screen.getByRole('button', { name: 'Delete forever' }));
 
     await vi.waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('button', { name: 'Signed in as Ben' })).not.toBeInTheDocument(),
     );
     expect(window.localStorage.getItem(DEV_DIRECTORY_KEY)).not.toContain('family@example.test');
   });

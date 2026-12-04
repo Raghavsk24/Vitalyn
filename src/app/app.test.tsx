@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SEED_IDS } from '../data';
+import { loadProfile, saveProfile } from '../features/profile/profile';
 import { createTestStore, renderWithStore, type RenderWithStoreOptions } from '../data/testing';
 import { AppRoutes } from './App';
 
@@ -17,7 +18,6 @@ vi.mock('../features/landing', () => ({ LandingPage: () => <h1>fake landing</h1>
 vi.mock('../features/auth', () => ({
   SignInPage: () => <h1>fake sign in</h1>,
   SignUpPage: () => <h1>fake sign up</h1>,
-  PrivacyPage: () => <h1>fake privacy</h1>,
   ForgotPasswordPage: () => <h1>fake forgot password</h1>,
   ResetPasswordPage: () => <h1>fake reset password</h1>,
   FamilyAccessPage: () => <h1>fake family access</h1>,
@@ -62,12 +62,12 @@ const heading = (name: string) => screen.getByRole('heading', { level: 1, name }
 beforeEach(() => {
   mounts.alerts = 0;
   mounts.medications = 0;
+  saveProfile(SEED_IDS.patient, { onboarded: true });
 });
 
 describe('public pages', () => {
   const PAGES: [string, string][] = [
     ['/', 'fake landing'],
-    ['/privacy', 'fake privacy'],
   ];
   const ACCOUNT_PAGES: [string, string][] = [
     ['/login', 'fake sign in'],
@@ -126,7 +126,7 @@ describe('role guard', () => {
     (route) => {
       renderApp({ userId: SEED_IDS.patient, route });
       expect(path()).toBe('/patient');
-      expect(heading('fake patient')).toBeInTheDocument();
+      expect(heading('Talk to Vitalyn')).toBeInTheDocument();
     },
   );
 
@@ -181,27 +181,60 @@ describe('feature runtimes', () => {
 });
 
 describe('patient layout', () => {
-  it('moves between the dashboard, health experts and family', async () => {
+  it('moves between the screens in the side panel', async () => {
     const { actions } = renderApp({ userId: SEED_IDS.patient, route: '/patient' });
-    expect(screen.queryByRole('link', { name: 'Invite family' })).not.toBeInTheDocument();
+    expect(heading('Talk to Vitalyn')).toBeInTheDocument();
     await actions.click(screen.getByRole('link', { name: 'Health Experts' }));
     expect(heading('Health Experts')).toBeInTheDocument();
-    await actions.click(screen.getByRole('link', { name: 'Dashboard' }));
+    await actions.click(screen.getByRole('link', { name: 'My medicines' }));
     expect(heading('fake patient')).toBeInTheDocument();
     await actions.click(screen.getByRole('link', { name: 'My family' }));
-    expect(path()).toBe('/patient/family');
     expect(heading('fake family access')).toBeInTheDocument();
+    await actions.click(screen.getByRole('link', { name: 'Settings' }));
+    expect(heading('Settings')).toBeInTheDocument();
   });
 
-  it('points a patient without family to inviting someone', async () => {
-    const store = createTestStore({
-      mutate: (draft) => {
-        draft.users = draft.users.filter((user) => user.role === 'patient');
-      },
+  it('collapses the side panel and remembers it', async () => {
+    const { actions } = renderApp({ userId: SEED_IDS.patient, route: '/patient' });
+    await actions.click(screen.getByRole('button', { name: 'Collapse side panel' }));
+    expect(screen.getByRole('button', { name: 'Expand side panel' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Health Experts' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('vitalyn.sidebar')).toBe('collapsed');
+  });
+
+  it('opens settings from the account menu', async () => {
+    const { actions } = renderApp({ userId: SEED_IDS.patient, route: '/patient' });
+    await actions.click(screen.getByRole('button', { name: 'Signed in as Rose Sample' }));
+    await actions.click(screen.getByRole('menuitem', { name: 'Settings' }));
+    expect(path()).toBe('/patient/settings');
+  });
+
+  it('asks the welcome questions once, one at a time', async () => {
+    window.localStorage.clear();
+    const { actions } = renderApp({ userId: SEED_IDS.patient, route: '/patient' });
+    expect(path()).toBe('/patient/welcome');
+    await actions.click(screen.getByRole('button', { name: 'Continue' }));
+    await actions.type(screen.getByRole('textbox'), 'Austin, Texas');
+    await actions.click(screen.getByRole('button', { name: 'Continue' }));
+    await actions.type(screen.getByRole('spinbutton'), '72');
+    await actions.click(screen.getByRole('button', { name: 'Continue' }));
+    await actions.click(screen.getByRole('button', { name: 'Diabetes' }));
+    await actions.click(screen.getByRole('button', { name: 'Continue' }));
+    await actions.upload(
+      screen.getByLabelText('Upload medical documents'),
+      new File(['x'], 'report.pdf'),
+    );
+    expect(await screen.findByText('report.pdf')).toBeInTheDocument();
+    await actions.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(path()).toBe('/patient');
+    expect(loadProfile(SEED_IDS.patient)).toMatchObject({
+      name: 'Rose Sample',
+      location: 'Austin, Texas',
+      age: '72',
+      history: 'Diabetes',
+      onboarded: true,
+      documents: [{ name: 'report.pdf' }],
     });
-    const { actions } = renderApp({ store, userId: SEED_IDS.patient, route: '/patient' });
-    await actions.click(screen.getByRole('link', { name: 'Invite family' }));
-    expect(path()).toBe('/patient/family');
   });
 });
 
@@ -222,17 +255,6 @@ describe('an unlinked family member', () => {
 });
 
 describe('shell', () => {
-  it.each<[string, string]>([
-    ['/patient', SEED_IDS.patient],
-    ['/family', SEED_IDS.family],
-  ])('states the safety limits on %s', (route, userId) => {
-    renderApp({ route, userId });
-    const notice = screen.getByRole('complementary', { name: 'Safety notice' });
-    expect(notice).toHaveTextContent(/not a medical device/i);
-    expect(notice).toHaveTextContent(/no medical advice/i);
-    expect(notice).toHaveTextContent(/cannot contact emergency services/i);
-  });
-
   it('offers no demo controls', () => {
     renderApp({ userId: SEED_IDS.patient, route: '/patient' });
     expect(screen.queryByRole('button', { name: /demo/i })).not.toBeInTheDocument();
