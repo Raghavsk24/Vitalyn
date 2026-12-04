@@ -30,7 +30,6 @@ async function fillSignUp(actions: UserEvent) {
   await actions.type(screen.getByLabelText('Email'), 'ada@example.test');
   await actions.type(screen.getByLabelText('Password'), 'made-up-passphrase');
   await actions.click(screen.getByRole('radio', { name: 'I am the patient' }));
-  await actions.click(screen.getByRole('checkbox', { name: /understand these limits/ }));
   await actions.click(screen.getByRole('button', { name: 'Sign up with Email' }));
 }
 

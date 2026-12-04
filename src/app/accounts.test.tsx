@@ -24,7 +24,6 @@ async function signUp(name: string, role: 'patient' | 'family member') {
   await actions.type(screen.getByLabelText('Password'), PASSWORD);
   const label = role === 'patient' ? 'I am the patient' : 'I am a family member';
   await actions.click(screen.getByRole('radio', { name: label }));
-  await actions.click(screen.getByRole('checkbox', { name: /understand these limits/ }));
   await click('Sign up with Email');
 }
 
@@ -98,21 +97,10 @@ describe('the sign-up form', () => {
       'Enter a valid email address.',
       'Use at least 8 characters.',
       /Choose who you are/,
-      /Tick the box/,
     ]) {
       expect(screen.getByText(message)).toBeInTheDocument();
     }
     expect(window.localStorage.length).toBe(0);
-  });
-
-  it('states the limits to accept', async () => {
-    render(<AccountsApp backend={createLocalBackend()} />);
-    await heading('Sign up for Vitalyn');
-    const text = screen.getByRole('main').textContent;
-    expect(text).toMatch(/not a medical device/);
-    expect(text).toMatch(/cannot contact emergency services/);
-    expect(text).toMatch(/voice agent does not work yet/);
-    expect(text).toMatch(/not HIPAA compliant/);
   });
 
   it.each(['/login', '/signup'])('is skipped at %s by someone signed in', async (path) => {

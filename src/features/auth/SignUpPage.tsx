@@ -1,7 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import {
@@ -13,7 +12,6 @@ import {
 } from '@/data';
 import { AuthCard } from './AuthCard';
 import { FieldError, FormError, messageOf, TEXT_LINK, TextField, WIDE_BUTTON } from './fields';
-import { PRODUCT_LIMITS } from './limits';
 import { NotSetUp } from './NotSetUp';
 import { ResendConfirmation } from './ResendConfirmation';
 
@@ -30,9 +28,9 @@ const ROLES: { value: Role; label: string; detail: string }[] = [
   },
 ];
 
-type Errors = Partial<Record<'name' | 'email' | 'password' | 'role' | 'limits', string>>;
+type Errors = Partial<Record<'name' | 'email' | 'password' | 'role', string>>;
 
-function validate(name: string, email: string, password: string, role: string, accepted: boolean) {
+function validate(name: string, email: string, password: string, role: string) {
   const errors: Errors = {};
   if (!name) errors.name = 'Enter your name.';
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
@@ -40,7 +38,6 @@ function validate(name: string, email: string, password: string, role: string, a
     errors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
   }
   if (!role) errors.role = 'Choose who you are. This cannot be changed later.';
-  if (!accepted) errors.limits = 'Tick the box to show you have read the limits.';
   return errors;
 }
 
@@ -65,7 +62,6 @@ function CheckEmail({ accounts, email }: { accounts: Accounts; email: string }) 
 
 function SignUpForm({ accounts }: { accounts: Accounts }) {
   const [role, setRole] = useState<Role | ''>('');
-  const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
@@ -79,7 +75,7 @@ function SignUpForm({ accounts }: { accounts: Accounts }) {
     const name = String(data.get('name')).trim();
     const email = String(data.get('email')).trim();
     const password = String(data.get('password'));
-    const found = validate(name, email, password, role, accepted);
+    const found = validate(name, email, password, role);
     setErrors(found);
     setFailure('');
     if (Object.keys(found).length > 0 || !role) {
@@ -179,37 +175,6 @@ function SignUpForm({ accounts }: { accounts: Accounts }) {
           <FieldError id={`${id}-role-error`}>{errors.role}</FieldError>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-md border bg-muted p-3">
-          <h2 className="text-lg font-semibold">What Vitalyn does not do</h2>
-          <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
-            {PRODUCT_LIMITS.map((limit) => (
-              <li key={limit}>{limit}</li>
-            ))}
-          </ul>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 font-medium">
-            <Checkbox
-              className="size-6 bg-background"
-              checked={accepted}
-              onCheckedChange={(value) => {
-                setAccepted(value === true);
-                setErrors((found) => ({ ...found, limits: undefined }));
-              }}
-              aria-invalid={errors.limits ? true : undefined}
-              aria-describedby={errors.limits ? `${id}-limits-error` : undefined}
-              required
-            />
-            I have read and understand these limits
-          </label>
-          <FieldError id={`${id}-limits-error`}>{errors.limits}</FieldError>
-        </div>
-
-        <p className="m-0">
-          Read{' '}
-          <Link className="underline" to="/privacy">
-            what is stored and who sees it
-          </Link>
-          .
-        </p>
         <FormError>{failure}</FormError>
         <Button type="submit" variant="success" className={WIDE_BUTTON} disabled={busy}>
           {busy ? 'Creating account…' : 'Sign up with Email'}
