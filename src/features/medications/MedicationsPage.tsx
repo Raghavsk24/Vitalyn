@@ -3,7 +3,6 @@ import {
   createId,
   useAppData,
   useNow,
-  usePatient,
   useStore,
   type AppData,
   type Medication,
@@ -41,7 +40,6 @@ const GONE = 'That medication is no longer in the list.';
 export function MedicationsPage() {
   const store = useStore();
   const { medications, doses, settings } = useAppData();
-  const patient = usePatient();
   const now = useNow(30_000);
   const [mode, setMode] = useState<Mode>(LIST);
   const [message, setMessage] = useState('');
@@ -156,10 +154,7 @@ export function MedicationsPage() {
   const stopped = medications.filter((medication) => !medication.active);
 
   return (
-    <Page
-      title="Medications"
-      description={patient ? `The medication schedule for ${patient.name}.` : undefined}
-    >
+    <Page title="Medications" quiet>
       {/* Stays in the page so it is announced, without leaving a gap while empty. */}
       <p role="status" className="m-0 font-semibold empty:-mt-4">
         {message}

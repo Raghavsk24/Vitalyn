@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SEED_IDS } from '../../data';
 import { renderWithStore } from '../../data/testing';
 import { ExpertPage } from './ExpertPage';
@@ -36,6 +36,45 @@ describe('health experts', () => {
   it('shows the crisis line before anything is asked', () => {
     renderAt('/patient/experts/depression');
     expect(screen.getByText(/988/)).toBeInTheDocument();
+  });
+
+  it('listens, then answers what it heard aloud', async () => {
+    let heard: FakeRecognition | undefined;
+    class FakeRecognition {
+      lang = '';
+      interimResults = false;
+      onresult: ((event: unknown) => void) | null = null;
+      onerror = null;
+      onend: (() => void) | null = null;
+      start = () => {
+        heard = this;
+      };
+      stop = () => this.onend?.();
+      abort = () => {};
+    }
+    vi.stubGlobal('SpeechRecognition', FakeRecognition);
+    const speak = vi.fn();
+    vi.stubGlobal('speechSynthesis', { speak, cancel: vi.fn() });
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    const { actions, unmount } = renderAt('/patient/experts/back-pain');
+
+    await actions.click(screen.getByRole('button', { name: 'Start talking' }));
+    act(() => heard!.onresult!({ results: [[{ transcript: 'My back hurts' }]] }));
+    expect(screen.getByRole('status')).toHaveTextContent('My back hurts');
+    await actions.click(screen.getByRole('button', { name: 'Stop talking' }));
+
+    expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
+    expect(speak).toHaveBeenCalledOnce();
+    unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it('takes a typed problem where the browser cannot listen', async () => {
+    const { actions } = renderAt('/patient/experts/memory');
+    expect(screen.queryByRole('button', { name: 'Start talking' })).not.toBeInTheDocument();
+    await actions.type(screen.getByRole('textbox', { name: 'Or type your problem' }), 'I forget');
+    await actions.click(screen.getByRole('button', { name: 'Send' }));
+    expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
   });
 
   it('returns an unknown expert to the list', () => {

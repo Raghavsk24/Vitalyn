@@ -63,7 +63,7 @@ Family members add each medicine with its instructions, days of the week, and a 
 
 On the patient's phone, a dose opens an hour before it is due. A short check-in asks how they feel, whether they ate, whether they had a fall, dizziness, or chest pain, and what they are struggling with. It can be skipped at every step, because a question should never stand between someone and their medicine.
 
-Next, a diagram of the organizer marks the compartment to open, and the patient records the dose as taken or skipped. A wrong tap can be corrected, and family can see that it was. The patient can also write a note about a problem or their day at any time.
+Next, a diagram of the organizer marks the compartment to open, and the patient records the dose as taken or skipped. A wrong tap can be corrected, and family can see that it was. On My medicines, the patient searches for and adds their medicines, then places each in the morning or evening compartment of a weekday; the week is then shown as 14 tiles.
 
 ### Alerts and Calls
 
@@ -84,7 +84,7 @@ On the patient side, the dashboard is the voice agent. A first-time setup asks f
 Two features are not connected yet:
 
 - **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
-- **Health experts:** four topics that answer with fixed guidance. No AI reads what is typed, and nothing is saved or sent.
+- **Health experts:** four cartoon doctors the patient can talk to or type to. Replies are fixed guidance; no AI reads what is said, and nothing is saved or sent. Speech recognition is the browser's own, which may send audio to its maker.
 
 ```ts
 const recent = average(recentList, rule.metric)!;

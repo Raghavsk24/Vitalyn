@@ -66,8 +66,13 @@ export function validateMedication(
 ): MedicationErrors {
   const { name, instructions, days, slots } = normalizeInput(input);
   const errors: MedicationErrors = {};
+  // One medicine may have several records, as long as no compartment gets it twice.
   const sameName = (other: Medication) =>
-    other.id !== editingId && other.name.toLowerCase() === name.toLowerCase();
+    other.id !== editingId &&
+    other.name.toLowerCase() === name.toLowerCase() &&
+    // Without days or slots to compare yet, it counts as the same.
+    (days.length === 0 || other.days.some((day) => days.includes(day))) &&
+    (slots.length === 0 || other.slots.some((slot) => slots.includes(slot)));
 
   if (!name) errors.name = 'Enter the name of the medication.';
   else if (name.length > NAME_MAX_LENGTH) {
@@ -123,7 +128,7 @@ const isOnSchedule = (dose: Dose, medication: Medication) =>
  * (`undefined` once it has been removed): drops those no longer on the schedule,
  * renames the rest and adds the missing ones.
  */
-function applySchedule(draft: AppData, medicationId: string, now: Date): void {
+export function applySchedule(draft: AppData, medicationId: string, now: Date): void {
   const medication = draft.medications.find((candidate) => candidate.id === medicationId);
   draft.doses = draft.doses.filter(
     (dose) =>

@@ -70,7 +70,6 @@ describe('a new patient and family member', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('That code did not work');
     await redeem(code.toLowerCase());
     expect(await heading('Family dashboard')).toBeInTheDocument();
-    expect(screen.getByText('Following Ada.')).toBeInTheDocument();
 
     await click('Sign out');
     await signIn('Ada');

@@ -5,22 +5,24 @@ export interface PageProps {
   title: string;
   description?: ReactNode;
   children?: ReactNode;
+  /** Keeps the heading for screen readers only: the side panel already names the screen. */
+  quiet?: boolean;
   /** Lets a screen move focus to the heading. */
   headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** Heading and vertical layout for a screen. The app shell supplies `<main>`. */
-export function Page({ title, description, children, headingRef }: PageProps) {
+export function Page({ title, description, children, quiet, headingRef }: PageProps) {
   useEffect(() => {
     document.title = `${title} - Vitalyn`;
   }, [title]);
   return (
     <div className="flex flex-col gap-8">
-      <header>
+      <header className={quiet ? 'sr-only' : undefined}>
         <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
           {title}
         </h1>
-        {description && <p className="m-0 text-lg text-muted-foreground">{description}</p>}
+        {description && !quiet && <p className="m-0 text-lg text-muted-foreground">{description}</p>}
       </header>
       {children}
     </div>

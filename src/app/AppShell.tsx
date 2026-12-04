@@ -15,7 +15,7 @@ const PATIENT_ITEMS: NavItem[] = [
   { to: PATIENT_MEDICINES_PATH, label: 'My medicines', icon: Pill },
   { to: PATIENT_EXPERTS_PATH, label: 'Health Experts', icon: HeartPulse },
   { to: PATIENT_FAMILY_PATH, label: 'My family', icon: Users },
-  { to: PATIENT_SETTINGS_PATH, label: 'Settings', icon: Settings },
+  { to: PATIENT_SETTINGS_PATH, label: 'Settings', icon: Settings, footer: true },
 ];
 
 const FAMILY_ITEMS: NavItem[] = [

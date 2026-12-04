@@ -216,7 +216,7 @@ function Member({ member, onRemoved }: { member: LinkedFamily; onRemoved: () => 
 export function FamilyAccessPage() {
   const { family, error, reload } = useLinkedFamily();
   return (
-    <Page title="My family" description="You decide who can see your information.">
+    <Page title="My family" quiet>
       <InviteCard family={family} />
       <Card>
         <CardContent className="flex flex-col gap-3">

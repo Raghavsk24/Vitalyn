@@ -170,17 +170,21 @@
   }
 }
 
+/* The signed-in screens run about 16% smaller than the browser default, and still follow zoom. */
+html:has(.app-content) {
+  font-size: 84%;
+}
+
 /*
  * Patient screens (set by the role guard). On a phone, such as the one on the
- * organizer's stand: 18px base text and 48px targets. Wider screens keep the
+ * organizer's stand: slightly larger text and 48px targets. Wider screens keep the
  * compact dashboard sizes.
  * Unlayered so that a component's own size utilities cannot shrink a target.
  * `html:has` also covers dialogs, which are rendered outside the screen.
  */
 @media (max-width: 767px) {
   html:has([data-screen='patient']) {
-    /* 112.5% of the browser default of 16px is 18px, and still follows user zoom. */
-    font-size: 112.5%;
+    font-size: 95%;
     --control-height: 48px;
   }
 
@@ -213,7 +217,7 @@ html:has([data-screen='patient']) :where([data-slot='tabs-list']) {
   z-index: -10;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(160deg, #f3fbf6 0%, #e9f7ef 55%, #eef6fd 100%);
+  background: #ffffff;
 }
 
 .backdrop__layer {
@@ -234,22 +238,22 @@ html:has([data-screen='patient']) :where([data-slot='tabs-list']) {
   --pull: 70px;
   top: -12rem;
   right: -8rem;
-  width: 36rem;
-  height: 36rem;
+  width: 24rem;
+  height: 24rem;
 }
 .backdrop__layer--a .backdrop__shape {
-  background: rgb(110 194 147 / 0.28);
+  background: rgb(110 194 147 / 0.14);
 }
 
 .backdrop__layer--b {
   --pull: -50px;
   bottom: -16rem;
   left: 6%;
-  width: 40rem;
-  height: 40rem;
+  width: 26rem;
+  height: 26rem;
 }
 .backdrop__layer--b .backdrop__shape {
-  background: rgb(167 205 239 / 0.3);
+  background: rgb(167 205 239 / 0.16);
   animation-delay: -7s;
 }
 
@@ -257,11 +261,11 @@ html:has([data-screen='patient']) :where([data-slot='tabs-list']) {
   --pull: 110px;
   top: 38%;
   right: 12%;
-  width: 13rem;
-  height: 13rem;
+  width: 8rem;
+  height: 8rem;
 }
 .backdrop__layer--c .backdrop__shape {
-  background: rgb(110 194 147 / 0.18);
+  background: rgb(110 194 147 / 0.1);
   animation-delay: -12s;
 }
 
@@ -274,14 +278,14 @@ html:has([data-screen='patient']) :where([data-slot='tabs-list']) {
 /* The voice agent. `--level` is the loudness at the microphone, 0 to 1. */
 .app-content .voice-title {
   margin: 0;
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(2.25rem, 4.5vw, 3rem);
   font-weight: 800;
 }
 
 .orb {
   --level: 0;
   position: relative;
-  width: min(19rem, 72vw);
+  width: min(15rem, 62vw);
   aspect-ratio: 1;
   border-radius: 50%;
   transition: transform 0.25s ease;
@@ -350,6 +354,24 @@ html:has([data-screen='patient']) :where([data-slot='tabs-list']) {
 @keyframes breathe {
   50% {
     transform: scale(1.07);
+  }
+}
+
+/* A ring pulses around a doctor who is listening. */
+.doctor {
+  border-radius: 50%;
+}
+.doctor--listening {
+  animation: listening 1.4s ease-in-out infinite;
+}
+
+@keyframes listening {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgb(110 194 147 / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 18px rgb(110 194 147 / 0.15);
   }
 }
 
