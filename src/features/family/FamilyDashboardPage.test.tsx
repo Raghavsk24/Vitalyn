@@ -35,11 +35,6 @@ const vitaminRow = () => {
 };
 
 describe("today's doses", () => {
-  it('names the patient', () => {
-    renderDashboard();
-    expect(screen.getByText('Following Rose Sample.')).toBeInTheDocument();
-  });
-
   it('lists each dose of today with a worded status', () => {
     renderDashboard();
     expect(todayRows()).toHaveLength(3);

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from './index';
@@ -79,14 +79,6 @@ describe('landing page', () => {
     expect(within(footer).queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('draws the header in to a pill after scrolling', () => {
-    renderPage();
-    const header = screen.getByRole('banner');
-    expect(header).toHaveAttribute('data-scrolled', 'false');
-    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(200);
-    fireEvent.scroll(window);
-    expect(header).toHaveAttribute('data-scrolled', 'true');
-  });
 });
 
 it('names its four features', () => {

@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from 'react';
-import { cn } from '@/lib/utils';
 import { AccountActions, Brand } from './shared';
 
 const LINKS = [
@@ -9,34 +7,17 @@ const LINKS = [
   ['#demo', 'Demo'],
 ] as const;
 
-function subscribe(onChange: () => void) {
-  window.addEventListener('scroll', onChange, { passive: true });
-  return () => window.removeEventListener('scroll', onChange);
-}
-
-/**
- * Spans the whole screen at the top of the page, then draws in to a pill that
- * floats 30px below the top once the visitor scrolls. The pill is moved with a
- * transform, so the page does not shift when it changes.
- */
+/** A pill that floats just below the top of the screen. */
 export function Header() {
-  const scrolled = useSyncExternalStore(subscribe, () => window.scrollY > 24);
   return (
-    <header data-scrolled={scrolled} className="pointer-events-none sticky top-0 z-20">
+    <header className="pointer-events-none sticky top-0 z-20 pt-4">
       <a
         href="#main"
         className="pointer-events-auto sr-only rounded-md bg-primary text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:px-4 focus:py-3"
       >
         Skip to content
       </a>
-      <div
-        className={cn(
-          'pointer-events-auto mx-auto grid grid-cols-[1fr_auto] items-center gap-x-4 border py-2 transition-all duration-300 md:grid-cols-[1fr_auto_1fr] md:py-3',
-          scrolled
-            ? 'w-[calc(100%-1.5rem)] max-w-[74rem] translate-y-[30px] rounded-[2rem] border-border bg-white/90 px-4 shadow-[0_6px_18px_rgba(40,41,56,0.12)] backdrop-blur md:w-[calc(100%-6rem)] md:px-8'
-            : 'w-full max-w-[200rem] translate-y-0 rounded-none border-transparent bg-white px-5 sm:px-8 lg:px-12',
-        )}
-      >
+      <div className="pointer-events-auto mx-auto grid w-[calc(100%-1.5rem)] max-w-[74rem] grid-cols-[1fr_auto] items-center gap-x-4 rounded-[2rem] border bg-white/90 px-4 py-2 shadow-[0_6px_18px_rgba(40,41,56,0.12)] backdrop-blur md:w-[calc(100%-6rem)] md:grid-cols-[1fr_auto_1fr] md:px-8 md:py-3">
         <a href="#home" className="inline-flex min-h-10 items-center justify-self-start rounded-md">
           <Brand className="text-xl" />
         </a>

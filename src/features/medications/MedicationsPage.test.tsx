@@ -34,7 +34,6 @@ const card = (name: string) => screen.getByRole('region', { name });
 describe('MedicationsPage', () => {
   it('lists the medications of the patient and their coming week', () => {
     renderPage();
-    expect(screen.getByText('The medication schedule for Rose Sample.')).toBeInTheDocument();
     const list = within(card('Current medications'));
     expect(list.getByRole('heading', { name: VITAMIN })).toBeInTheDocument();
     expect(list.getByText('Take 1 capsule with breakfast.')).toBeInTheDocument();

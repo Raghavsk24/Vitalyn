@@ -11,7 +11,7 @@ export function RequireRole({ role }: { role: Role }) {
   if (!user) return <Navigate to={LOGIN_PATH} replace />;
   if (user.role !== role) return <Navigate to={HOME_PATH[user.role]} replace />;
   return (
-    <div data-screen={role} className="min-w-0">
+    <div data-screen={role} className="flex min-w-0 flex-1 flex-col">
       <Outlet />
     </div>
   );

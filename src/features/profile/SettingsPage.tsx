@@ -46,7 +46,7 @@ export function SettingsPage() {
   };
 
   return (
-    <Page title="Settings" description="Your details, medical history and documents.">
+    <Page title="Settings" quiet>
       <form onSubmit={save} className="flex flex-col gap-6">
         <Section title="About you" detail="Who you are and where you live.">
           <label className={FIELD}>

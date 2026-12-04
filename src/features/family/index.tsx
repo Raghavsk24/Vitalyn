@@ -19,7 +19,7 @@ export function FamilyDashboardPage() {
     );
   }
   return (
-    <Page title="Family dashboard" description={`Following ${patient.name}.`}>
+    <Page title="Family dashboard" quiet>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <TodayCard now={now} />
         <AdherenceCard now={now} />

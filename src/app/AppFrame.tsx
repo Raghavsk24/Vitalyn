@@ -7,7 +7,7 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react';
-import { useContext, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import {
   DropdownMenu,
@@ -30,14 +30,11 @@ export interface NavItem {
   icon: LucideIcon;
   /** Current only on exactly this address. */
   end?: boolean;
+  /** Sits at the foot of the side panel, below a dividing line. */
+  footer?: boolean;
 }
 
 export const SIDEBAR_KEY = 'vitalyn.sidebar';
-
-function subscribe(onChange: () => void) {
-  window.addEventListener('scroll', onChange, { passive: true });
-  return () => window.removeEventListener('scroll', onChange);
-}
 
 const ITEM =
   'flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-medium transition-colors md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:px-3.5 md:text-left md:text-base';
@@ -55,11 +52,10 @@ export interface AppFrameProps {
 
 /**
  * The frame of every signed-in screen: a side panel that stays put (a bottom bar
- * on a phone), and a top bar that draws in to a floating pill on scroll.
+ * on a phone), and a top bar that floats as a pill.
  */
 export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFrameProps) {
   const navigate = useNavigate();
-  const scrolled = useSyncExternalStore(subscribe, () => window.scrollY > 24);
   const [collapsed, setCollapsed] = useState(
     () => window.localStorage.getItem(SIDEBAR_KEY) === 'collapsed',
   );
@@ -79,6 +75,23 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
   const itemShape = cn(ITEM, collapsed && 'md:justify-center md:px-0');
   const label = cn(collapsed && 'md:sr-only');
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const link = ({ to, label: text, icon: Icon, end }: NavItem) => (
+    <NavLink
+      key={to}
+      to={to}
+      end={end}
+      title={collapsed ? text : undefined}
+      className={({ isActive }) =>
+        cn(
+          itemShape,
+          isActive ? 'bg-green text-navy' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+        )
+      }
+    >
+      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <span className={label}>{text}</span>
+    </NavLink>
+  );
 
   return (
     <div className="flex min-h-svh">
@@ -94,7 +107,7 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
           'fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-white/95 p-2 backdrop-blur',
           'md:sticky md:inset-auto md:top-0 md:h-svh md:shrink-0 md:flex-col md:gap-2 md:border-t-0 md:border-r md:bg-white/75 md:p-4',
           'md:transition-[width] md:duration-300',
-          collapsed ? 'md:w-22' : 'md:w-68',
+          collapsed ? 'md:w-22' : 'md:w-64',
         )}
       >
         <button
@@ -110,30 +123,17 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
           <ToggleIcon aria-hidden="true" className="size-5" />
         </button>
         {items.length > 0 && (
-        <nav
-          aria-label={navLabel}
-          className="contents md:flex md:min-h-0 md:flex-col md:gap-2 md:overflow-y-auto"
-        >
-          {items.map(({ to, label: text, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              title={collapsed ? text : undefined}
-              className={({ isActive }) =>
-                cn(
-                  itemShape,
-                  isActive
-                    ? 'bg-green text-navy'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                )
-              }
-            >
-              <Icon aria-hidden="true" className="size-5 shrink-0" />
-              <span className={label}>{text}</span>
-            </NavLink>
-          ))}
-        </nav>
+          <nav
+            aria-label={navLabel}
+            className="contents md:flex md:min-h-0 md:flex-1 md:flex-col md:gap-1 md:overflow-y-auto"
+          >
+            {items.filter((item) => !item.footer).map(link)}
+            {items.some((item) => item.footer) && (
+              <div className="contents md:mt-auto md:flex md:flex-col md:gap-1 md:border-t md:pt-2">
+                {items.filter((item) => item.footer).map(link)}
+              </div>
+            )}
+          </nav>
         )}
         <button
           type="button"
@@ -141,7 +141,9 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
           title={collapsed ? 'Sign out' : undefined}
           className={cn(
             itemShape,
-            'text-muted-foreground hover:bg-danger hover:text-danger-foreground md:mt-auto',
+            'text-destructive hover:underline md:mt-auto',
+            // Without a footer link above it, the dividing line is its own.
+            !items.some((item) => item.footer) && 'md:border-t md:pt-2',
           )}
         >
           <LogOut aria-hidden="true" className="size-5 shrink-0" />
@@ -150,15 +152,8 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header data-scrolled={scrolled} className="pointer-events-none sticky top-0 z-20">
-          <div
-            className={cn(
-              'pointer-events-auto mx-auto flex items-center justify-between gap-3 border transition-all duration-300',
-              scrolled
-                ? 'w-[calc(100%-1.5rem)] max-w-5xl translate-y-4 rounded-full border-border bg-white/90 py-2 pr-2 pl-6 shadow-[0_10px_30px_rgba(31,107,71,0.16)] backdrop-blur md:w-[calc(100%-5rem)]'
-                : 'w-full max-w-[200rem] translate-y-0 rounded-none border-transparent bg-transparent px-5 py-4 md:px-10',
-            )}
-          >
+        <header className="pointer-events-none sticky top-0 z-20 pt-4">
+          <div className="pointer-events-auto mx-auto flex w-[calc(100%-1.5rem)] max-w-5xl items-center justify-between gap-3 rounded-full border bg-white/90 py-1.5 pr-2 pl-6 shadow-[0_10px_30px_rgba(31,107,71,0.12)] backdrop-blur md:w-[calc(100%-5rem)]">
             <Link className="inline-flex min-h-12 items-center rounded-md" to={HOME_PATH[user.role]}>
               <Brand className="text-2xl" />
             </Link>
@@ -186,8 +181,11 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
                     Settings
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem className={MENU_ITEM} onSelect={signOut}>
-                  <LogOut aria-hidden="true" />
+                <DropdownMenuItem
+                  className={cn(MENU_ITEM, 'text-destructive focus:text-destructive')}
+                  onSelect={signOut}
+                >
+                  <LogOut aria-hidden="true" className="text-destructive" />
                   Sign out
                 </DropdownMenuItem>
                 {canDelete && (
@@ -209,7 +207,7 @@ export function AppFrame({ user, navLabel, items, onSignOut, children }: AppFram
         </header>
         <main
           id="main"
-          className="app-content mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col px-5 pt-6 pb-32 md:px-10 md:pt-8 md:pb-20"
+          className="app-content mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col px-5 pt-6 pb-32 md:px-10 md:pt-8 md:pb-10"
           tabIndex={-1}
         >
           {children}

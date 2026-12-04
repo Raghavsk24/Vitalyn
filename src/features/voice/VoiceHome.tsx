@@ -59,7 +59,7 @@ export function VoiceHome() {
   return (
     <section
       aria-labelledby="voice-title"
-      className="flex min-h-[calc(100svh-15rem)] flex-col items-center justify-center gap-10 text-center"
+      className="flex flex-1 flex-col items-center justify-center gap-8 text-center"
     >
       <button
         ref={orb}
@@ -85,7 +85,7 @@ export function VoiceHome() {
         <h1 id="voice-title" className="voice-title">
           Talk to Vitalyn
         </h1>
-        <p className="m-0 max-w-md text-lg text-balance text-muted-foreground">
+        <p className="m-0 max-w-md text-balance text-muted-foreground">
           Give updates on your day, receive a diagnosis from one of our AI health experts, or contact
           a family member.
         </p>

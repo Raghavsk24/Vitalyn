@@ -109,7 +109,7 @@ function History() {
 /** Family: alert list. Shown at `/family/alerts`. */
 export function AlertsPage() {
   return (
-    <Page title="Alerts" description="Missed doses and check-ins that need attention.">
+    <Page title="Alerts" quiet>
       <History />
       <PhoneCard />
       <CallCard />
