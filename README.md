@@ -4,6 +4,13 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 - **Live App:** https://vitalyn-gamma.vercel.app
 
+<div align="center">
+
+<img src="docs/organizer-3d/pill-organizer-front.png" alt="Front view of the Vitalyn pill organizer with labelled parts" width="49%">
+<img src="docs/organizer-3d/pill-organizer-back.png" alt="Back view of the Vitalyn pill organizer showing the phone backrest and charging cable opening" width="49%">
+
+</div>
+
 ## Tech Stack
 
 <div align="center">
