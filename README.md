@@ -91,6 +91,7 @@ On the patient side, the dashboard is the voice agent. A first-time setup asks f
 Two features are not connected yet:
 
 - **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
+- **Talk to Vitalyn:** the dashboard holds a spoken or typed conversation, and hands a health problem to the matching expert. It uses the same setting and consent as the experts.
 - **Health experts:** twelve cartoon doctors the patient can talk to or type to. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true`; then, after the patient agrees, what they say goes to Google's Gemma through a server function (`supabase/functions/expert-reply`) that holds the key. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier and use for medical advice, so check them before real patients use it. Speech recognition is the browser's own, which may send audio to its maker.
 
 ```ts

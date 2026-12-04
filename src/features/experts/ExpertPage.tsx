@@ -1,27 +1,18 @@
 import { Mic, Square } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { PATIENT_EXPERTS_PATH } from '@/app/paths';
 import { BackButton, Button, Card, Page } from '@/components';
 import { Input } from '@/components/ui/input';
 import { useCurrentUser } from '@/data';
 import { cn } from '@/lib/utils';
+import { ConsentCard } from './ConsentCard';
 import { Doctor } from './Doctor';
 import { askExpert, EXPERTS, type Expert, type ExpertReply } from './experts';
-import {
-  askGemma,
-  gemmaEnabled,
-  readConsent,
-  saveConsent,
-  type ExpertMessage,
-} from './gemma';
+import type { HandOff } from './handOff';
+import { useConversation } from './useConversation';
+import { Replied, Said } from './Bubbles';
 import { useVoice } from './useVoice';
-
-/** One thing the patient said, and the answer once there is one. */
-interface Turn {
-  problem: string;
-  answer?: { text: string } | { reply: ExpertReply; fallback: boolean };
-}
 
 /** Patient: talking to one expert. Shown at `/patient/experts/:expertId`. */
 export function ExpertPage() {
@@ -35,67 +26,38 @@ export function ExpertPage() {
 function Conversation({ expert }: { expert: Expert }) {
   const user = useCurrentUser();
   const [typed, setTyped] = useState('');
-  const [turns, setTurns] = useState<Turn[]>([]);
-  /** Said before the patient had chosen whether to use Gemma. */
-  const [waiting, setWaiting] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const mounted = useRef(true);
+  const location = useLocation();
+  const navigate = useNavigate();
+  /** Set when Vitalyn sent the patient here with what they had said. */
+  const [handOff] = useState(() => (location.state as { handOff?: HandOff } | null)?.handOff);
+
+  const conversation = useConversation(expert.name, (_said, answer, spoken) => {
+    if (answer.from === 'gemma') {
+      // Someone who spoke gets the microphone back after the reply.
+      voice.speak(answer.text, spoken ? voice.listen : undefined);
+    } else {
+      voice.speak(
+        `Here is what you can do. ${expert.steps.join(' ')} Who to talk to: ${expert.referral}`,
+      );
+    }
+  });
+  const { turns, busy } = conversation;
+  const voice = useVoice((said) => conversation.ask(said, true));
+  const ask = (said: string) => {
+    voice.cancel();
+    conversation.ask(said);
+  };
+
+  const received = useRef(false);
   useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
+    if (!handOff || received.current) return;
+    received.current = true;
+    // Cleared, so a reload does not send it again.
+    navigate(location.pathname, { replace: true, state: null });
+    conversation.ask(handOff.said, handOff.spoken);
+    // Only on arrival.
   }, []);
 
-  const finish = (problem: string, answer: NonNullable<Turn['answer']>) => {
-    setTurns((current) => [...current.filter((turn) => turn.answer), { problem, answer }]);
-    voice.speak(
-      'text' in answer
-        ? answer.text
-        : `Here is what you can do. ${answer.reply.steps.join(' ')} Who to talk to: ${answer.reply.referral}`,
-    );
-  };
-  const basic = (problem: string, fallback = false) =>
-    finish(problem, { reply: askExpert(expert, problem, user?.name ?? 'The patient'), fallback });
-
-  const gemma = async (problem: string) => {
-    const messages: ExpertMessage[] = turns.flatMap((turn) =>
-      turn.answer && 'text' in turn.answer
-        ? [
-            { from: 'patient', text: turn.problem },
-            { from: 'doctor', text: turn.answer.text },
-          ]
-        : [],
-    );
-    messages.push({ from: 'patient', text: problem });
-    setBusy(true);
-    setTurns((current) => [...current, { problem }]);
-    try {
-      const text = await askGemma({ expert: expert.name, messages });
-      if (mounted.current) finish(problem, { text });
-    } catch (error) {
-      console.warn('Gemma did not answer.', error);
-      if (mounted.current) basic(problem, true);
-    }
-    if (mounted.current) setBusy(false);
-  };
-
-  const ask = (problem: string) => {
-    if (busy) return;
-    if (!gemmaEnabled() || !user) return basic(problem);
-    const consent = readConsent(user.id);
-    if (consent === 'yes') void gemma(problem);
-    else if (consent === 'no') basic(problem);
-    else setWaiting(problem);
-  };
-  const choose = (consent: 'yes' | 'no') => {
-    const problem = waiting!;
-    saveConsent(user!.id, consent);
-    setWaiting(undefined);
-    if (consent === 'yes') void gemma(problem);
-    else basic(problem);
-  };
-  const voice = useVoice(ask);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (busy || !typed.trim()) return;
@@ -110,6 +72,7 @@ function Conversation({ expert }: { expert: Expert }) {
         <Doctor expertId={expert.id} talking={voice.speaking} className="size-52" />
       </div>
       <Page title={expert.name} />
+      {handOff && <p className="m-0 text-muted-foreground">Vitalyn connected you to this expert.</p>}
 
       {voice.supported ? (
         <Button
@@ -146,39 +109,24 @@ function Conversation({ expert }: { expert: Expert }) {
         </Button>
       </form>
 
-      {waiting !== undefined && (
-        <Card title="Use Gemma for replies?" className="text-left">
-          <p>
-            What you say here would be sent to Google, which may keep it, have people read it and use
-            it to improve its products. Leave out names and other personal details.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => choose('yes')}>Use Gemma</Button>
-            <Button variant="secondary" onClick={() => choose('no')}>
-              Keep basic replies
-            </Button>
-          </div>
-        </Card>
-      )}
+      {conversation.asking && <ConsentCard onChoose={conversation.choose} />}
 
       <div aria-live="polite" className="flex w-full flex-col gap-3 text-left">
         {turns.map((turn, index) => (
           <div key={index} className="flex flex-col gap-3">
-            <p className="m-0 self-end rounded-2xl bg-accent px-4 py-3">{turn.problem}</p>
+            <Said text={turn.said} />
             {!turn.answer ? (
               <p className="m-0 text-muted-foreground">Thinking…</p>
-            ) : 'text' in turn.answer ? (
-              <p className="m-0 self-start rounded-2xl border bg-card px-4 py-3 whitespace-pre-line">
-                {turn.answer.text}
-              </p>
+            ) : turn.answer.from === 'gemma' ? (
+              <Replied text={turn.answer.text} />
             ) : (
               <>
-                {turn.answer.fallback && (
+                {turn.answer.failed && (
                   <p className="m-0 text-muted-foreground">
                     Gemma could not be reached, so here is the basic advice.
                   </p>
                 )}
-                <Reply reply={turn.answer.reply} />
+                <Advice reply={askExpert(expert, turn.said, user?.name ?? 'The patient')} />
               </>
             )}
           </div>
@@ -194,7 +142,7 @@ function Conversation({ expert }: { expert: Expert }) {
   );
 }
 
-function Reply({ reply }: { reply: ExpertReply }) {
+function Advice({ reply }: { reply: ExpertReply }) {
   return (
     <Card tone="info" title="What to do">
       <ul>

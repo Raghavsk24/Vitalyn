@@ -15,7 +15,8 @@ Deno.serve(
   createHandler({
     apiKey: env('GEMINI_API_KEY'),
     model: env('GEMMA_MODEL'),
-    allowedOrigin: env('VITALYN_ALLOWED_ORIGIN'),
+    // The live website, unless another origin is set.
+    allowedOrigin: env('VITALYN_ALLOWED_ORIGIN') ?? 'https://vitalyn-gamma.vercel.app',
     // Without the settings to check a session, everyone is turned away.
     isSignedIn: async (token) => {
       if (!url || !anonKey) return false;

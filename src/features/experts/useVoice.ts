@@ -33,28 +33,52 @@ export function useVoice(onHeard: (text: string) => void) {
   const [problem, setProblem] = useState('');
   const active = useRef<Recognition | null>(null);
   const deliver = useRef(onHeard);
+  /** The reply being read aloud, until something else takes its place. */
+  const reading = useRef<SpeechSynthesisUtterance | null>(null);
   useEffect(() => {
     deliver.current = onHeard;
   });
 
   const hush = useCallback(() => {
+    reading.current = null;
     window.speechSynthesis?.cancel();
     setSpeaking(false);
   }, []);
 
-  const speak = useCallback((text: string) => {
+  /** `then` runs only if the whole text was read. */
+  const speak = useCallback((text: string, then?: () => void) => {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.95;
     utterance.onstart = () => setSpeaking(true);
-    utterance.onend = utterance.onerror = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    utterance.onend = () => {
+      setSpeaking(false);
+      if (reading.current !== utterance) return;
+      reading.current = null;
+      then?.();
+    };
+    reading.current = utterance;
     window.speechSynthesis.speak(utterance);
   }, []);
 
+  /** Stops listening and reading, and drops whatever was half heard. */
+  const cancel = useCallback(() => {
+    const recognition = active.current;
+    if (recognition) {
+      recognition.onend = null;
+      recognition.abort();
+      active.current = null;
+      setListening(false);
+      setHeard('');
+    }
+    hush();
+  }, [hush]);
+
   const listen = () => {
     const Speech = recognitionClass();
-    if (!Speech) return;
+    if (!Speech || active.current) return;
     hush();
     setProblem('');
     let said = '';
@@ -72,13 +96,20 @@ export function useVoice(onHeard: (text: string) => void) {
       setHeard('');
       if (said.trim()) deliver.current(said.trim());
     };
+    try {
+      recognition.start();
+    } catch (error) {
+      console.warn('Listening could not start.', error);
+      setProblem('I could not hear you. Try again, or type it below.');
+      return;
+    }
     active.current = recognition;
-    recognition.start();
     setListening(true);
   };
 
   useEffect(
     () => () => {
+      reading.current = null;
       const recognition = active.current;
       if (recognition) {
         recognition.onend = null;
@@ -99,5 +130,6 @@ export function useVoice(onHeard: (text: string) => void) {
     stop: () => active.current?.stop(),
     speak,
     hush,
+    cancel,
   };
 }
