@@ -86,7 +86,7 @@ The family dashboard shows the family's own records first: today's doses, adhere
 
 All of that health data is invented by a seeded generator for one made-up person, and no wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
 
-On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser. "Health data" shows the same invented readings as the family dashboard, as ten topics.
+On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser. "Health data" shows the same invented readings as the family dashboard, as ten topics, each in its own color, with a checklist of which change rules are met.
 
 Two features are not connected yet:
 

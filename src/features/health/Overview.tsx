@@ -80,7 +80,7 @@ function SummaryCards({ now }: { now: Date }) {
   );
 }
 
-export function NotableChanges({ now }: { now: Date }) {
+function NotableChanges({ now }: { now: Date }) {
   const earlierCount = earlierDays(SAMPLE.daily).length;
   const comparisons = compareAll(SAMPLE.daily);
   const met = comparisons.filter((comparison) => comparison.result?.met);
