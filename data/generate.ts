@@ -3,7 +3,7 @@
  * voice agent conversations for one invented older adult. Nothing here was
  * measured or said by anyone.
  *
- * Run with `node synthetic-data/generate.ts`. The output depends only on this
+ * Run with `node data/generate.ts`. The output depends only on this
  * file: no clock, no `Math.random`. Dates are stored as `daysAgo` (1 is
  * yesterday) so the website can show them relative to today.
  */

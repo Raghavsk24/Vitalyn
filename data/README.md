@@ -11,7 +11,7 @@
 ## Regenerate
 
 ```sh
-node synthetic-data/generate.ts
+node data/generate.ts
 ```
 
 Node 22.18 or later runs TypeScript directly; on an older Node 22 add `--experimental-strip-types`. Change the generator, run it, and commit both files. The same seed always gives the same output.

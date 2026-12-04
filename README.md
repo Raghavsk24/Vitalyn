@@ -39,54 +39,7 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
                                        ▼
                                    AgentPhone
 
- synthetic-data/generate.ts ──► health-sample.json ──► health charts in the website
-```
-
-## Repository Layout
-
-```
-Vitalyn/
-├── cad/                                      <- Printable pill organizer with phone stand
-│   ├── assets/                               <- Logo artwork imported by the model
-│   ├── src/                                  <- OpenSCAD source for the organizer
-│   └── stl/                                  <- Exported meshes ready for slicing
-│       ├── smart_pill_organizer_full_print/  <- One STL file per print color
-│       └── tests/                            <- Small test prints before full print
-├── docs/                                     <- Feature specifications and 3D viewer
-│   └── organizer-3d/                         <- Labelled 3D viewer and organizer renders
-├── src/                                      <- React and TypeScript website code
-│   ├── app/                                  <- Routing, layouts, and role guards
-│   │   └── database/                         <- Wiring for the Supabase backed app
-│   ├── components/                           <- Shared page, card, and button components
-│   │   └── ui/                               <- shadcn/ui components used across screens
-│   ├── data/                                 <- Data types, stores, and React hooks
-│   │   ├── local/                            <- Browser storage backend for development only
-│   │   └── supabase/                         <- Supabase accounts, store, and live updates
-│   ├── features/                             <- One folder for each product feature
-│   │   ├── alerts/                           <- Alert rules, call policy, mock caller
-│   │   ├── auth/                             <- Sign up and family linking
-│   │   ├── experts/                          <- Health expert cards with fixed replies
-│   │   ├── family/                           <- Today, adherence, and check-in cards
-│   │   ├── health/                           <- Sample health data charts and rules
-│   │   ├── landing/                          <- Public landing page for visitors
-│   │   │   ├── demo/                         <- Animated picture of the device in use
-│   │   │   ├── illustrations/                <- Drawn people, logo, and color palette
-│   │   │   └── sections/                     <- Header, hero, story, and footer sections
-│   │   ├── medications/                      <- Weekly schedule and medication management screens
-│   │   ├── patient/                          <- Dose guide, check-in, and notes screens
-│   │   ├── profile/                          <- First-time setup, settings, and documents
-│   │   └── voice/                            <- Voice agent dashboard
-│   └── lib/                                  <- Small shared helper functions
-├── supabase/                                 <- Database schema, server function, and tests
-│   ├── functions/                            <- Server functions that run on Supabase
-│   │   └── place-alert-call/                 <- Alert phone call function, not deployed
-│   ├── migrations/                           <- SQL schema, security rules, scheduled jobs
-│   └── tests/                                <- Database rule tests on embedded Postgres
-├── synthetic-data/                           <- Seeded generator for invented health data
-├── .env.example                              <- Template for the two Supabase settings
-├── package.json                              <- Dependencies and npm scripts for website
-├── vercel.json                               <- Rewrites so direct links load correctly
-└── vite.config.ts                            <- Build, dev server, and test settings
+ data/generate.ts ──► health-sample.json ──► health charts in the website
 ```
 
 ## How it Works
