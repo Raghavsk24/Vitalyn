@@ -30,8 +30,7 @@ async function fillSignUp(actions: UserEvent) {
   await actions.type(screen.getByLabelText('Email'), 'ada@example.test');
   await actions.type(screen.getByLabelText('Password'), 'made-up-passphrase');
   await actions.click(screen.getByRole('radio', { name: 'I am the patient' }));
-  await actions.click(screen.getByRole('checkbox', { name: /understand these limits/ }));
-  await actions.click(screen.getByRole('button', { name: 'Create account' }));
+  await actions.click(screen.getByRole('button', { name: 'Sign up with Email' }));
 }
 
 describe('signed out on Supabase', () => {
@@ -40,13 +39,13 @@ describe('signed out on Supabase', () => {
 
     expect(await screen.findByLabelText('Email')).toBeRequired();
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Sign in with Email' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
   it.each([
     ['/', 'Vitalyn'],
-    ['/signup', 'Create an account'],
+    ['/signup', 'Sign up for Vitalyn'],
     ['/privacy', 'Privacy'],
   ])('shows the public page %s', async (path, title) => {
     renderAt(path);
@@ -58,7 +57,7 @@ describe('signed out on Supabase', () => {
     'sends a signed-out visitor from %s to sign-in',
     async (path) => {
       renderAt(path);
-      expect(await heading('Sign in')).toBeInTheDocument();
+      expect(await heading('Sign in to Vitalyn')).toBeInTheDocument();
       expect(window.location.pathname).toBe('/login');
     },
   );
@@ -100,7 +99,7 @@ describe('signed out on Supabase', () => {
     const actions = renderAt('/login', { signInWithPassword });
     await actions.type(await screen.findByLabelText('Email'), 'ada@example.test');
     await actions.type(screen.getByLabelText('Password'), 'made-up-passphrase');
-    await actions.click(screen.getByRole('button', { name: 'Sign in' }));
+    await actions.click(screen.getByRole('button', { name: 'Sign in with Email' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Confirm your email first');
     expect(screen.getByRole('button', { name: 'Send the confirmation email again' })).toBeEnabled();
   });
@@ -118,9 +117,9 @@ describe('without Supabase settings in a production build', () => {
   };
 
   it.each([
-    ['/signup', 'Create an account'],
-    ['/login', 'Sign in'],
-    ['/family', 'Sign in'],
+    ['/signup', 'Sign up for Vitalyn'],
+    ['/login', 'Sign in to Vitalyn'],
+    ['/family', 'Sign in to Vitalyn'],
   ])('says %s is not set up and stores nothing', async (path, title) => {
     renderUnset(path);
     expect(await heading(title)).toBeInTheDocument();

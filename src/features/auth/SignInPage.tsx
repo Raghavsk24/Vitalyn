@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
-import { Page } from '@/components';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { AccountError, useAccounts, type Accounts } from '@/data';
-import { FormError, messageOf, TEXT_LINK, TextField, WIDE_BUTTON } from './fields';
+import { AuthCard } from './AuthCard';
+import { FormError, messageOf, TextField, WIDE_BUTTON } from './fields';
 import { NotSetUp } from './NotSetUp';
 import { ResendConfirmation } from './ResendConfirmation';
 
@@ -41,40 +39,39 @@ function SignInForm({ accounts }: { accounts: Accounts }) {
   };
 
   return (
-    <Page title="Sign in">
-      <Card className="max-w-md">
-        <CardContent className="flex flex-col gap-4">
-          <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
-            <TextField label="Email" name="email" type="email" autoComplete="username" required />
-            <TextField
-              label="Password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-            <FormError>{error}</FormError>
-            <Button type="submit" className={WIDE_BUTTON} disabled={busy}>
-              {busy ? 'Signing in…' : 'Sign in'}
-            </Button>
-          </form>
-          {unconfirmed && (
-            <ResendConfirmation key={unconfirmed} accounts={accounts} email={unconfirmed} />
-          )}
-        </CardContent>
-      </Card>
-      <p>
-        New to Vitalyn?{' '}
-        <Link className={TEXT_LINK} to="/signup">
-          Create an account
-        </Link>
-      </p>
-    </Page>
+    <AuthCard
+      title="Sign in to Vitalyn"
+      tabTitle="Sign in"
+      description="Use your email and password."
+      current="/login"
+    >
+      <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
+        <TextField label="Email" name="email" type="email" autoComplete="username" required />
+        <TextField
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+        <FormError>{error}</FormError>
+        <Button type="submit" variant="success" className={WIDE_BUTTON} disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in with Email'}
+        </Button>
+      </form>
+      {unconfirmed && (
+        <ResendConfirmation key={unconfirmed} accounts={accounts} email={unconfirmed} />
+      )}
+    </AuthCard>
   );
 }
 
 /** Shown at `/login`. Needs a router but no data. */
 export function SignInPage() {
   const accounts = useAccounts();
-  return accounts ? <SignInForm accounts={accounts} /> : <NotSetUp title="Sign in" />;
+  return accounts ? (
+    <SignInForm accounts={accounts} />
+  ) : (
+    <NotSetUp title="Sign in to Vitalyn" tabTitle="Sign in" />
+  );
 }

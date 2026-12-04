@@ -128,8 +128,8 @@ Conventions for the other branches:
 
 **Status:** in review
 
-- Full-width header with Home, Problem, How it Works and Demo tabs and a green "Sign up". On scroll it becomes a pill floating 30px below the top.
-- Hero with the name, one sentence about the device, a quiet row naming four features (Healthcare IoT, Pill Tracking, AI Diagnosis, Emergency Alerts), sign in and sign up, and a picture that plays by itself: an older woman takes her pills beside the finished device, whose screen shows an AI companion with heart, sleep, fitness and oxygen readings.
+- Full-width header with Home, Problem, How it Works and Demo tabs and a green "Get started". On scroll it becomes a pill floating 30px below the top.
+- Hero with the name, one sentence about the device, a quiet row naming four features (Healthcare IoT, Pill Tracking, AI Diagnosis, Emergency Alerts), sign in and get started, and a picture that plays by itself: an older woman takes her pills beside the finished device, whose screen shows an AI companion with heart, sleep, fitness and oxygen readings.
 - Problem, How it Works and Demo are placeholders. The footer is the logo only.
 - The page shows the finished product, so it departs from the honesty limits in section 2. The readings on the pictured screen are invented and not labelled as sample data.
 - Under `prefers-reduced-motion` the picture stays still.
@@ -141,11 +141,12 @@ Conventions for the other branches:
 
 **Status:** merged
 
-- Sign up with name, email, password, role (patient or family) and an acknowledgement of the limits in section 2; sign in and sign out. When Supabase asks for email confirmation, the website says so and can send the link again.
+- Sign up with name, email, password, role (patient or family); sign in and sign out. When Supabase asks for email confirmation, the website says so and can send the link again.
 - A patient makes an invite code under "My family" (`/patient/family`): single use, valid 30 minutes, replacing any earlier one. A family member without a patient is asked for a code on every family screen. One family account follows one patient; a patient can have several, sees their names and email addresses and can remove them.
 - Migration `0009_public_accounts.sql`: the database creates profiles from the sign-up details and users cannot insert them or change their id or role; codes have 50 random bits and are stored hashed; wrong codes are limited to 5 an hour and 20 a day per account; links are made only by redeeming a code; removing one ends access at once, cancels any open code and withdraws that person's call consent.
 - Migration `0010_realtime_without_deletes.sql`: Realtime publishes inserts and updates only, because row-level security is not applied to delete events. Another device therefore shows a deletion, such as a removed medicine or family link, at its next reload: within about a minute while the page is open, or when it is next brought into view or back online. Row-level security cuts a removed person's access immediately; only what their open page already shows lingers. The device that deletes reloads right after its own change.
 - The privacy page states what is stored and who sees it.
+- `/login` and `/signup` are a single centered card with a Back link, a switch between signing in and signing up, and email as the only way in. They are outside the app shell and show no limits list, safety notice or privacy link, and the development server shows no warning banner. Sign-up still sends the limits acknowledgement that the database requires.
 - The demo sign-in, seeding, reset control and demo notices are gone. The made-up records in `src/data/seed.ts` are used by tests only and are not part of builds.
 - Without Supabase settings the development server keeps accounts in the browser (`src/data/local`), and a production build says accounts are "not set up yet" and stores nothing.
 - `vercel.json` serves the website for direct links.
