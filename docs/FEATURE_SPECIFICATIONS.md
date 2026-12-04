@@ -125,11 +125,11 @@ Conventions for the other branches:
 
 **Status:** in review
 
-- Hero that says what Vitalyn is and who it is for, with calls to sign up and sign in.
-- Sections: how it works, the smart pill organizer, the voice agent (coming soon), the family dashboard, what Vitalyn does not do, a closing call to action and a footer with the privacy link.
-- Three original cartoon-style illustrations of adults aged 65 or older using the organizer and phone, drawn as SVG React components. The organizer in them is projected from the dimensions in the CAD model.
-- Visitors can try the 14 compartments, switch between examples of planned check-ins and preview the dashboard. Previews are labelled "Example" or "Sample data".
-- Content fades in on scroll and a few shapes drift slowly, with a button to pause the drifting. Under `prefers-reduced-motion` nothing moves or fades.
+- Full-width header with Home, Problem, How it Works and Demo tabs and a green "Sign up". On scroll it becomes a pill floating 30px below the top.
+- Hero with the name, one sentence about the device, a quiet row naming four features (Healthcare IoT, Smart Pill Track, AI Diagnosis, Emergency Alerts), sign in and sign up, and a picture that plays by itself: an older woman takes her pills beside the finished device, whose screen shows an AI companion with heart, sleep, fitness and oxygen readings.
+- Problem, How it Works and Demo are placeholders. The footer is the logo only.
+- The page shows the finished product, so it departs from the honesty limits in section 2. The readings on the pictured screen are invented and not labelled as sample data.
+- Under `prefers-reduced-motion` the picture stays still.
 - Everything lives in `src/features/landing`. The level-one heading stays "Vitalyn", which the routing tests expect.
 
 **Done when:** the page reads correctly at 360px and desktop widths, all links work, and motion respects the reduced-motion setting.
