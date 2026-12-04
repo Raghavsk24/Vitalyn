@@ -15,3 +15,7 @@ export const CREAM = '#FFF4DF';
 export const ROSE = '#E9A6A0';
 export const SILVER = '#E3E6EC';
 export const SILVER_SHADE = '#BFC5D1';
+
+/** The finished device is a solid blue, unlike the pale blue of the printed prototype. */
+export const DEVICE = '#2563C9';
+export const DEVICE_DARK = '#1A4795';

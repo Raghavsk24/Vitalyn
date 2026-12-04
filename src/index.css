@@ -110,6 +110,12 @@
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);
