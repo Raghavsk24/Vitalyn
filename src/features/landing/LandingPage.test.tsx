@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from './index';
@@ -81,6 +81,34 @@ describe('landing page', () => {
 
 });
 
+describe('the sections', () => {
+  it('states the problem in three figures', () => {
+    const { container } = renderPage();
+    const problem = container.querySelector('#problem')!;
+    for (const figure of ['63M', '26%', '11%+']) expect(problem).toHaveTextContent(figure);
+  });
+
+  it('runs from the tray to the family', () => {
+    renderPage();
+    const flow = screen.getByRole('list', { name: 'From tray to family' });
+    expect(
+      within(flow)
+        .getAllByRole('heading')
+        .map((heading) => heading.textContent),
+    ).toEqual(['Tray', 'Check-in', 'Cloud', 'Trends', 'Family']);
+  });
+
+  it('walks through a dose on both screens', () => {
+    renderPage();
+    expect(screen.getByText('Time for your morning medicine')).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Take the pills' }));
+    expect(screen.getByText('Open the Monday morning compartment')).toBeInTheDocument();
+    expect(screen.getByText('Marked taken')).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'If it is missed' }));
+    expect(screen.getByText('1 alert needs attention')).toBeInTheDocument();
+  });
+});
+
 it('names its four features', () => {
   renderPage();
   const list = screen.getByRole('list', { name: 'Features' });
@@ -94,8 +122,9 @@ it('names its four features', () => {
 describe('the picture', () => {
   it('needs no controls', () => {
     const { container } = renderPage();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    const hero = within(container.querySelector<HTMLElement>('#home')!);
+    expect(hero.queryByRole('button')).not.toBeInTheDocument();
+    expect(hero.queryByRole('tab')).not.toBeInTheDocument();
     expect(container.querySelectorAll('[data-compartment]')).toHaveLength(14);
   });
 
