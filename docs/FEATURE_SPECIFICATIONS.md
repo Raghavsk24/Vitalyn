@@ -126,7 +126,7 @@ Conventions for the other branches:
 **Status:** in review
 
 - Full-width header with Home, Problem, How it Works and Demo tabs and a green "Sign up". On scroll it becomes a pill floating 30px below the top.
-- Hero with the name, one sentence about the device, a quiet row naming four features (Healthcare IoT, Smart Pill Track, AI Diagnosis, Emergency Alerts), sign in and sign up, and a picture that plays by itself: an older woman takes her pills beside the finished device, whose screen shows an AI companion with heart, sleep, fitness and oxygen readings.
+- Hero with the name, one sentence about the device, a quiet row naming four features (Healthcare IoT, Pill Tracking, AI Diagnosis, Emergency Alerts), sign in and sign up, and a picture that plays by itself: an older woman takes her pills beside the finished device, whose screen shows an AI companion with heart, sleep, fitness and oxygen readings.
 - Problem, How it Works and Demo are placeholders. The footer is the logo only.
 - The page shows the finished product, so it departs from the honesty limits in section 2. The readings on the pictured screen are invented and not labelled as sample data.
 - Under `prefers-reduced-motion` the picture stays still.

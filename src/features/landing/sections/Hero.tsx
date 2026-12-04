@@ -5,7 +5,7 @@ import { AccountActions, CONTAINER } from './shared';
 
 const FEATURES = [
   [Cpu, 'Healthcare IoT'],
-  [Pill, 'Smart Pill Track'],
+  [Pill, 'Pill Tracking'],
   [Stethoscope, 'AI Diagnosis'],
   [Siren, 'Emergency Alerts'],
 ] as const;
@@ -31,29 +31,35 @@ export function Hero() {
         )}
       >
         <div className="flex flex-col items-start gap-5">
-          <h1
-            id="hero-heading"
-            className="text-6xl leading-none font-bold text-green sm:text-7xl xl:text-8xl"
-          >
-            Vitalyn
-          </h1>
-          <span aria-hidden="true" className="h-1 w-16 rounded-full bg-navy" />
+          {/* The rule is as wide as the name. */}
+          <div className="flex w-fit flex-col gap-4">
+            <h1
+              id="hero-heading"
+              className="text-6xl leading-none font-bold text-green sm:text-7xl xl:text-8xl"
+            >
+              Vitalyn
+            </h1>
+            <span aria-hidden="true" className="h-1 w-full rounded-full bg-navy" />
+          </div>
           <p className="max-w-md text-lg leading-relaxed text-pretty text-muted-foreground xl:text-xl">
             An embedded healthcare IoT device that tracks your elderly parent’s physical and mental
             well-being.
           </p>
           <AccountActions />
-          <ul
-            aria-label="Features"
-            className="mt-2 flex w-full max-w-md flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-sm font-medium"
-          >
-            {FEATURES.map(([Icon, label]) => (
-              <li key={label} className="flex items-center gap-2">
-                <Icon aria-hidden="true" className="size-4" />
-                {label}
-              </li>
-            ))}
-          </ul>
+          {/* Always one row: the type scales with the column, and icons sit above when it is narrow. */}
+          <div className="@container mt-2 w-full max-w-lg border-t pt-4">
+            <ul
+              aria-label="Features"
+              className="flex justify-between text-[min(0.875rem,3.1cqw)] font-medium whitespace-nowrap @md:text-[min(0.875rem,2.7cqw)]"
+            >
+              {FEATURES.map(([Icon, label]) => (
+                <li key={label} className="flex flex-col items-center gap-1 @md:flex-row @md:gap-1.5">
+                  <Icon aria-hidden="true" className="size-4" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <Experience />
       </div>

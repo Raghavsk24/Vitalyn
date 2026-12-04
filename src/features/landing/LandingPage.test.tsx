@@ -94,7 +94,7 @@ it('names its four features', () => {
   const list = screen.getByRole('list', { name: 'Features' });
   expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
     'Healthcare IoT',
-    'Smart Pill Track',
+    'Pill Tracking',
     'AI Diagnosis',
     'Emergency Alerts',
   ]);
