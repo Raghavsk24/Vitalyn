@@ -28,7 +28,7 @@ export function AccountActions({ className }: { className?: string }) {
         <Link to={LOGIN_PATH}>Sign in</Link>
       </Button>
       <Button asChild variant="success" className={AUTH_BUTTON}>
-        <Link to={SIGNUP_PATH}>Sign up</Link>
+        <Link to={SIGNUP_PATH}>Get started</Link>
       </Button>
     </div>
   );

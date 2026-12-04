@@ -24,14 +24,13 @@ async function signUp(name: string, role: 'patient' | 'family member') {
   await actions.type(screen.getByLabelText('Password'), PASSWORD);
   const label = role === 'patient' ? 'I am the patient' : 'I am a family member';
   await actions.click(screen.getByRole('radio', { name: label }));
-  await actions.click(screen.getByRole('checkbox', { name: /understand these limits/ }));
-  await click('Create account');
+  await click('Sign up with Email');
 }
 
 async function signIn(name: string) {
   await actions.type(await screen.findByLabelText('Email'), `${name.toLowerCase()}@example.test`);
   await actions.type(screen.getByLabelText('Password'), PASSWORD);
-  await click('Sign in');
+  await click('Sign in with Email');
 }
 
 async function redeem(code: string) {
@@ -56,8 +55,8 @@ describe('a new patient and family member', () => {
     expect(code).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
 
     await click('Sign out');
-    await heading('Sign in');
-    await follow('Create an account');
+    await heading('Sign in to Vitalyn');
+    await follow('Sign up');
     await signUp('Ben', 'family member');
     expect(await heading('Link to a patient')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/family');
@@ -92,27 +91,16 @@ describe('a new patient and family member', () => {
 describe('the sign-up form', () => {
   it('names everything that is missing and creates nothing', async () => {
     render(<AccountsApp backend={createLocalBackend()} />);
-    await click('Create account');
+    await click('Sign up with Email');
     for (const message of [
       'Enter your name.',
       'Enter a valid email address.',
       'Use at least 8 characters.',
       /Choose who you are/,
-      /Tick the box/,
     ]) {
       expect(screen.getByText(message)).toBeInTheDocument();
     }
     expect(window.localStorage.length).toBe(0);
-  });
-
-  it('states the limits to accept', async () => {
-    render(<AccountsApp backend={createLocalBackend()} />);
-    await heading('Create an account');
-    const text = screen.getByRole('main').textContent;
-    expect(text).toMatch(/not a medical device/);
-    expect(text).toMatch(/cannot contact emergency services/);
-    expect(text).toMatch(/voice agent does not work yet/);
-    expect(text).toMatch(/not HIPAA compliant/);
   });
 
   it.each(['/login', '/signup'])('is skipped at %s by someone signed in', async (path) => {

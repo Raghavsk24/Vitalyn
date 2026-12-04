@@ -216,8 +216,7 @@ describe('an unlinked family member', () => {
 });
 
 describe('shell', () => {
-  it.each<[string, string | null]>([
-    ['/login', null],
+  it.each<[string, string]>([
     ['/patient', SEED_IDS.patient],
     ['/family', SEED_IDS.family],
   ])('states the safety limits on %s', (route, userId) => {

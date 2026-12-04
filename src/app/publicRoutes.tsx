@@ -2,9 +2,10 @@ import type { ReactElement, ReactNode } from 'react';
 import { Navigate, Route } from 'react-router';
 import { PrivacyPage, SignUpPage } from '@/features/auth';
 import { LandingPage } from '@/features/landing';
+import { AuthLayout } from './AuthLayout';
 
 export interface PublicRoutesOptions {
-  /** The layout around every page except the landing page. */
+  /** The layout around every page except the landing, sign-in and sign-up pages. */
   shell: ReactElement;
   /** The sign-in screen. */
   login: ReactElement;
@@ -27,9 +28,11 @@ export function publicRoutes({
   return (
     <>
       <Route index element={<LandingPage />} />
-      <Route element={shell}>
+      <Route element={<AuthLayout />}>
         <Route path="login" element={login} />
         <Route path="signup" element={signup} />
+      </Route>
+      <Route element={shell}>
         <Route path="privacy" element={<PrivacyPage />} />
         {children}
       </Route>

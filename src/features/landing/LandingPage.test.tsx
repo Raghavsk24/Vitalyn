@@ -61,11 +61,11 @@ describe('landing page', () => {
     }
   });
 
-  it('offers sign in and sign up in the header and hero', () => {
+  it('offers sign in and get started in the header and hero', () => {
     renderPage();
     for (const [name, path] of [
       ['Sign in', '/login'],
-      ['Sign up', '/signup'],
+      ['Get started', '/signup'],
     ] as const) {
       const links = screen.getAllByRole('link', { name });
       expect(links.map((link) => link.getAttribute('href'))).toEqual([path, path]);
@@ -92,12 +92,11 @@ describe('landing page', () => {
 it('names its four features', () => {
   renderPage();
   const list = screen.getByRole('list', { name: 'Features' });
-  expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-    'Healthcare IoT',
-    'Pill Tracking',
-    'AI Diagnosis',
-    'Emergency Alerts',
-  ]);
+  expect(
+    within(list)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent),
+  ).toEqual(['Healthcare IoT', 'Pill Tracking', 'AI Diagnosis', 'Emergency Alerts']);
 });
 
 describe('the picture', () => {
