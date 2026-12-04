@@ -23,7 +23,19 @@ interface Look {
   shirt: string;
   background: string;
   /** What the doctor holds up. */
-  prop: 'brain' | 'gauge' | 'spine' | 'heart';
+  prop:
+    | 'brain'
+    | 'gauge'
+    | 'spine'
+    | 'heart'
+    | 'drop'
+    | 'pulse'
+    | 'bone'
+    | 'moon'
+    | 'eye'
+    | 'ear'
+    | 'cane'
+    | 'lungs';
 }
 
 const LOOKS: Record<string, Look> = {
@@ -67,10 +79,143 @@ const LOOKS: Record<string, Look> = {
     background: SKY_SOFT,
     prop: 'heart',
   },
+  'diabetes': {
+    skin: '#D9A074',
+    hair: 'curls',
+    hairColor: '#5A3B2E',
+    hairShade: '#33211A',
+    glasses: false,
+    shirt: GREEN,
+    background: CREAM,
+    prop: 'drop',
+  },
+  'heart': {
+    skin: '#F2C9A5',
+    hair: 'balding',
+    hairColor: '#C9CDD6',
+    hairShade: '#8A90A0',
+    glasses: true,
+    shirt: ROSE,
+    background: GREEN_SOFT,
+    prop: 'pulse',
+  },
+  'arthritis': {
+    skin: '#8A5A3F',
+    hair: 'bun',
+    hairColor: '#D5D8E0',
+    hairShade: '#9BA2B4',
+    glasses: true,
+    shirt: SKY,
+    background: CREAM,
+    prop: 'bone',
+  },
+  'sleep': {
+    skin: '#F6D3B8',
+    hair: 'curls',
+    hairColor: '#C98B4E',
+    hairShade: '#96612F',
+    glasses: false,
+    shirt: SKY_DEEP,
+    background: SKY_SOFT,
+    prop: 'moon',
+  },
+  'vision': {
+    skin: '#B9815B',
+    hair: 'bun',
+    hairColor: '#33272B',
+    hairShade: '#1C1417',
+    glasses: true,
+    shirt: GREEN_SHADE,
+    background: GREEN_SOFT,
+    prop: 'eye',
+  },
+  'hearing': {
+    skin: '#E8B48E',
+    hair: 'balding',
+    hairColor: '#7A5038',
+    hairShade: '#50321F',
+    glasses: false,
+    shirt: SKY,
+    background: SKY_SOFT,
+    prop: 'ear',
+  },
+  'balance': {
+    skin: '#6F4631',
+    hair: 'balding',
+    hairColor: '#E3E6EC',
+    hairShade: '#9BA2B4',
+    glasses: true,
+    shirt: GREEN,
+    background: CREAM,
+    prop: 'cane',
+  },
+  'breathing': {
+    skin: '#F2C9A5',
+    hair: 'bun',
+    hairColor: '#3E3340',
+    hairShade: '#241C27',
+    glasses: false,
+    shirt: SKY_DEEP,
+    background: GREEN_SOFT,
+    prop: 'lungs',
+  },
 };
 
 function Prop({ kind }: { kind: Look['prop'] }) {
   switch (kind) {
+    case 'drop':
+      return <path d="M0 -26C12 -8 19 0 19 9a19 19 0 0 1-38 0c0-9 7-17 19-35z" fill={ROSE} {...OUTLINE} />;
+    case 'pulse':
+      return (
+        <g {...OUTLINE}>
+          <circle r={22} fill={WHITE} />
+          <path d="M-17 2h8l5-12 7 22 5-10h9" fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'bone':
+      return (
+        <path
+          d="M-16-6h32c0-12 16-10 12 0 8 2 8 10 0 12 4 10-12 12-12 0h-32c0 12-16 10-12 0-8-2-8-10 0-12-4-10 12-12 12 0z"
+          fill={WHITE}
+          transform="rotate(-35) scale(.85)"
+          {...OUTLINE}
+        />
+      );
+    case 'moon':
+      return <path d="M6-23A23 23 0 1 0 22 12 19 19 0 0 1 6-23z" fill={CREAM} {...OUTLINE} />;
+    case 'eye':
+      return (
+        <g {...OUTLINE}>
+          <path d="M-25 0Q0-25 25 0 0 25-25 0z" fill={WHITE} />
+          <circle r={9} fill={SKY_DEEP} />
+          <circle r={3.5} fill={NAVY} />
+        </g>
+      );
+    case 'ear':
+      return (
+        <g {...OUTLINE}>
+          <circle r={22} fill={WHITE} />
+          <path d="M-7-2c0-15 20-15 18 0-1 8-9 8-9 15 0 6-8 7-9 1" fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'cane':
+      return (
+        <path
+          d="M-8 26V-14c0-16 22-16 22-2"
+          fill="none"
+          stroke={NAVY}
+          strokeWidth={6}
+          strokeLinecap="round"
+        />
+      );
+    case 'lungs':
+      return (
+        <g {...OUTLINE} fill={ROSE}>
+          <path d="M-5-8c-14 0-19 22-17 30 8 4 17 0 17-6z" />
+          <path d="M5-8c14 0 19 22 17 30-8 4-17 0-17-6z" />
+          <path d="M0-24v20l-5 6M0-4l5 6" fill="none" />
+        </g>
+      );
     case 'brain':
       return (
         <g {...OUTLINE}>
