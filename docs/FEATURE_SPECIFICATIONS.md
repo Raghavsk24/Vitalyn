@@ -19,7 +19,8 @@ The current phase turns the prototype into a public-facing website.
 | Public accounts; demo data removed | `feat/public-accounts` | Merged |
 | Family health dashboard and synthetic data | `feat/health-dashboard` | In review |
 | Patient companion screen and voice agent placeholder | `feat/patient-companion` | Merged |
-| Patient dashboard and health experts | `feat/patient-dashboard` | In progress |
+| Patient dashboard and health experts | `feat/patient-dashboard` | Merged |
+| Finishing the website | `feat/finish-website` | In review |
 | Apply the backend to the live Supabase project and Vercel | none (configuration) | Migrations and Vercel variables done; settings and live testing remain ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)) |
 
 ## 2. Requirements for this phase
@@ -97,6 +98,7 @@ docs/               this document and the organizer 3D viewer
 |---|---|---|
 | `/` | Everyone | Landing |
 | `/login`, `/signup` | Signed out | Accounts |
+| `/forgot-password`, `/reset-password` | Everyone | Password reset |
 | `/privacy` | Everyone | What is stored and who sees it |
 | `/patient` | Patient | Dashboard |
 | `/patient/experts`, `/patient/experts/:expertId` | Patient | Health experts |
@@ -130,7 +132,7 @@ Conventions for the other branches:
 
 - Full-width header with Home, Problem, How it Works and Demo tabs and a green "Get started". On scroll it becomes a pill floating 30px below the top.
 - Hero with the name, one sentence about the device, a quiet row naming four features (Healthcare IoT, Pill Tracking, AI Diagnosis, Emergency Alerts), sign in and get started, and a picture that plays by itself: an older woman takes her pills beside the finished device, whose screen shows an AI companion with heart, sleep, fitness and oxygen readings.
-- Problem, How it Works and Demo are placeholders. The footer is the logo only.
+- Problem, How it Works and Demo are written within the honesty limits (section 5.7). The footer is the logo only.
 - The page shows the finished product, so it departs from the honesty limits in section 2. The readings on the pictured screen are invented and not labelled as sample data.
 - Under `prefers-reduced-motion` the picture stays still.
 - Everything lives in `src/features/landing`. The level-one heading stays "Vitalyn", which the routing tests expect.
@@ -196,7 +198,7 @@ Conventions for the other branches:
 
 ### 5.6 Patient dashboard and health experts (`feat/patient-dashboard`)
 
-**Status:** in progress
+**Status:** merged
 
 - The patient view has its own full-width frame: a top bar with the logo and name, and a side panel (a row above the screen on a phone) with "Dashboard", "Health Experts" and "My family", then "Privacy" and "Sign out".
 - Dashboard: a row of key readings labelled "Sample data", then the medicine screen of section 5.5 beside a large voice agent placeholder (below it on a phone). The one placeholder replaces the two smaller ones.
@@ -208,7 +210,24 @@ Conventions for the other branches:
 
 **Done when:** a patient can open each expert and see a labelled sample reply at 360px and desktop widths, and stored data is unchanged.
 
-### 5.7 Not in this phase
+### 5.7 Finishing the website (`feat/finish-website`)
+
+**Status:** in review
+
+- Landing page: Problem (three plain statements, no statistics), How it Works (four steps) and Demo (two still example screens with made-up details, and what Vitalyn cannot do).
+- Password reset: "Forgot password?" on sign-in, the same answer for any address, and `/reset-password` for the emailed link, which explains an expired or used link. The development server says reset is not available.
+- Account deletion: a confirmed button on `/privacy` for anyone signed in (`delete_my_account`). A patient's records go with the account; a family member's deletion leaves them.
+- Family phone number: added and removed on `/family/alerts` with agreement, in international form (`set_my_phone`, which records or withdraws call consent). Without any number, alerts say no call was placed instead of recording a failure. Numbers are not verified and live calls remain out of scope.
+- A note is shown as saved only once the server has accepted it; otherwise the typed text stays for another try.
+- Grace period choices are 30, 60 and 120 minutes.
+- On a phone the patient's medicine comes before the health readings.
+- Signed-in screens and the Supabase client load separately from the landing page.
+- The first-phase class names, variables and form and table defaults are gone.
+- Migration `0011_phone_and_account_deletion.sql` must be applied to the live project.
+
+**Done when:** tests and the build pass without a size warning, and the new screens read correctly at 360px and desktop widths.
+
+### 5.8 Not in this phase
 
 - A working voice agent (no model is chosen to run; Claude is ruled out, and Google's free Gemma tier does not allow personal or medical information; [issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
 - Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app ([issue #33](https://github.com/Raghavsk24/Vitalyn/issues/33)).
