@@ -1,11 +1,11 @@
-import { Bell, HeartPulse, LayoutDashboard, Pill, Settings, Users } from 'lucide-react';
+import { Bell, ChartLine, HeartPulse, LayoutDashboard, Pill, Settings } from 'lucide-react';
 import { Outlet } from 'react-router';
 import { usePatient, useSession } from '@/data';
 import { AppFrame, type NavItem } from './AppFrame';
 import {
   HOME_PATH,
   PATIENT_EXPERTS_PATH,
-  PATIENT_FAMILY_PATH,
+  PATIENT_HEALTH_PATH,
   PATIENT_MEDICINES_PATH,
   PATIENT_SETTINGS_PATH,
 } from './paths';
@@ -14,7 +14,7 @@ const PATIENT_ITEMS: NavItem[] = [
   { to: HOME_PATH.patient, label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: PATIENT_MEDICINES_PATH, label: 'My medicines', icon: Pill },
   { to: PATIENT_EXPERTS_PATH, label: 'Health Experts', icon: HeartPulse },
-  { to: PATIENT_FAMILY_PATH, label: 'My family', icon: Users },
+  { to: PATIENT_HEALTH_PATH, label: 'Health data', icon: ChartLine },
   { to: PATIENT_SETTINGS_PATH, label: 'Settings', icon: Settings, footer: true },
 ];
 

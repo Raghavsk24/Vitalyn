@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Page } from '@/components';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -212,15 +211,15 @@ function Member({ member, onRemoved }: { member: LinkedFamily; onRemoved: () => 
   );
 }
 
-/** Patient: invite family, and see or remove who has access. */
-export function FamilyAccessPage() {
+/** Patient: invite family, and see or remove who has access. Shown in Settings. */
+export function FamilyAccess() {
   const { family, error, reload } = useLinkedFamily();
   return (
-    <Page title="My family" quiet>
+    <>
       <InviteCard family={family} />
       <Card>
         <CardContent className="flex flex-col gap-3">
-          <h2 className="m-0">Who can see my information</h2>
+          <h3 className="m-0">Who can see my information</h3>
           <FormError>{error}</FormError>
           {!family && !error && (
             <p role="status" className="m-0">
@@ -237,6 +236,6 @@ export function FamilyAccessPage() {
           )}
         </CardContent>
       </Card>
-    </Page>
+    </>
   );
 }

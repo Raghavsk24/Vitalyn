@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Page } from '@/components';
+import { FamilyAccess } from '@/features/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -69,13 +70,16 @@ export function SettingsPage() {
             Past medical history
             <Textarea rows={6} maxLength={4000} {...field('history')} />
           </label>
-          <Button type="submit" className="h-12 self-start px-8">
+          <Button type="submit" className="h-9 self-end px-6 text-sm">
             Save changes
           </Button>
         </Section>
       </form>
       <Section title="Medical documents" detail="Reports, prescriptions and test results.">
         <Documents userId={user.id} />
+      </Section>
+      <Section title="My family" detail="You decide who can see your information.">
+        <FamilyAccess />
       </Section>
     </Page>
   );

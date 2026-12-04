@@ -6,8 +6,8 @@ export const FORGOT_PASSWORD_PATH = '/forgot-password';
 export const RESET_PASSWORD_PATH = '/reset-password';
 /** Where a patient sees today's medicines and records them. */
 export const PATIENT_MEDICINES_PATH = '/patient/medicines';
-/** Where a patient invites and removes family. */
-export const PATIENT_FAMILY_PATH = '/patient/family';
+/** The patient's health readings. */
+export const PATIENT_HEALTH_PATH = '/patient/health';
 /** The patient's health experts. */
 export const PATIENT_EXPERTS_PATH = '/patient/experts';
 /** The patient's details, history and documents. */

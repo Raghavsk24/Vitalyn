@@ -59,7 +59,7 @@ export function LinkPatientPage() {
               Ask the person you care for to sign in to Vitalyn with their patient account. If they
               do not have one, they can create it and choose "I am the patient".
             </li>
-            <li>On their screen they open "My family" and choose "Create invite code".</li>
+            <li>On their screen they open "Settings" and choose "Create invite code".</li>
             <li>Enter the code here within {INVITE_LIFETIME_MINUTES} minutes. It works once.</li>
           </ol>
           <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
