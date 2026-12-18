@@ -1,6 +1,6 @@
 /**
  * Supabase Edge Function entry point. Wiring only; the logic is in `handler.ts`.
- * Not deployed. It stays a dry run unless `AGENTPHONE_LIVE_CALLS` is `true`.
+ * Deploy it yourself (see the README). It stays a dry run unless `AGENTPHONE_LIVE_CALLS` is `true`.
  */
 import { readConfig, readSupabaseSettings } from './config.ts';
 import { createHandler } from './handler.ts';

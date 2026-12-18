@@ -10,12 +10,15 @@ import { Link, useNavigate } from 'react-router';
 import { PATIENT_EXPERTS_PATH } from '@/app/paths';
 import { Button } from '@/components';
 import { Input } from '@/components/ui/input';
+import { useCurrentUser } from '@/data';
 import {
   ConsentCard,
   EXPERTS,
+  MicrophoneCard,
   Replied,
   Said,
   useConversation,
+  useMicrophoneConsent,
   useVoice,
   type HandOff,
 } from '@/features/experts';
@@ -83,6 +86,8 @@ export function VoiceHome() {
     }
   });
   const voice = useVoice((said) => conversation.ask(said, true));
+  const user = useCurrentUser();
+  const microphone = useMicrophoneConsent(user?.id);
   const orb = useRef<HTMLButtonElement>(null);
   useMicrophoneLevel(voice.listening, orb);
   useEffect(() => {
@@ -108,7 +113,7 @@ export function VoiceHome() {
         aria-pressed={voice.listening}
         aria-label={voice.listening ? 'Stop listening' : 'Start listening'}
         disabled={!voice.supported || conversation.busy}
-        onClick={voice.listening ? voice.stop : voice.listen}
+        onClick={voice.listening ? voice.stop : () => microphone.request(voice.listen)}
         className={cn('orb', (voice.listening || voice.speaking) && 'orb--listening')}
       >
         <span aria-hidden="true" className="orb__ring orb__ring--outer" />
@@ -129,7 +134,7 @@ export function VoiceHome() {
         </h1>
         <p className="m-0 max-w-md text-balance text-muted-foreground">
           {voice.supported
-            ? 'Press the circle and speak. Tell Vitalyn about your day, or about a health problem to reach one of our AI health experts.'
+            ? 'Press the circle and speak. Tell Vitalyn about your day, or about a health problem to reach one of our AI health experts. What you say aloud is saved as a note for your family. Vitalyn gives general information, never a diagnosis.'
             : 'This browser cannot listen. Type to Vitalyn below.'}
         </p>
       </div>
@@ -137,6 +142,12 @@ export function VoiceHome() {
         {voice.listening ? voice.heard || 'Listening…' : voice.problem}
       </p>
 
+      {microphone.asking && (
+        <MicrophoneCard
+          onAgree={() => microphone.accept(voice.listen)}
+          onDecline={microphone.decline}
+        />
+      )}
       {conversation.asking && <ConsentCard onChoose={conversation.choose} />}
       <div aria-live="polite" className="flex w-full flex-col gap-3 text-left">
         {conversation.turns.map((turn, index) => (
@@ -148,8 +159,12 @@ export function VoiceHome() {
               <Replied text={turn.answer.text} />
             ) : (
               <p className="m-0 text-muted-foreground">
-                {turn.answer.failed ? 'Gemma could not be reached.' : 'Gemma is not turned on.'} You
-                can still <Link to={PATIENT_EXPERTS_PATH}>choose a health expert</Link>.
+                {turn.answer.notConfigured
+                  ? 'Gemma has no API key on this server.'
+                  : turn.answer.failed
+                    ? 'Gemma could not be reached.'
+                    : 'Gemma is not turned on.'}{' '}
+                You can still <Link to={PATIENT_EXPERTS_PATH}>choose a health expert</Link>.
               </p>
             )}
           </div>

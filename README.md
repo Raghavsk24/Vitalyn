@@ -40,7 +40,7 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
           │    Auth                  ──► patient and family accounts        │
           │    Postgres + RLS        ──► records visible only to linked users│
           │    pg_cron               ──► upcoming doses, missed-dose alerts │
-          │    place-alert-call      ──► phone alerts (not deployed)        │
+          │    place-alert-call      ──► phone alerts (you deploy it)       │
           └─────────────────────────────────────────────────────────────────┘
                                        ┆ POST /v1/calls (only if live calls are turned on)
                                        ▼
@@ -78,7 +78,24 @@ An alert is raised when a dose is still untouched after its grace period, which 
 
 Each alert gets at most one call, and calls are spaced by a cooldown so that several missed doses don't ring a phone over and over. A red flag only waits for earlier red-flag calls, which keeps a missed dose from delaying it.
 
-No phone rings today. In local development without Supabase the website records a mocked call, and on Supabase it places no call at all. A server function for real calls through AgentPhone is written and tested, but it is not deployed and stays a dry run unless live calls are switched on. Its message is fixed and carries no names or health details, because anyone may answer the phone.
+This repository has no AgentPhone key and places no real call by itself. Without Supabase, the website records a mocked call. On Supabase, the website asks the `place-alert-call` function to handle each alert the database raised (only when `VITE_ALERT_CALLS=true`), sending nothing but the alert id with the signed-in user's token. The function checks the user may see the alert, claims the alert's one call, picks a family number that has recorded and verified consent, applies the call limits, and records the result, which the alerts screen then shows (`queued`, `failed`, or `cooldown` with the reason). It stays a dry run, placing nothing and writing nothing, unless `AGENTPHONE_LIVE_CALLS` is exactly `true`. Its message is fixed and carries no names or health details, because anyone may answer the phone.
+
+The calling path is unit-tested against fakes. It has not been run against a real AgentPhone account or a deployed Supabase project.
+
+**Set up calls (your own keys)**
+
+1. Create an AgentPhone account and a voice agent, and note the API key and agent id.
+2. Deploy the function and set its secrets (the CLI is logged in and linked to your project):
+
+   ```bash
+   supabase functions deploy place-alert-call
+   supabase secrets set AGENTPHONE_API_KEY=... AGENTPHONE_AGENT_ID=... VITALYN_ALLOWED_ORIGIN=https://your-site.example
+   ```
+
+   Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY`; if your project does not, set them and `SUPABASE_SERVICE_ROLE_KEY` as secrets too. The service role key stays in the function and never gets a `VITE_` prefix. Add `--no-verify-jwt` if your project uses publishable keys; the function checks the session itself.
+3. Set `VITE_ALERT_CALLS=true` in `.env.local` (and in Vercel), and restart the website.
+4. A family member adds a phone number on the alerts screen and agrees. The function only dials a number whose consent is verified, and the website has no verification step yet, so once you have confirmed the number is yours, mark it in the SQL editor: `update public.call_consents set verified_at = now() where phone = '+12175550100' and withdrawn_at is null;`.
+5. Try a dry run first: the alerts screen says no call was placed. For real calls, run `supabase secrets set AGENTPHONE_LIVE_CALLS=true`.
 
 ### Family Dashboard
 
@@ -88,11 +105,11 @@ All of that health data is invented by a seeded generator for one made-up person
 
 On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser. "Health data" shows the same invented readings as the family dashboard, as ten topics, each in its own color, with a checklist of which change rules are met.
 
-Two features are not connected yet:
+One feature needs your own key:
 
-- **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
-- **Talk to Vitalyn:** the dashboard holds a spoken or typed conversation, and hands a health problem to the matching expert. It uses the same setting and consent as the experts.
-- **Health experts:** twelve cartoon doctors the patient can talk to or type to. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true`; then, after the patient agrees, what they say goes to Google's Gemma through a server function (`supabase/functions/expert-reply`) that holds the key. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier and use for medical advice, so check them before real patients use it. Speech recognition is the browser's own, which may send audio to its maker.
+- **Talk to Vitalyn and the health experts:** the dashboard holds a spoken or typed conversation and hands a health problem to the matching expert. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true` and a Gemma key is set; with no key the screen says so and shows the fixed guidance. Typing and the buttons always work. Before the microphone is first used the patient is asked to agree, and before anything goes to Gemma they are asked again. What the patient says aloud is saved as a check-in note that family can see (never a red flag); typed text is not saved. The model is told never to diagnose or advise on medicines, and urgent-help advice (911, 988) stays on screen.
+
+  **Set up replies (your own key):** get a free key from [Google AI Studio](https://aistudio.google.com/). For the development server, put `VITE_EXPERT_AI=true` and `GEMINI_API_KEY=...` in `.env.local` (optionally `GEMMA_MODEL`); the key stays in the Vite server, which only answers your own computer. On Supabase, run `supabase functions deploy expert-reply` and `supabase secrets set GEMINI_API_KEY=... VITALYN_ALLOWED_ORIGIN=https://your-site.example`, then build with `VITE_EXPERT_AI=true`. With Supabase on during development the website calls the deployed function; set `VITE_EXPERT_AI_LOCAL=true` to use the local route and key instead. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier and use for medical advice, so use made-up details and check them before real patients use it. Speech recognition is the browser's own, which may send audio to its maker. This path is tested with mocked replies, not with a live key.
 
 ```ts
 const recent = average(recentList, rule.metric)!;
