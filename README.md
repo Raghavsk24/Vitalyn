@@ -53,7 +53,7 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 ### Accounts and Family Linking
 
-People sign up as either a patient or a family member, because each role gets its own screens. A patient makes an invite code under "Settings", and a family member enters it to see that patient. The code works once and expires after 30 minutes, so an old message with a code in it can't be used later.
+People sign up as either a patient or a family member, because each role gets its own screens. A patient makes an invite code under "Settings" ("My family"), and a family member enters it to see that patient. The code works once and expires after 30 minutes, so an old message with a code in it can't be used later.
 
 The database enforces the rules, so the website is not the only thing protecting records:
 
@@ -86,13 +86,14 @@ The family dashboard shows the family's own records first: today's doses, adhere
 
 All of that health data is invented by a seeded generator for one made-up person, and no wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
 
-On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser. "Health data" shows the same invented readings as the family dashboard, as ten topics, each in its own color, with a checklist of which change rules are met.
+On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser, so they do not follow the patient to another device. "Health data" shows the same invented readings as the family dashboard, as ten topics, each in its own color, with a checklist of which change rules are met.
 
-Two features are not connected yet:
+Two features use an AI model, and both are off until you turn them on:
 
-- **Voice agent:** pressing it animates it to the microphone's volume. Nothing is recorded, sent or answered.
-- **Talk to Vitalyn:** the dashboard holds a spoken or typed conversation, and hands a health problem to the matching expert. It uses the same setting and consent as the experts.
-- **Health experts:** twelve cartoon doctors the patient can talk to or type to. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true`; then, after the patient agrees, what they say goes to Google's Gemma through a server function (`supabase/functions/expert-reply`) that holds the key. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier and use for medical advice, so check them before real patients use it. Speech recognition is the browser's own, which may send audio to its maker.
+- **Talk to Vitalyn:** the dashboard is a circle to press and speak to, or a box to type in. Vitalyn answers, reads the reply aloud, and hands a health problem to the matching expert. It uses the same setting and consent as the experts.
+- **Health experts:** twelve cartoon doctors the patient can talk or type to. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true`; then, after the patient agrees, what they say goes to Google's Gemma through a server function (`supabase/functions/expert-reply`) that holds the key. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier and use for medical advice, so check them before real patients use it. Speech recognition is the browser's own, which may send audio to its maker.
+
+Voice check-ins that record what the patient says are not built yet.
 
 ```ts
 const recent = average(recentList, rule.metric)!;
@@ -152,6 +153,8 @@ VITE_SUPABASE_URL=
 VITE_SUPABASE_PUBLISHABLE_KEY=
 ```
 
+Gemma replies for Talk to Vitalyn and the experts are optional. To try them locally, set `VITE_EXPERT_AI=true` and a `GEMINI_API_KEY` from Google AI Studio in `.env.local`; the development server uses the key, so never give it a `VITE_` prefix.
+
 **5. Set up Supabase**
 
 Skip this step if you left the variables empty. Otherwise, in your Supabase project:
@@ -171,7 +174,7 @@ npm run dev
 
 *Production:*
 
-Set the two variables in Vercel and deploy the project there. To check the build first:
+Set the two Supabase variables in Vercel and deploy the project there. To turn on Gemma replies, also set `VITE_EXPERT_AI=true` and add `GEMINI_API_KEY` as a secret of the `expert-reply` function. To check the build first:
 
 ```bash
 npm run build
