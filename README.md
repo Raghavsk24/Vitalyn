@@ -8,8 +8,12 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 <table>
   <tr>
-    <td><img src="docs/organizer-3d/pill-organizer-front.png" alt="Front view of the Vitalyn pill organizer with labelled parts" width="100%"></td>
-    <td><img src="docs/organizer-3d/pill-organizer-back.png" alt="Back view of the Vitalyn pill organizer showing the phone backrest and charging cable opening" width="100%"></td>
+    <td><img src="docs/images/landing.png" alt="Vitalyn landing page showing the pill organizer with a phone stand" width="100%"></td>
+    <td><img src="docs/images/talk-to-vitalyn.png" alt="Talk to Vitalyn, the patient dashboard with a voice circle and a box to type in" width="100%"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/dose-guide.png" alt="Dose guide marking the Thursday evening compartment on the organizer diagram" width="100%"></td>
+    <td><img src="docs/images/family-dashboard.png" alt="Family dashboard with an alert, today's doses and the last 7 days" width="100%"></td>
   </tr>
 </table>
 
@@ -56,20 +60,11 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 ### Accounts and Family Linking
 
+<img src="docs/images/invite-code.png" alt="Settings screen showing a one-time invite code" width="100%">
+
 People sign up as a patient or a family member, and each role gets its own screens. A patient makes an invite code in Settings, and a family member enters it to see that patient. The code works once and expires after 30 minutes, so an old message can't be reused.
 
 Codes are stored hashed and a link is only ever made by redeeming one, which means a family member can't guess their way into a stranger's records. One family account follows one patient, and a patient can have several family members.
-
-```
-Patient               Database                       Family member
-   │ make code           │                                 │
-   ├────────────────────►│ store hash, expires in 30 min   │
-   │◄────────── code ────┤                                 │
-   ┆ tell the code aloud ┆ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─►┆
-   │                     │◄────────────── redeem code ─────┤
-   │                     │ check hash, 5 wrong tries/hour  │
-   │                     │ link made, code used up         │
-```
 
 The database enforces the rules, so the website is not the only thing protecting records:
 
@@ -80,73 +75,43 @@ The database enforces the rules, so the website is not the only thing protecting
 
 ### Doses and Check-ins
 
-Family members add each medicine with its days of the week and a morning or evening slot, and Vitalyn keeps the next 7 days filled with doses. Editing the schedule only changes doses that are untouched and in the future, so history stays as it happened.
+<img src="docs/images/check-in.png" alt="Check-in question about a fall, dizziness or chest pain, with emergency advice shown after answering Yes" width="100%">
+
+Medicines are added with a days-of-the-week and morning or evening slot, and Vitalyn keeps the next 7 days filled with doses. Editing the schedule only changes doses that are untouched and in the future, so history stays as it happened.
 
 On the patient's phone, a dose opens an hour before it is due. A short check-in asks about feelings, eating, a fall, dizziness or chest pain, and struggles. Every step can be skipped, because a question should never stand between someone and their medicine. A diagram of the organizer then marks the compartment to open.
-
-```
-scheduled ──1 h before due──► due ──► check-in ──► "I took it" ──► taken
-    │                          │         │
-    │                          │         └─ "Skip and show my medicine" ─┐
-    │                          └─ "I am skipping it" ──────────────────► skipped
-    └── untouched past the grace period ──► missed ──► alert
-```
 
 A wrong tap can be undone for 10 minutes, and a missed dose can be recorded as already taken for 24 hours after it was due. The dose keeps what it said before, so family can see that it was corrected. Vitalyn cannot confirm that pills were swallowed: "I took it" is the patient's own report.
 
 ### Alerts and Calls
 
+<img src="docs/images/alert-settings.png" alt="Alert settings with the family phone number form, the call text and the grace period" width="100%">
+
 An alert is raised when a dose is untouched after its grace period (family choose 30, 60 or 120 minutes), or when a check-in reports a fall, dizziness or chest pain. On Supabase the database raises alerts itself, so they don't need an open browser. Each alert gets at most one call, spaced by a cooldown so several missed doses don't ring a phone repeatedly.
 
-```
- pg_cron, every minute                     place-alert-call (you deploy it)
- raise_missed_dose_alerts()                1. the signed-in user may see the alert
-   dose untouched past grace ──► alert ──► 2. claim_alert_call(): one call per alert
- red-flag check-in ──trigger ──► alert     3. cooldown, 6 missed / 10 total per 24 h
-                                           4. family number with verified consent
- dry run unless AGENTPHONE_LIVE_CALLS=true 5. POST /v1/calls ──► AgentPhone
-```
+The repository holds no AgentPhone key and places no call by itself. Without Supabase the website records a mocked call. The message is fixed and carries no names or health details, because anyone may answer the phone.
 
-The repository holds no AgentPhone key and places no call by itself. Without Supabase the website records a mocked call. The message is fixed and carries no names or health details, because anyone may answer the phone. The calling path is unit-tested against fakes only, so treat it as untested against a real phone line.
+The calling path is unit-tested against fakes only, so treat it as untested against a real phone line.
 
 A held-back alert still appears on the dashboard, but it is never called later, which keeps one bad morning from ringing a family member all day.
 
 ### Health Data and Talk to Vitalyn
 
-Below the family's own records (doses, adherence, check-ins, alerts), the family dashboard shows heart, sleep, mobility and activity readings of the kind an Apple Watch collects. All of it is invented by a seeded generator, and no wearable is connected. Notable changes compare the last 7 days with the days before, using thresholds that are stated on screen and are not medical limits.
+<img src="docs/images/health-dashboard.png" alt="Family health tabs with an overview of heart rate, sleep, steps and notable changes" width="100%">
 
-| Rule | Counts as a change |
-|---|---|
-| Time asleep | 45 minutes |
-| Step count, HRV, time in daylight | 20%, 20%, 30% |
-| Resting heart rate | 5 BPM |
-| Blood oxygen, respiratory rate | 2 points, 2 breaths a minute |
+Below the family's own records (doses, adherence, check-ins, alerts), the family dashboard shows heart, sleep, mobility and activity readings of the kind an Apple Watch collects. All of it is invented by a seeded generator, and no wearable is connected. Notable changes compare the last 7 days with the days before, using thresholds that are not medical limits.
 
 On the patient side, the dashboard is Talk to Vitalyn. The patient speaks or types, and Vitalyn hands a health problem to the matching expert, one of twelve cartoon doctors. Replies are fixed guidance unless you add your own Gemma key.
 
 Before the microphone is used the patient agrees once, and agrees again before anything goes to Gemma. What the patient says aloud is saved as a note that family can see, but typed text is not. The model is told never to diagnose or advise on medicines.
 
-```
- patient speaks or types ──► consent card ──► expert-reply function ──► Gemma
-        │                      (mic, then Gemma)        │
-        │                                               ▼
-        └─ no key or no network ──► fixed guidance   expert page, 911 / 988 advice always shown
-```
-
 ### Pill Organizer
+
+<img src="docs/organizer-3d/pill-organizer-front.png" alt="Front view of the Vitalyn pill organizer with labelled parts" width="100%">
 
 The organizer is one printed tray with 14 compartments, a morning and an evening for each day of the week, and a stand behind them that holds the phone. It has no sensors, electronics or lock, so Vitalyn relies on the patient's tap and cannot confirm that pills were swallowed. The model is written in OpenSCAD and prints in four colors, which are also the colors of the website.
 
-Because the tray is plain plastic, "smart" here means how it works with the phone it holds. The phone slot is sized for one phone, and the test pieces let you check the fit before committing to the full print.
-
-| Part | Size or detail |
-|---|---|
-| Compartments (14) | 22 × 25 × 18 mm inside, curved floors |
-| Phone slot | 18 mm wide, fits an iPhone 12 in a thick case |
-| Backrest | leans back 20° |
-| Whole tray | about 180 × 144 × 79 mm |
-
-The source is `cad/src/pill_organizer.scad`, with small fit-test pieces to print first. Download `docs/organizer-3d/pill-organizer.html` and open it in a browser for a labelled 3D view.
+Because the tray is plain plastic, "smart" here means how it works with the phone it holds. The phone slot is 18 mm wide and sized for one phone, and the test pieces let you check the fit before committing to the full print. The source is `cad/src/pill_organizer.scad`. Download `docs/organizer-3d/pill-organizer.html` and open it in a browser for a labelled 3D view.
 
 ## Getting Started
 
