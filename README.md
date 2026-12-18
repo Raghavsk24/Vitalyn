@@ -15,11 +15,11 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 <div align="center">
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white) ![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=blue)
 
-![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white) ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=for-the-badge&logo=shadcnui&logoColor=white) ![Node.js](https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white) ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=for-the-badge&logo=shadcnui&logoColor=white) ![Node.js](https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 
-![Supabase](https://img.shields.io/badge/Supabase-181818?style=for-the-badge&logo=supabase&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) ![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=blue) ![OpenSCAD](https://img.shields.io/badge/openscad-%23F9D72C.svg?style=for-the-badge&logo=openscad&logoColor=black&logoSize=auto)
+![Supabase](https://img.shields.io/badge/Supabase-181818?style=for-the-badge&logo=supabase&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-464647?style=for-the-badge&logo=deno&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white) ![OpenSCAD](https://img.shields.io/badge/openscad-%23F9D72C.svg?style=for-the-badge&logo=openscad&logoColor=black&logoSize=auto)
 
 ![npm](https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-%236E9F18?style=for-the-badge&logo=Vitest&logoColor=%23fcd703) ![Git](https://img.shields.io/badge/GIT-E44C30?style=for-the-badge&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)
 
@@ -53,34 +53,38 @@ Vitalyn helps adults aged 65 and older keep up with their medicines, and lets th
 
 ### Accounts and Family Linking
 
-People sign up as either a patient or a family member, because each role gets its own screens. A patient makes an invite code under "Settings" ("My family"), and a family member enters it to see that patient. The code works once and expires after 30 minutes, so an old message with a code in it can't be used later.
+People sign up as a patient or a family member, and each role gets its own screens. A patient makes an invite code under "Settings", and a family member enters it to see that patient. The code works once and expires after 30 minutes.
 
-The database enforces the rules, so the website is not the only thing protecting records:
+The database enforces the rules, not just the website:
 
 - **Linking:** a link can only be made by redeeming a code, and codes are stored hashed.
 - **Guessing:** each account is limited to 5 wrong codes an hour and 20 a day.
 - **Access:** row-level security hides a patient's records from anyone who is not linked to them.
-- **Removal:** the patient can remove a family member, which ends their access at once. What is already on that person's open page clears at its next reload.
+- **Removal:** the patient can remove a family member, which ends their access at once.
 
-Anyone signed in can also delete their own account from the account menu, and a patient's records are deleted with it.
+Anyone signed in can delete their own account, and a patient's records go with it.
 
 ### Medications and Check-ins
 
-Family members add each medicine with its instructions, days of the week, and a morning or evening slot. Vitalyn keeps the next 7 days filled with doses, and editing the schedule only changes doses that are still untouched and in the future, so history stays as it happened.
+The patient adds their medicines on My medicines by searching a list, then places each in a morning or evening compartment; the week shows as 14 tiles. Vitalyn keeps the next 7 days filled with doses, and editing only changes doses that are untouched and in the future, so history stays as it happened.
 
-On the patient's phone, a dose opens an hour before it is due. A short check-in asks how they feel, whether they ate, whether they had a fall, dizziness, or chest pain, and what they are struggling with. It can be skipped at every step, because a question should never stand between someone and their medicine.
+On the patient's phone, a dose opens an hour before it is due. A short check-in asks how they feel, whether they ate, whether they had a fall, dizziness, or chest pain, and what they struggle with. Every step can be skipped, because a question should never stand between someone and their medicine.
 
-Next, a diagram of the organizer marks the compartment to open, and the patient records the dose as taken or skipped. A wrong tap can be corrected, and family can see that it was. On My medicines, the patient searches for and adds their medicines, then places each in the morning or evening compartment of a weekday; the week is then shown as 14 tiles.
+A diagram of the organizer then marks the compartment to open, and the patient records the dose as taken or skipped. A wrong tap can be corrected, and family can see that it was.
 
 ### Alerts and Calls
 
-An alert is raised when a dose is still untouched after its grace period, which family can set to 30, 60, or 120 minutes, or when a check-in reports a fall, dizziness, or chest pain. With Supabase, the database raises these alerts itself, so they don't depend on anyone having the website open.
+An alert is raised when a dose is untouched after its grace period (30, 60, or 120 minutes, set by family) or when a check-in reports a fall, dizziness, or chest pain. With Supabase, the database raises alerts itself, so they don't depend on an open website.
 
-Each alert gets at most one call, and calls are spaced by a cooldown so that several missed doses don't ring a phone over and over. A red flag only waits for earlier red-flag calls, which keeps a missed dose from delaying it.
+Each alert gets at most one call, spaced by a cooldown so several missed doses don't ring a phone over and over. A red flag only waits for earlier red-flag calls.
 
-This repository has no AgentPhone key and places no real call by itself. Without Supabase, the website records a mocked call. On Supabase, the website asks the `place-alert-call` function to handle each alert the database raised (only when `VITE_ALERT_CALLS=true`), sending nothing but the alert id with the signed-in user's token. The function checks the user may see the alert, claims the alert's one call, picks a family number that has recorded and verified consent, applies the call limits, and records the result, which the alerts screen then shows (`queued`, `failed`, or `cooldown` with the reason). It stays a dry run, placing nothing and writing nothing, unless `AGENTPHONE_LIVE_CALLS` is exactly `true`. Its message is fixed and carries no names or health details, because anyone may answer the phone.
+This repository has no AgentPhone key and places no real call by itself. Without Supabase, the website records a mocked call. On Supabase, with `VITE_ALERT_CALLS=true`, it sends only the alert id and the user's token to the `place-alert-call` function.
 
-The calling path is unit-tested against fakes. It has not been run against a real AgentPhone account or a deployed Supabase project.
+The function checks access, claims the alert's one call, picks a family number with verified consent, applies the call limits and records the result, which the dashboard shows. It is a dry run unless `AGENTPHONE_LIVE_CALLS` is exactly `true`.
+
+The message is fixed and carries no names or health details, because anyone may answer the phone.
+
+The calling path is unit-tested against fakes only.
 
 **Set up calls (your own keys)**
 
@@ -92,24 +96,28 @@ The calling path is unit-tested against fakes. It has not been run against a rea
    supabase secrets set AGENTPHONE_API_KEY=... AGENTPHONE_AGENT_ID=... VITALYN_ALLOWED_ORIGIN=https://your-site.example
    ```
 
-   Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY`; if your project does not, set them and `SUPABASE_SERVICE_ROLE_KEY` as secrets too. The service role key stays in the function and never gets a `VITE_` prefix. Add `--no-verify-jwt` if your project uses publishable keys; the function checks the session itself.
+   Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY`; if yours does not, set them and `SUPABASE_SERVICE_ROLE_KEY` as secrets too. Add `--no-verify-jwt` if your project uses publishable keys; the function checks the session itself.
 3. Set `VITE_ALERT_CALLS=true` in `.env.local` (and in Vercel), and restart the website.
-4. A family member adds a phone number on the alerts screen and agrees. The function only dials a number whose consent is verified, and the website has no verification step yet, so once you have confirmed the number is yours, mark it in the SQL editor: `update public.call_consents set verified_at = now() where phone = '+12175550100' and withdrawn_at is null;`.
-5. Try a dry run first: the alerts screen says no call was placed. For real calls, run `supabase secrets set AGENTPHONE_LIVE_CALLS=true`.
+4. A family member adds a phone number under "Alert settings" on the dashboard and agrees. The function dials only verified numbers and the website has no verification step, so mark yours in the SQL editor: `update public.call_consents set verified_at = now() where phone = '+12175550100' and withdrawn_at is null;`.
+5. Try a dry run first. For real calls, run `supabase secrets set AGENTPHONE_LIVE_CALLS=true`.
 
 ### Family Dashboard
 
-The family dashboard shows the family's own records first: today's doses, adherence over seven days, check-ins with the patient's notes, and alerts. Below them are heart, sleep, mobility, activity, and other readings of the kind an Apple Watch collects, plus insights from voice conversations.
+The family dashboard shows the family's own records first: today's doses, seven-day adherence, check-ins with the patient's notes, and alerts. Below them are readings of the kind an Apple Watch collects, plus insights from voice conversations.
 
-All of that health data is invented by a seeded generator for one made-up person, and no wearable is connected. The overview compares the last 7 days with the days before using thresholds stated on screen, which are not medical limits.
+That health data is invented by a seeded generator, and no wearable is connected.
 
-On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which can be changed under "Settings" and are kept only in that browser, so they do not follow the patient to another device. "Health data" shows the same invented readings as the family dashboard, as ten topics, each in its own color, with a checklist of which change rules are met.
+The overview compares the last 7 days with the days before, using thresholds stated on screen that are not medical limits.
+
+On the patient side, the dashboard is the voice agent. A first-time setup asks for a name, home, age, medical history and documents, which stay in that browser.
+
+"Health data" shows the same invented readings in ten colored topics, with a checklist of which change rules are met.
 
 One feature needs your own key:
 
-- **Talk to Vitalyn and the health experts:** the dashboard holds a spoken or typed conversation and hands a health problem to the matching expert. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true` and a Gemma key is set; with no key the screen says so and shows the fixed guidance. Typing and the buttons always work. Before the microphone is first used the patient is asked to agree, and before anything goes to Gemma they are asked again. What the patient says aloud is saved as a check-in note that family can see (never a red flag); typed text is not saved. The model is told never to diagnose or advise on medicines, and urgent-help advice (911, 988) stays on screen.
+- **Talk to Vitalyn and the health experts:** the dashboard holds a spoken or typed conversation and hands a health problem to the matching expert. Replies are fixed guidance unless the website is built with `VITE_EXPERT_AI=true` and a Gemma key is set. The patient agrees before the microphone is first used and again before anything goes to Gemma. What they say aloud is saved as a check-in note family can see (never a red flag); typed text is not saved. The model never diagnoses, and urgent-help advice (911, 988) stays on screen.
 
-  **Set up replies (your own key):** get a free key from [Google AI Studio](https://aistudio.google.com/). For the development server, put `VITE_EXPERT_AI=true` and `GEMINI_API_KEY=...` in `.env.local` (optionally `GEMMA_MODEL`); the key stays in the Vite server, which only answers your own computer. On Supabase, run `supabase functions deploy expert-reply` and `supabase secrets set GEMINI_API_KEY=... VITALYN_ALLOWED_ORIGIN=https://your-site.example`, then build with `VITE_EXPERT_AI=true`. With Supabase on during development the website calls the deployed function; set `VITE_EXPERT_AI_LOCAL=true` to use the local route and key instead. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier and use for medical advice, so use made-up details and check them before real patients use it. Speech recognition is the browser's own, which may send audio to its maker. This path is tested with mocked replies, not with a live key.
+  **Set up replies (your own key):** get a free key from [Google AI Studio](https://aistudio.google.com/). For the development server, put `VITE_EXPERT_AI=true` and `GEMINI_API_KEY=...` in `.env.local` (optionally `GEMMA_MODEL`); the key stays in the Vite server. On Supabase, run `supabase functions deploy expert-reply` and `supabase secrets set GEMINI_API_KEY=... VITALYN_ALLOWED_ORIGIN=https://your-site.example`, then build with `VITE_EXPERT_AI=true`. Set `VITE_EXPERT_AI_LOCAL=true` to use the local route while Supabase is on. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) bar personal information on the free tier, so use made-up details. Speech recognition is the browser's own, which may send audio to its maker. This path is tested with mocked replies only.
 
 ```ts
 const recent = average(recentList, rule.metric)!;
@@ -121,9 +129,9 @@ const limit =
 
 ### Pill Organizer
 
-The organizer is a single printed tray with 14 compartments, one for each morning and evening of the week, and a stand behind them that holds the phone. The compartments have curved floors so that pills slide up the side and are easier to pick out. It is modelled in OpenSCAD and prints in four colors, which are also the colors of the website.
+The organizer is a single printed tray with 14 compartments, one for each morning and evening of the week, and a stand behind them that holds the phone. The compartments have curved floors so pills are easier to pick out. It is modelled in OpenSCAD and prints in four colors, which are also the website's colors.
 
-The tray has no sensors, electronics, or lock, so Vitalyn relies on the patient's tap and cannot confirm that pills were swallowed. The phone slot is 18 mm wide to fit an iPhone 12 in a thick case, and the source includes small test pieces so the fit can be checked before the full print.
+The tray has no sensors, electronics, or lock, so Vitalyn relies on the patient's tap and cannot confirm that pills were swallowed. The phone slot is 18 mm wide to fit an iPhone 12 in a thick case, and small test pieces check the fit before the full print.
 
 The model lives in `cad/src/pill_organizer.scad`, and `docs/organizer-3d/pill-organizer.html` is a labelled 3D view that opens in a browser.
 
