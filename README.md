@@ -175,7 +175,7 @@ Gemma replies for Talk to Vitalyn and the experts are optional. To try them loca
 
 Skip this step if you left the variables empty. Otherwise, in your Supabase project:
 
-- Apply the files in `supabase/migrations/` in file-name order, with the SQL editor or `supabase db push`. Two of them schedule jobs with `pg_cron`.
+- Apply the files in `supabase/migrations/` in file-name order, with the SQL editor or, on a new empty project, `supabase db push`. Two of them schedule jobs with `pg_cron`. On a project that already has some of them, apply only the missing ones in the SQL editor: `supabase db push` would try to apply them all again.
 - Under Authentication, allow new sign-ups with the Email provider only, turn **Confirm email** on, set the minimum password length to 8, and leave CAPTCHA protection off.
 - Under URL Configuration, set the Site URL to the website's address and add its `/login` and `/reset-password` pages to the Redirect URLs, including `http://localhost:5173` for development. Keep the `.ConfirmationURL` link in the confirmation and password reset emails.
 - Set up your own SMTP server, because Supabase's built-in sender is rate limited and does not deliver to the public.
@@ -190,7 +190,7 @@ npm run dev
 
 *Production:*
 
-Set the two Supabase variables in Vercel and deploy the project there. To turn on Gemma replies, also set `VITE_EXPERT_AI=true` and add `GEMINI_API_KEY` as a secret of the `expert-reply` function. To check the build first:
+Set the two variables in Vercel (the project address without any path, and the publishable key) and deploy the project there. Redeploy after changing them, because they are fixed at build time. The steps for a live project are in section 5.14 of `docs/FEATURE_SPECIFICATIONS.md`. To turn on Gemma replies, also set `VITE_EXPERT_AI=true` and add `GEMINI_API_KEY` as a secret of the `expert-reply` function. To check the build first:
 
 ```bash
 npm run build
