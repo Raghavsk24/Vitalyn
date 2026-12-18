@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
 import { usePatient } from '@/data';
-import { AlertsBanner } from '@/features/alerts';
+import { AlertsBanner, FamilySettings } from '@/features/alerts';
 import { LinkPatientPage } from '@/features/auth';
 import { FamilyDashboardPage } from '@/features/family';
 import { HealthSection } from '@/features/health';
@@ -16,6 +16,7 @@ export function FamilyDashboardRoute() {
       <AlertsBanner />
       <FamilyDashboardPage />
       <HealthSection />
+      <FamilySettings />
     </>
   );
 }

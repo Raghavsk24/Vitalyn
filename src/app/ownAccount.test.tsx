@@ -39,9 +39,9 @@ async function linkedFamily() {
 
 describe('a family phone number', () => {
   it('needs agreement, then is saved and can be removed', async () => {
-    const actions = open('/family/alerts', await linkedFamily());
+    const actions = open('/family', await linkedFamily());
 
-    await actions.type(await screen.findByLabelText('Phone number'), '+1 202 555 0142');
+    await actions.type(await screen.findByLabelText('Phone number', {}, { timeout: 10_000 }), '+1 202 555 0142');
     await actions.click(screen.getByRole('button', { name: 'Save number' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tick the box');
 

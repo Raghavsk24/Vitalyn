@@ -1,6 +1,5 @@
 import { useAppData, useStore } from '../../data';
-import { Button, Card, Page } from '@/components';
-import { AlertDetails, ALERT_TYPES, compareByAge } from './AlertDetails';
+import { Button, Card } from '@/components';
 import { CALL_MESSAGE, findRecipient } from './caller';
 import { PhoneCard } from './PhoneCard';
 
@@ -81,39 +80,16 @@ function GracePeriodCard() {
   );
 }
 
-function History() {
-  const { alerts } = useAppData();
-  const newestFirst = [...alerts].sort(compareByAge);
+/** Family: call and grace-period settings, shown at the foot of the dashboard. */
+export function FamilySettings() {
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="alert-history">
-      <h2 id="alert-history" className="m-0">
-        History
+    <section className="flex flex-col gap-4" aria-labelledby="family-settings">
+      <h2 id="family-settings" className="m-0">
+        Alert settings
       </h2>
-      {newestFirst.length === 0 ? (
-        <p className="m-0">No alerts yet.</p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {newestFirst.map((alert) => (
-            <li key={alert.id}>
-              <Card tone={alert.acknowledgedAt ? 'neutral' : ALERT_TYPES[alert.type].tone}>
-                <AlertDetails alert={alert} />
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-/** Family: alert list. Shown at `/family/alerts`. */
-export function AlertsPage() {
-  return (
-    <Page title="Alerts" quiet>
-      <History />
       <PhoneCard />
       <CallCard />
       <GracePeriodCard />
-    </Page>
+    </section>
   );
 }
