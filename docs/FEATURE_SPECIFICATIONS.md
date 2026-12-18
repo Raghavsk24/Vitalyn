@@ -255,7 +255,7 @@ Conventions for the other branches:
 - The patient's Dashboard (`/patient`) is a large circle to press and speak to, with a box to type instead. The circle moves with the microphone's loudness; nothing is recorded or sent for that.
 - What the patient says goes to Vitalyn through the same Gemma setting and consent as the experts (section 5.6). When Gemma names a matching expert, the patient is taken to that expert's page with what they said, which is asked there at once. Otherwise Vitalyn's reply is read aloud, and the microphone comes back for someone who spoke.
 - Without `VITE_EXPERT_AI=true`, or when Gemma cannot be reached, the screen says so and links to the list of experts.
-- Not included: check-ins by voice, saving what was said, and insights for family from it.
+- What the patient says aloud can be saved as a note family can see (section 5.13). Not included: structured voice check-ins and insights for family from them.
 
 **Done when:** a patient can talk or type, be handed to an expert, and still reach the experts by hand when Gemma is off.
 
@@ -281,12 +281,37 @@ Conventions for the other branches:
 
 ### 5.12 Not in this phase
 
-- A voice agent that runs check-ins and records what the patient says, and one that is cleared for personal or medical information: Gemma on Google's free tier does not allow it ([issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
+- A voice agent that runs structured check-ins, and one that is cleared for personal or medical information: Gemma on Google's free tier does not allow it ([issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
 - Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app ([issue #33](https://github.com/Raghavsk24/Vitalyn/issues/33)).
-- Live phone calls ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)). `place-alert-call` is written and tested but not deployed.
+- Live phone calls ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)): the website side is built (section 5.13), but no AgentPhone account is connected and `place-alert-call` is not deployed. Shipping any Gemma or AgentPhone key is out of scope: both are bring-your-own-key.
 - Putting the patient's profile and documents in the database.
 - A screen for the patient to write a note for family, and the "Sample data" labels of section 2.
 - Settings and live testing of the live Supabase project ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)).
+
+### 5.13 Phone calls and voice agent with your own keys (`feat/bring-your-own-keys`)
+
+**Status:** in review ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20), [issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34))
+
+No Gemma or AgentPhone key is part of this repository. Anyone who clones it sets their own in `.env.local` and as Supabase function secrets (`.env.example`, README).
+
+Alert phone call:
+
+- With Supabase and `VITE_ALERT_CALLS=true`, the website sends `place-alert-call` only `{ alertId }` with the user's access token for each unacknowledged alert that has no call record. It never writes `alert.call` in this mode, because the function claims the alert itself (a website write would make every request `already_claimed`). Asking again is safe: the function never claims twice. A request that could not reach a decision is repeated after 5 minutes.
+- Without Supabase, or without the flag, the mock caller records a mocked call as before.
+- The alerts screen shows the recorded call status, and for an alert with no record, what the function said in this session (for example a dry run).
+- Unchanged safeguards: one call per alert, cooldown and daily limits, verified recorded consent, fixed message with no health details, dry run unless `AGENTPHONE_LIVE_CALLS` is exactly `true`.
+- Numbers are still not verified by the website; a cloner marks their own number verified in SQL (README).
+
+Voice agent:
+
+- Talk to Vitalyn and the experts use browser speech and Gemma, through the local development route or the `expert-reply` function. `VITE_EXPERT_AI_LOCAL=true` keeps the local route on the development server when Supabase is on.
+- With no key on the server the screen says Gemma has no API key and shows the fixed guidance. Typing and the topic buttons work with or without a microphone or a key.
+- The patient agrees once before the microphone is first used, and separately before anything goes to Gemma.
+- What the patient says aloud is saved with `addCheckInNote` ("Told Vitalyn: ..."), shown to family, never a red flag. Typed text is not saved. A hand-over from Vitalyn to an expert does not save the words twice.
+- The model never diagnoses or advises on medicines, and urgent-help advice stays. Keys are never stored or logged.
+- Not tested with a live key or a real phone call.
+
+**Done when:** tests with mocked services pass for the call request flow, the missing-key state, the microphone agreement and the saved note.
 
 ## 6. Working rules
 

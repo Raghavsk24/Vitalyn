@@ -58,16 +58,51 @@ describe('health experts', () => {
     const speak = vi.fn();
     vi.stubGlobal('speechSynthesis', { speak, cancel: vi.fn() });
     vi.stubGlobal('SpeechSynthesisUtterance', class {});
-    const { actions, unmount } = renderAt('/patient/experts/back-pain');
+    const { actions, unmount, store } = renderAt('/patient/experts/back-pain');
 
     await actions.click(screen.getByRole('button', { name: 'Start talking' }));
+    expect(heard).toBeUndefined();
+    await actions.click(screen.getByRole('button', { name: 'Use microphone' }));
     act(() => heard!.onresult!({ results: [[{ transcript: 'My back hurts' }]] }));
     expect(screen.getByRole('status')).toHaveTextContent('My back hurts');
     await actions.click(screen.getByRole('button', { name: 'Stop talking' }));
 
     expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
     expect(speak).toHaveBeenCalledOnce();
+    // What was said aloud is kept as a note for family, with no red flag.
+    const note = store.getState().checkIns.at(-1)!;
+    expect(note.note).toBe('Told the Back Pain expert: My back hurts');
+    expect(note.redFlag).toBe(false);
     unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the microphone off when the patient prefers to type, and saves no note for typing', async () => {
+    const start = vi.fn();
+    vi.stubGlobal('SpeechRecognition', class { start = start; stop = () => {}; abort = () => {}; });
+    const { actions, store } = renderAt('/patient/experts/back-pain');
+    const notes = store.getState().checkIns.length;
+    await actions.click(screen.getByRole('button', { name: 'Start talking' }));
+    await actions.click(screen.getByRole('button', { name: 'I will type' }));
+    expect(start).not.toHaveBeenCalled();
+    await actions.type(screen.getByRole('textbox', { name: 'Or type your problem' }), 'My back aches');
+    await actions.click(screen.getByRole('button', { name: 'Send' }));
+    expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
+    expect(store.getState().checkIns).toHaveLength(notes);
+    vi.unstubAllGlobals();
+  });
+
+  it('says so when the server has no Gemma key', async () => {
+    vi.stubEnv('VITE_EXPERT_AI', 'true');
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    window.localStorage.setItem(`vitalyn.expert-ai.${SEED_IDS.patient}`, 'yes');
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'not_configured' }, { status: 503 })));
+    const { actions } = renderAt('/patient/experts/back-pain');
+    await actions.click(screen.getByRole('button', { name: 'My lower back aches' }));
+    expect(await screen.findByText(/no API key on this server/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'What to do' })).toBeInTheDocument();
+    window.localStorage.clear();
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
@@ -163,6 +198,7 @@ describe('health experts', () => {
     const { actions, unmount } = renderAt('/patient');
 
     await actions.click(screen.getByRole('button', { name: 'Start listening' }));
+    await actions.click(screen.getByRole('button', { name: 'Use microphone' }));
     act(() => heard[0]!.onresult!({ results: [[{ transcript: 'Hello' }]] }));
     await actions.click(screen.getByRole('button', { name: 'Stop listening' }));
 

@@ -14,6 +14,19 @@ export interface ExpertRequest {
   messages: ExpertMessage[];
 }
 
+/** The server has no `GEMINI_API_KEY`, so Gemma cannot answer. Not a fault of the connection. */
+export class ExpertNotConfigured extends Error {
+  constructor() {
+    super('Gemma has no API key on the server.');
+    this.name = 'ExpertNotConfigured';
+  }
+}
+
+/** Turns a refusal from the server into the right error. */
+export function expertRefusal(status: number): Error {
+  return status === 503 ? new ExpertNotConfigured() : new Error(`Expert reply failed: ${status}`);
+}
+
 type Transport = (request: ExpertRequest) => Promise<unknown>;
 
 /** The local development server answers this address itself. */
@@ -23,7 +36,7 @@ const localServer: Transport = async (request) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
   });
-  if (!response.ok) throw new Error(`Expert reply failed: ${response.status}`);
+  if (!response.ok) throw expertRefusal(response.status);
   return response.json();
 };
 
