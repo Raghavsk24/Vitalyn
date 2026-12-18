@@ -6,7 +6,7 @@ import {
   useAppData,
   type Dose,
 } from '../../data';
-import { ButtonLink, Card, StatusBadge } from '@/components';
+import { Card, StatusBadge } from '@/components';
 import { doseState, tallyDoses, type DoseState } from './adherence';
 
 function DoseBadge({ state }: { state: DoseState }) {
@@ -44,7 +44,7 @@ function detail(dose: Dose, state: DoseState, graceMinutes: number): string {
 }
 
 export function TodayCard({ now }: { now: Date }) {
-  const { doses, medications, settings } = useAppData();
+  const { doses, settings } = useAppData();
   const today = dosesOn(doses, toLocalDateString(now));
   const tally = tallyDoses(today, now);
   return (
@@ -52,13 +52,6 @@ export function TodayCard({ now }: { now: Date }) {
       {today.length === 0 ? (
         <>
           <p>No doses are scheduled for today.</p>
-          {medications.length === 0 && (
-            <p>
-              <ButtonLink to="/family/medications" variant="secondary">
-                Add a medication
-              </ButtonLink>
-            </p>
-          )}
         </>
       ) : (
         <>

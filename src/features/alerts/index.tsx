@@ -1,3 +1,3 @@
 export { AlertsBanner } from './AlertsBanner';
-export { AlertsPage } from './AlertsPage';
+export { FamilySettings } from './FamilySettings';
 export { AlertsRuntime } from './AlertsRuntime';

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,6 @@ vi.mock('../features/auth', () => ({
   LinkPatientPage: () => <h1>fake link patient</h1>,
 }));
 vi.mock('../features/medications', () => ({
-  MedicationsPage: () => <h1>fake medications</h1>,
   MedicationsRuntime: function FakeRuntime() {
     useEffect(() => {
       mounts.medications += 1;
@@ -37,7 +36,7 @@ vi.mock('../features/medications', () => ({
   },
 }));
 vi.mock('../features/alerts', () => ({
-  AlertsPage: () => <h1>fake alerts</h1>,
+  FamilySettings: () => <p>fake family settings</p>,
   AlertsBanner: () => <p>fake banner</p>,
   AlertsRuntime: function FakeRuntime() {
     useEffect(() => {
@@ -146,23 +145,27 @@ describe('role guard', () => {
 });
 
 describe('family layout', () => {
-  it('navigates between tabs and shows the alerts banner on the dashboard only', async () => {
-    const { actions } = renderApp({ userId: SEED_IDS.family, route: '/family' });
-    const tab = (name: string) => screen.getByRole('link', { name });
+  it('offers only the dashboard, with the banner, health data and alert settings', () => {
+    renderApp({ userId: SEED_IDS.family, route: '/family' });
     expect(screen.getByText('fake banner')).toBeInTheDocument();
     expect(screen.getByText('fake health')).toBeInTheDocument();
-    expect(tab('Dashboard')).toHaveAttribute('aria-current', 'page');
-
-    await actions.click(tab('Medications'));
-    expect(path()).toBe('/family/medications');
-    expect(heading('fake medications')).toBeInTheDocument();
-    expect(tab('Medications')).toHaveAttribute('aria-current', 'page');
-    expect(tab('Dashboard')).not.toHaveAttribute('aria-current');
-    expect(screen.queryByText('fake banner')).not.toBeInTheDocument();
-
-    await actions.click(tab('Alerts'));
-    expect(heading('fake alerts')).toBeInTheDocument();
+    expect(screen.getByText('fake family settings')).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Family' });
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Dashboard',
+    ]);
+    expect(screen.queryByRole('link', { name: 'Medications' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Alerts' })).not.toBeInTheDocument();
   });
+
+  it.each(['/family/medications', '/family/alerts', '/family/anything'])(
+    'sends a family member from %s back to the dashboard',
+    (route) => {
+      renderApp({ userId: SEED_IDS.family, route });
+      expect(path()).toBe('/family');
+      expect(screen.getByText('fake health')).toBeInTheDocument();
+    },
+  );
 });
 
 describe('feature runtimes', () => {
@@ -173,8 +176,7 @@ describe('feature runtimes', () => {
 
   it('are mounted once and survive navigation', async () => {
     const { actions } = renderApp({ userId: SEED_IDS.family, route: '/family' });
-    await actions.click(screen.getByRole('link', { name: 'Alerts' }));
-    await actions.click(screen.getByRole('link', { name: 'Medications' }));
+    await actions.click(screen.getByRole('link', { name: 'Dashboard' }));
     expect(mounts).toEqual({ alerts: 1, medications: 1 });
   });
 

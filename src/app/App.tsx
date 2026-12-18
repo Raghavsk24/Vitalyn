@@ -1,16 +1,17 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { DataProvider, useCurrentUser, type DataStore, type SessionStorageLike } from '@/data';
-import { AlertsPage, AlertsRuntime } from '@/features/alerts';
+import { AlertsRuntime } from '@/features/alerts';
 import { SignInPage, SignUpPage } from '@/features/auth';
 import { ExpertPage, ExpertsPage } from '@/features/experts';
 import { HealthPage, HealthTopicPage } from '@/features/health';
-import { MedicationsPage, MedicationsRuntime } from '@/features/medications';
+import { MedicationsRuntime } from '@/features/medications';
 import { PatientPage } from '@/features/patient';
 import { OnboardingPage } from '@/features/profile/OnboardingPage';
 import { SettingsPage } from '@/features/profile/SettingsPage';
 import { AppShell } from './AppShell';
 import { FamilyDashboardRoute, FamilyLayout } from './FamilyLayout';
 import { PatientHomeRoute } from './PatientLayout';
+import { HOME_PATH } from './paths';
 import { publicRoutes } from './publicRoutes';
 import { RequireRole } from './RequireRole';
 import { SignedOutOnly } from './SignedOutOnly';
@@ -65,8 +66,8 @@ export function AppRoutes() {
                 <Route element={<RequireRole role="family" />}>
                   <Route path="family" element={<FamilyLayout />}>
                     <Route index element={<FamilyDashboardRoute />} />
-                    <Route path="medications" element={<MedicationsPage />} />
-                    <Route path="alerts" element={<AlertsPage />} />
+                    {/* The family sees the dashboard and nothing else. */}
+                    <Route path="*" element={<Navigate to={HOME_PATH.family} replace />} />
                   </Route>
                 </Route>
               </Route>

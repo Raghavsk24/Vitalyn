@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SEED_IDS, type Alert, type AlertCall, type AppData } from '../../data';
 import { createTestStore, renderWithStore } from '../../data/testing';
 import { AppRoutes } from '../../app/App';
-import { AlertsBanner, AlertsPage } from './index';
+import { AlertsBanner, FamilySettings } from './index';
 
 const NOW = new Date(2026, 2, 10, 10, 0, 0);
 
@@ -58,7 +58,7 @@ describe('AlertsBanner', () => {
     expect(items()).toHaveLength(1);
   });
 
-  it('lists a few, red flags first, and links to the rest', () => {
+  it('lists every open alert, red flags first, without a link elsewhere', () => {
     const store = storeWith([
       alert('a'),
       alert('b'),
@@ -66,37 +66,20 @@ describe('AlertsBanner', () => {
       alert('flag', { type: 'red_flag', createdAt: new Date(2026, 2, 9).toISOString() }),
     ]);
     renderWithStore(<AlertsBanner />, { store });
-    expect(items()).toHaveLength(3);
+    expect(items()).toHaveLength(4);
     expect(items()[0]).toHaveTextContent('Made-up alert flag.');
-    expect(screen.getByRole('link', { name: 'View all 4 alerts' })).toHaveAttribute(
-      'href',
-      '/family/alerts',
-    );
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
 
-describe('AlertsPage', () => {
+describe('FamilySettings', () => {
   it('says that calls are mocked and shows what a call would say', () => {
-    renderWithStore(<AlertsPage />, { userId: SEED_IDS.family });
+    renderWithStore(<FamilySettings />, { userId: SEED_IDS.family });
     const calls = screen.getByRole('region', { name: 'Phone calls' });
     expect(calls).toHaveTextContent('Phone calls are not connected yet.');
     expect(calls).toHaveTextContent('Daniel Sample');
     expect(calls).toHaveTextContent('This is an automated call from Vitalyn.');
     expect(calls).toHaveTextContent('not an emergency service');
-  });
-
-  it('lists the history newest first', () => {
-    const store = storeWith([
-      alert('older', { createdAt: new Date(2026, 2, 8).toISOString() }),
-      alert('newer', { acknowledgedAt: NOW.toISOString() }),
-    ]);
-    renderWithStore(<AlertsPage />, { store });
-    const [first, second] = items();
-    expect(first).toHaveTextContent('Made-up alert newer.');
-    expect(first).toHaveTextContent('Acknowledged Tue, Mar 10');
-    expect(within(first!).queryByRole('button')).not.toBeInTheDocument();
-    expect(second).toHaveTextContent('Made-up alert older.');
-    expect(within(second!).getByRole('button', { name: 'Acknowledge' })).toBeInTheDocument();
   });
 
   it.each<[AlertCall['status'] | undefined, string]>([
@@ -105,20 +88,15 @@ describe('AlertsPage', () => {
     ['failed', 'Call failed. It will not be retried.'],
     ['cooldown', 'No call was placed.'],
     [undefined, 'No call yet.'],
-  ])('reports a %s call', (status, text) => {
+  ])('reports a %s call in the banner', (status, text) => {
     const call = status ? { status, at: NOW.toISOString(), detail: 'Extra detail.' } : undefined;
-    renderWithStore(<AlertsPage />, { store: storeWith([alert('a', { call })]) });
+    renderWithStore(<AlertsBanner />, { store: storeWith([alert('a', { call })]) });
     expect(items()[0]).toHaveTextContent(text);
     if (status) expect(items()[0]).toHaveTextContent('Extra detail.');
   });
 
-  it('says when there are no alerts', () => {
-    renderWithStore(<AlertsPage />, { store: storeWith([]) });
-    expect(screen.getByText('No alerts yet.')).toBeInTheDocument();
-  });
-
   it('sets the grace period', async () => {
-    const { actions, store } = renderWithStore(<AlertsPage />);
+    const { actions, store } = renderWithStore(<FamilySettings />);
     expect(screen.queryByText(/demo/i)).not.toBeInTheDocument();
     const quick = screen.getByRole('button', { name: '30 minutes' });
     expect(screen.getByRole('button', { name: '2 hours' })).toBeInTheDocument();

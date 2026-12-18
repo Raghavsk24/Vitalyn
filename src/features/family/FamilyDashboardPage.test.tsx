@@ -260,10 +260,7 @@ describe('the rest of the page', () => {
         },
       }),
     );
-    expect(screen.getByRole('link', { name: 'Add a medication' })).toHaveAttribute(
-      'href',
-      '/family/medications',
-    );
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(card('Last 7 days')).toHaveTextContent('there is no percentage');
     expect(card('Recent check-ins')).toHaveTextContent('No check-ins in the last 7 days.');
   });

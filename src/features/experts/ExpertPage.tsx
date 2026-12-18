@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input';
 import { useCurrentUser } from '@/data';
 import { cn } from '@/lib/utils';
 import { ConsentCard } from './ConsentCard';
+import { MicrophoneCard } from './MicrophoneCard';
+import { useMicrophoneConsent } from './useMicrophoneConsent';
 import { Doctor } from './Doctor';
 import { askExpert, EXPERTS, type Expert, type ExpertReply } from './experts';
 import type { HandOff } from './handOff';
@@ -43,6 +45,7 @@ function Conversation({ expert }: { expert: Expert }) {
   });
   const { turns, busy } = conversation;
   const voice = useVoice((said) => conversation.ask(said, true));
+  const microphone = useMicrophoneConsent(user?.id);
   const ask = (said: string) => {
     voice.cancel();
     conversation.ask(said);
@@ -54,7 +57,8 @@ function Conversation({ expert }: { expert: Expert }) {
     received.current = true;
     // Cleared, so a reload does not send it again.
     navigate(location.pathname, { replace: true, state: null });
-    conversation.ask(handOff.said, handOff.spoken);
+    // Vitalyn already saved what was said.
+    conversation.ask(handOff.said, handOff.spoken, false);
     // Only on arrival.
   }, []);
 
@@ -73,11 +77,15 @@ function Conversation({ expert }: { expert: Expert }) {
       </div>
       <Page title={expert.name} />
       {handOff && <p className="m-0 text-muted-foreground">Vitalyn connected you to this expert.</p>}
+      <p className="m-0 text-sm text-muted-foreground">
+        Replies are general information, not a diagnosis. What you say aloud is saved as a note for
+        your family.
+      </p>
 
       {voice.supported ? (
         <Button
           className="rounded-full px-8"
-          onClick={voice.listening ? voice.stop : voice.listen}
+          onClick={voice.listening ? voice.stop : () => microphone.request(voice.listen)}
         >
           {voice.listening ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}
           {voice.listening ? 'Stop talking' : 'Start talking'}
@@ -109,6 +117,12 @@ function Conversation({ expert }: { expert: Expert }) {
         </Button>
       </form>
 
+      {microphone.asking && (
+        <MicrophoneCard
+          onAgree={() => microphone.accept(voice.listen)}
+          onDecline={microphone.decline}
+        />
+      )}
       {conversation.asking && <ConsentCard onChoose={conversation.choose} />}
 
       <div aria-live="polite" className="flex w-full flex-col gap-3 text-left">
@@ -121,9 +135,11 @@ function Conversation({ expert }: { expert: Expert }) {
               <Replied text={turn.answer.text} />
             ) : (
               <>
-                {turn.answer.failed && (
+                {(turn.answer.failed || turn.answer.notConfigured) && (
                   <p className="m-0 text-muted-foreground">
-                    Gemma could not be reached, so here is the basic advice.
+                    {turn.answer.notConfigured
+                      ? 'Gemma has no API key on this server, so here is the basic advice.'
+                      : 'Gemma could not be reached, so here is the basic advice.'}
                   </p>
                 )}
                 <Advice reply={askExpert(expert, turn.said, user?.name ?? 'The patient')} />

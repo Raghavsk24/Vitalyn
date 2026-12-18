@@ -112,7 +112,7 @@ docs/               this document and the organizer 3D viewer
 | `/patient/experts`, `/patient/experts/:expertId` | Patient | Health experts |
 | `/patient/settings` | Patient | About you, medical history, documents, My family |
 | `/family` | Family | Dashboard |
-| `/family/medications`, `/family/alerts` | Family | Medications, alerts |
+| `/family/*` (any other address) | Family | Redirects to `/family` |
 
 Unknown addresses go to `/`. The development server also answers `/api/expert-reply` (see section 5.6).
 
@@ -188,6 +188,7 @@ Conventions for the other branches:
 - Each trend chart has a sentence and a table of daily values for screen readers. Chart code loads on demand.
 - Sample data is stored as days before today, so it always ends yesterday. It describes an invented person and is shown to every family account, linked or not. The patient's Health data screen (section 5.8) uses the same data.
 - Conversation insights (mood, sleep, appetite, pain, concerns, follow-ups) from synthetic transcripts, labelled as a preview of a voice agent that does not exist yet.
+- A family member sees the health dashboard only: `/family` is their single screen and its navigation has one entry. `/family/medications`, `/family/alerts` and any other `/family/...` address redirect to `/family`. Open alerts are listed in full in the banner above the records, and the "Alert settings" section at the foot holds the family phone number, what a call would say and the grace period. This restriction is in the interface only; database access rules are unchanged. The medication schedule screen is no longer reachable by the family.
 - The medications and alerts pages use Tailwind and shadcn/ui; the three feature CSS files are gone. The organizer card now matches the design in `cad/` ([issue #35](https://github.com/Raghavsk24/Vitalyn/issues/35)).
 - Everything synthetic is meant to be labelled "Sample data"; the signed-in redesign dropped that label from the screens, so it is not shown now (section 5.12).
 
@@ -210,7 +211,7 @@ Conventions for the other branches:
 
 **Status:** merged
 
-- The signed-in app has its own full-width frame (`src/app/AppFrame.tsx`): a collapsible side panel (a row above the screen on a phone) and an account menu with sign out and account deletion. The patient's panel lists Dashboard, My medicines, Health Experts, Health data and, at the foot, Settings. The family panel lists Dashboard, Medications and Alerts.
+- The signed-in app has its own full-width frame (`src/app/AppFrame.tsx`): a collapsible side panel (a row above the screen on a phone) and an account menu with sign out and account deletion. The patient's panel lists Dashboard, My medicines, Health Experts, Health data and, at the foot, Settings. The family panel lists only Dashboard (section 5.4).
 - The patient's Dashboard is Talk to Vitalyn (section 5.9).
 - Compact, clean styling in the brand colors. The 18px text and 48px targets of section 3 apply to patient screens on phones; wider screens use 16px text and 40px controls.
 - Health Experts: twelve cartoon doctors (Memory and Alzheimer's, Blood Pressure, Back Pain, Depression, Diabetes, Heart Health, Arthritis, Sleep, Vision, Hearing, Balance, Breathing). Choosing one opens a page where the patient speaks or types a problem.
@@ -229,7 +230,7 @@ Conventions for the other branches:
 - Landing page: Problem and How it Works, later redesigned (section 5.2).
 - Password reset: "Forgot password?" on sign-in, the same answer for any address, and `/reset-password` for the emailed link, which explains an expired or used link. The development server says reset is not available.
 - Account deletion: a confirmed "Delete account" item in the account menu for anyone signed in (`delete_my_account`). A patient's records go with the account; a family member's deletion leaves them.
-- Family phone number: added and removed on `/family/alerts` with agreement, in international form (`set_my_phone`, which records or withdraws call consent). Without any number, alerts say no call was placed instead of recording a failure. Numbers are not verified and live calls remain out of scope.
+- Family phone number: added and removed on the `/family` dashboard with agreement, in international form (`set_my_phone`, which records or withdraws call consent). Without any number, alerts say no call was placed instead of recording a failure. Numbers are not verified and live calls remain out of scope. The form now sits in the "Alert settings" section at the foot of the `/family` dashboard.
 - A note is shown as saved only once the server has accepted it; otherwise the typed text stays for another try.
 - Grace period choices are 30, 60 and 120 minutes.
 - Signed-in screens and the Supabase client load separately from the landing page.
@@ -255,7 +256,7 @@ Conventions for the other branches:
 - The patient's Dashboard (`/patient`) is a large circle to press and speak to, with a box to type instead. The circle moves with the microphone's loudness; nothing is recorded or sent for that.
 - What the patient says goes to Vitalyn through the same Gemma setting and consent as the experts (section 5.6). When Gemma names a matching expert, the patient is taken to that expert's page with what they said, which is asked there at once. Otherwise Vitalyn's reply is read aloud, and the microphone comes back for someone who spoke.
 - Without `VITE_EXPERT_AI=true`, or when Gemma cannot be reached, the screen says so and links to the list of experts.
-- Not included: check-ins by voice, saving what was said, and insights for family from it.
+- What the patient says aloud can be saved as a note family can see (section 5.13). Not included: structured voice check-ins and insights for family from them.
 
 **Done when:** a patient can talk or type, be handed to an expert, and still reach the experts by hand when Gemma is off.
 
@@ -275,18 +276,43 @@ Conventions for the other branches:
 
 - `/patient/medicines` is the companion screen of section 5.5. With no medicines it says so and offers setup.
 - Setup has two steps: add medicines by searching a built-in list (`catalog.ts`) with an amount, then fill the 14 compartments of the weekly organizer (Monday to Sunday, morning and evening) with them. The week is shown as 14 tiles; saving writes medication records through the same schedule rules as the family's Medications page (`dispenser.ts`).
-- Family still add and stop medicines on `/family/medications`.
+- The family can no longer add or stop medicines: `/family/medications` redirects to `/family` (section 5.4).
 
 **Done when:** a patient with no medicines can add some, place them in compartments and see them in today's list.
 
 ### 5.12 Not in this phase
 
-- A voice agent that runs check-ins and records what the patient says, and one that is cleared for personal or medical information: Gemma on Google's free tier does not allow it ([issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
+- A voice agent that runs structured check-ins, and one that is cleared for personal or medical information: Gemma on Google's free tier does not allow it ([issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34)).
 - Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app ([issue #33](https://github.com/Raghavsk24/Vitalyn/issues/33)).
-- Live phone calls ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)). `place-alert-call` is written and tested but not deployed.
+- Live phone calls ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)): the website side is built (section 5.13), but no AgentPhone account is connected and `place-alert-call` is not deployed. Shipping any Gemma or AgentPhone key is out of scope: both are bring-your-own-key.
 - Putting the patient's profile and documents in the database.
 - A screen for the patient to write a note for family, and the "Sample data" labels of section 2.
 - Settings and live testing of the live Supabase project ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32)).
+
+### 5.13 Phone calls and voice agent with your own keys (`feat/bring-your-own-keys`)
+
+**Status:** in review ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20), [issue #34](https://github.com/Raghavsk24/Vitalyn/issues/34))
+
+No Gemma or AgentPhone key is part of this repository. Anyone who clones it sets their own in `.env.local` and as Supabase function secrets (`.env.example`, README).
+
+Alert phone call:
+
+- With Supabase and `VITE_ALERT_CALLS=true`, the website sends `place-alert-call` only `{ alertId }` with the user's access token for each unacknowledged alert that has no call record. It never writes `alert.call` in this mode, because the function claims the alert itself (a website write would make every request `already_claimed`). Asking again is safe: the function never claims twice. A request that could not reach a decision is repeated after 5 minutes.
+- Without Supabase, or without the flag, the mock caller records a mocked call as before.
+- The alerts screen shows the recorded call status, and for an alert with no record, what the function said in this session (for example a dry run).
+- Unchanged safeguards: one call per alert, cooldown and daily limits, verified recorded consent, fixed message with no health details, dry run unless `AGENTPHONE_LIVE_CALLS` is exactly `true`.
+- Numbers are still not verified by the website; a cloner marks their own number verified in SQL (README).
+
+Voice agent:
+
+- Talk to Vitalyn and the experts use browser speech and Gemma, through the local development route or the `expert-reply` function. `VITE_EXPERT_AI_LOCAL=true` keeps the local route on the development server when Supabase is on.
+- With no key on the server the screen says Gemma has no API key and shows the fixed guidance. Typing and the topic buttons work with or without a microphone or a key.
+- The patient agrees once before the microphone is first used, and separately before anything goes to Gemma.
+- What the patient says aloud is saved with `addCheckInNote` ("Told Vitalyn: ..."), shown to family, never a red flag. Typed text is not saved. A hand-over from Vitalyn to an expert does not save the words twice.
+- The model never diagnoses or advises on medicines, and urgent-help advice stays. Keys are never stored or logged.
+- Not tested with a live key or a real phone call.
+
+**Done when:** tests with mocked services pass for the call request flow, the missing-key state, the microphone agreement and the saved note.
 
 ### 5.14 Live backend runbook ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32))
 

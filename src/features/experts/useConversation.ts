@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useCurrentUser } from '@/data';
+import { addCheckInNote, CHECK_IN_NOTE_MAX, useCurrentUser, useStore } from '@/data';
 import {
   askGemma,
+  ExpertNotConfigured,
   gemmaEnabled,
   readConsent,
   saveConsent,
@@ -12,7 +13,7 @@ import {
 export type Answer =
   | ({ from: 'gemma' } & GemmaReply)
   /** No model was used: it is off or declined, or `failed` to answer. */
-  | { from: 'basic'; failed: boolean };
+  | { from: 'basic'; failed: boolean; notConfigured?: boolean };
 
 /** One thing the patient said, and the answer once there is one. */
 export interface Turn {
@@ -29,6 +30,7 @@ export function useConversation(
   onAnswer: (said: string, answer: Answer, spoken: boolean) => void,
 ) {
   const user = useCurrentUser();
+  const store = useStore();
   const [turns, setTurns] = useState<Turn[]>([]);
   /** Said before the patient had chosen whether to use Gemma. */
   const [waiting, setWaiting] = useState<{ said: string; spoken: boolean }>();
@@ -40,6 +42,19 @@ export function useConversation(
       mounted.current = false;
     };
   }, []);
+
+  /**
+   * What the patient said aloud becomes a check-in note, which family can see. It
+   * is saved whether or not Gemma is used, and never raises a red flag.
+   */
+  const keepNote = (said: string) => {
+    const who = expert === 'Vitalyn' ? 'Vitalyn' : `the ${expert} expert`;
+    try {
+      addCheckInNote(store, { note: `Told ${who}: ${said}`.slice(0, CHECK_IN_NOTE_MAX) });
+    } catch (error) {
+      console.warn('The voice note was not saved.', error);
+    }
+  };
 
   const finish = (said: string, answer: Answer, spoken: boolean) => {
     setTurns((current) => [...current.filter((turn) => turn.answer), { said, answer }]);
@@ -62,8 +77,11 @@ export function useConversation(
     try {
       answer = { from: 'gemma', ...(await askGemma({ expert, messages })) };
     } catch (error) {
-      console.warn('Gemma did not answer.', error);
-      answer = { from: 'basic', failed: true };
+      console.warn('Gemma did not answer.', error instanceof Error ? error.name : error);
+      answer =
+        error instanceof ExpertNotConfigured
+          ? { from: 'basic', failed: false, notConfigured: true }
+          : { from: 'basic', failed: true };
     }
     if (!mounted.current) return;
     setBusy(false);
@@ -79,8 +97,10 @@ export function useConversation(
     turns,
     busy,
     asking: waiting !== undefined,
-    ask(said: string, spoken = false) {
+    /** `record` is false when the same words were already saved, as after a hand-over. */
+    ask(said: string, spoken = false, record = spoken) {
       if (busy) return;
+      if (record) keepNote(said);
       if (!gemmaEnabled() || !user) return respond(said, spoken, 'no');
       const consent = readConsent(user.id);
       if (consent) respond(said, spoken, consent);

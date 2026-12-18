@@ -13,6 +13,7 @@ import {
   type IsoDateTime,
 } from '../../data';
 import { Button, StatusBadge, type Tone } from '@/components';
+import { useCallOutcome } from './callService';
 
 export const ALERT_TYPES: Record<AlertType, { label: string; tone: Tone }> = {
   missed_dose: { label: 'Missed dose', tone: 'warning' },
@@ -26,9 +27,19 @@ const CALL_LABELS: Record<AlertCall['status'], string> = {
   cooldown: 'No call was placed.',
 };
 
-function callSummary({ call, acknowledgedAt }: Alert): string {
+/** What the call function said in this session, for an alert that has no record yet. */
+const OUTCOME_LABELS: Record<string, string> = {
+  dry_run: 'Dry run: live calls are switched off on the server, so no call was placed.',
+  unsupported: 'No call: the record behind this alert does not call for one.',
+  unavailable: 'The call service could not be reached. It will try again.',
+  unauthenticated: 'The call service could not be reached. It will try again.',
+  not_configured: 'Calls are not set up on the server, so no call was placed.',
+};
+
+function callSummary({ call, acknowledgedAt }: Alert, outcome?: string): string {
   if (call) return CALL_LABELS[call.status];
-  return acknowledgedAt ? 'No call: acknowledged first.' : 'No call yet.';
+  if (acknowledgedAt) return 'No call: acknowledged first.';
+  return (outcome && OUTCOME_LABELS[outcome]) || 'No call yet.';
 }
 
 export function formatDateTime(value: IsoDateTime): string {
@@ -47,6 +58,7 @@ export function AlertDetails({ alert }: { alert: Alert }) {
   const store = useStore();
   const { doses } = useAppData();
   const messageId = useId();
+  const outcome = useCallOutcome(alert.id);
   const type = ALERT_TYPES[alert.type];
   const dose =
     alert.type === 'missed_dose' ? doses.find((item) => item.id === alert.sourceId) : undefined;
@@ -63,7 +75,7 @@ export function AlertDetails({ alert }: { alert: Alert }) {
       </p>
       {dose?.correction && <p className="m-0 text-sm">{describeCorrection(dose)}</p>}
       <p className="m-0 text-sm">
-        {callSummary(alert)}
+        {callSummary(alert, outcome)}
         {alert.call?.detail && (
           <span className="block text-muted-foreground">{alert.call.detail}</span>
         )}

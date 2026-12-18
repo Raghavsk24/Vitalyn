@@ -1,14 +1,11 @@
 import { useAppData } from '../../data';
-import { ButtonLink, Card } from '@/components';
+import { Card } from '@/components';
 import { AlertDetails, compareByAge } from './AlertDetails';
-
-/** How many alerts the dashboard lists before pointing to the alerts page. */
-export const BANNER_LIMIT = 3;
 
 /** Mounted above the family dashboard: the alerts nobody has acknowledged. */
 export function AlertsBanner() {
   const { alerts } = useAppData();
-  // Red flags first, so the limit never hides one behind missed doses.
+  // Red flags first.
   const open = alerts
     .filter((alert) => !alert.acknowledgedAt)
     .sort(
@@ -25,20 +22,13 @@ export function AlertsBanner() {
       </p>
       {count > 0 && (
         <Card title={title} tone="danger" className="mb-4">
-          <ul className="mb-3 flex list-none flex-col divide-y divide-input p-0">
-            {open.slice(0, BANNER_LIMIT).map((alert) => (
+          <ul className="flex list-none flex-col divide-y divide-input p-0">
+            {open.map((alert) => (
               <li key={alert.id} className="py-2 first:pt-0 last:pb-0">
                 <AlertDetails alert={alert} />
               </li>
             ))}
           </ul>
-          {count > BANNER_LIMIT && (
-            <p>
-              <ButtonLink to="/family/alerts" variant="secondary">
-                View all {count} alerts
-              </ButtonLink>
-            </p>
-          )}
         </Card>
       )}
     </>

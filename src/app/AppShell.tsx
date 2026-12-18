@@ -1,4 +1,4 @@
-import { Bell, ChartLine, HeartPulse, LayoutDashboard, Pill, Settings } from 'lucide-react';
+import { ChartLine, HeartPulse, LayoutDashboard, Pill, Settings } from 'lucide-react';
 import { Outlet } from 'react-router';
 import { usePatient, useSession } from '@/data';
 import { AppFrame, type NavItem } from './AppFrame';
@@ -20,8 +20,6 @@ const PATIENT_ITEMS: NavItem[] = [
 
 const FAMILY_ITEMS: NavItem[] = [
   { to: HOME_PATH.family, label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/family/medications', label: 'Medications', icon: Pill },
-  { to: '/family/alerts', label: 'Alerts', icon: Bell },
 ];
 
 export function AppShell() {
