@@ -2,6 +2,7 @@
 import { MotionConfig } from 'motion/react';
 import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
+import { readSupabaseSettings } from '@/data/supabase/settings';
 import { AccountsApp } from './AccountsApp';
 
 const SupabaseApp = lazy(() => import('./database/SupabaseApp'));
@@ -10,9 +11,11 @@ const SupabaseApp = lazy(() => import('./database/SupabaseApp'));
 const DevApp = import.meta.env.DEV ? lazy(() => import('./DevApp')) : null;
 
 function chooseApp() {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (url && key) return <SupabaseApp url={url} publishableKey={key} />;
+  const settings = readSupabaseSettings({
+    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+    VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  });
+  if (settings) return <SupabaseApp url={settings.url} publishableKey={settings.publishableKey} />;
   if (DevApp) return <DevApp />;
   // Not set up: the public pages work, and nothing is stored.
   return <AccountsApp backend={null} />;

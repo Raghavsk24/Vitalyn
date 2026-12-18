@@ -233,6 +233,27 @@ Conventions for the other branches:
 - Reading real Apple Watch data. A website cannot read Apple Health; it needs an iPhone app ([issue #33](https://github.com/Raghavsk24/Vitalyn/issues/33)).
 - Live phone calls ([issue #20](https://github.com/Raghavsk24/Vitalyn/issues/20)).
 
+### 5.9 Live backend runbook ([issue #32](https://github.com/Raghavsk24/Vitalyn/issues/32))
+
+Everything below is done by the owner on the live services; the repository cannot do it. Tick each item only after checking it.
+
+1. **Migrations.** In the Supabase dashboard (Database, Migrations) or with the Supabase MCP `list_migrations`, find which of `supabase/migrations/0001`-`0011` are recorded. As of issue #32, `0001`-`0010` are applied and `0011_phone_and_account_deletion.sql` is not. Apply only the missing files, in file-name order, in the SQL editor. Do not run `supabase db push` against the live project: its history uses timestamp versions (for example `20261203225100`), so the CLI would treat every file as new and fail with "already exists". Afterwards check that `set_my_phone` and `delete_my_account` exist and that Database, Cron Jobs lists `raise-missed-dose-alerts` (every minute) and `create-upcoming-doses` (minute 5 of every hour), both active.
+2. **Vercel variables.** Project settings, Environment Variables: `VITE_SUPABASE_URL` (the project address, `https://<ref>.supabase.co`, no path) and `VITE_SUPABASE_PUBLISHABLE_KEY` (the publishable key, never `service_role` or a secret key), for Production and Preview. Leave `VITE_EXPERT_AI` empty unless the `expert-reply` function is deployed. The website ignores a malformed address or a secret key, logs why in the browser console and shows "Accounts are not set up yet".
+3. **Redeploy.** `VITE_` values are fixed at build time, so redeploy Production after any change to them. Open `/login`: it must show the sign-in card, not a 404 (`vercel.json` serves the website for direct links).
+4. **Auth settings.** Authentication, Providers: Email on, Confirm email on, minimum password length 8, CAPTCHA off. Authentication, URL Configuration: Site URL is the production address; Redirect URLs contain `https://<production address>/login` and `/reset-password`, `http://localhost:5173/login` and `/reset-password`, and, to test Preview deployments, `https://*-<team>.vercel.app/**`. A link to an address that is not listed falls back to the Site URL.
+5. **SMTP.** Authentication, Emails, SMTP Settings: your own sender. Supabase's built-in sender is limited to a few emails an hour and only delivers to team members. Keep `{{ .ConfirmationURL }}` in the confirmation and reset templates.
+6. **Prototype users.** Authentication, Users: delete the two made-up prototype users.
+7. **Two-device check** (a patient on one device, a family member on another, both on the production address):
+   - [ ] Sign up each; open the confirmation email on the same device and sign in.
+   - [ ] Patient: My family, create an invite code. Family: enter it. The patient sees the family member's name and email.
+   - [ ] Patient adds a medicine; the family device shows it without a reload within about a minute, usually at once.
+   - [ ] Family changes the grace period; the patient's device shows it.
+   - [ ] Patient removes the family member; the family device loses access at its next load.
+   - [ ] The patient's device reported its time zone: `select time_zone from public.settings` is not null, and within an hour `public.doses` holds doses for the next 7 days.
+   - [ ] Leave one dose untouched past the grace period with all tabs closed: it becomes `missed` and exactly one alert exists.
+
+Not verifiable from the repository: whether Realtime delivers on the live project, the migrations' state on the live database, Auth and SMTP settings, and the `expert-reply` and `place-alert-call` functions, which are not deployed (live calls are issue #20).
+
 ## 6. Working rules
 
 - Branches: the five in section 1. `feat/ui-foundation` targets `main`; the other four start from it and target it until it is merged. Keep the repository under 8 branches.
