@@ -36,7 +36,7 @@ const LIST: Mode = { kind: 'list' };
 
 const GONE = 'That medication is no longer in the list.';
 
-/** Family: manage the medication schedule. Shown at `/family/medications`. */
+/** Family: manage the medication schedule. Not reachable from the family screens, which show the health dashboard only. */
 export function MedicationsPage() {
   const store = useStore();
   const { medications, doses, settings } = useAppData();

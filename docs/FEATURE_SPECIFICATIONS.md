@@ -112,7 +112,7 @@ docs/               this document and the organizer 3D viewer
 | `/patient/experts`, `/patient/experts/:expertId` | Patient | Health experts |
 | `/patient/settings` | Patient | About you, medical history, documents, My family |
 | `/family` | Family | Dashboard |
-| `/family/medications`, `/family/alerts` | Family | Medications, alerts |
+| `/family/*` (any other address) | Family | Redirects to `/family` |
 
 Unknown addresses go to `/`. The development server also answers `/api/expert-reply` (see section 5.6).
 
@@ -188,6 +188,7 @@ Conventions for the other branches:
 - Each trend chart has a sentence and a table of daily values for screen readers. Chart code loads on demand.
 - Sample data is stored as days before today, so it always ends yesterday. It describes an invented person and is shown to every family account, linked or not. The patient's Health data screen (section 5.8) uses the same data.
 - Conversation insights (mood, sleep, appetite, pain, concerns, follow-ups) from synthetic transcripts, labelled as a preview of a voice agent that does not exist yet.
+- A family member sees the health dashboard only: `/family` is their single screen and its navigation has one entry. `/family/medications`, `/family/alerts` and any other `/family/...` address redirect to `/family`. Open alerts are listed in full in the banner above the records, and the "Alert settings" section at the foot holds the family phone number, what a call would say and the grace period. This restriction is in the interface only; database access rules are unchanged. The medication schedule screen is no longer reachable by the family.
 - The medications and alerts pages use Tailwind and shadcn/ui; the three feature CSS files are gone. The organizer card now matches the design in `cad/` ([issue #35](https://github.com/Raghavsk24/Vitalyn/issues/35)).
 - Everything synthetic is meant to be labelled "Sample data"; the signed-in redesign dropped that label from the screens, so it is not shown now (section 5.12).
 
@@ -210,7 +211,7 @@ Conventions for the other branches:
 
 **Status:** merged
 
-- The signed-in app has its own full-width frame (`src/app/AppFrame.tsx`): a collapsible side panel (a row above the screen on a phone) and an account menu with sign out and account deletion. The patient's panel lists Dashboard, My medicines, Health Experts, Health data and, at the foot, Settings. The family panel lists Dashboard, Medications and Alerts.
+- The signed-in app has its own full-width frame (`src/app/AppFrame.tsx`): a collapsible side panel (a row above the screen on a phone) and an account menu with sign out and account deletion. The patient's panel lists Dashboard, My medicines, Health Experts, Health data and, at the foot, Settings. The family panel lists only Dashboard (section 5.4).
 - The patient's Dashboard is Talk to Vitalyn (section 5.9).
 - Compact, clean styling in the brand colors. The 18px text and 48px targets of section 3 apply to patient screens on phones; wider screens use 16px text and 40px controls.
 - Health Experts: twelve cartoon doctors (Memory and Alzheimer's, Blood Pressure, Back Pain, Depression, Diabetes, Heart Health, Arthritis, Sleep, Vision, Hearing, Balance, Breathing). Choosing one opens a page where the patient speaks or types a problem.
@@ -229,7 +230,7 @@ Conventions for the other branches:
 - Landing page: Problem and How it Works, later redesigned (section 5.2).
 - Password reset: "Forgot password?" on sign-in, the same answer for any address, and `/reset-password` for the emailed link, which explains an expired or used link. The development server says reset is not available.
 - Account deletion: a confirmed "Delete account" item in the account menu for anyone signed in (`delete_my_account`). A patient's records go with the account; a family member's deletion leaves them.
-- Family phone number: added and removed on `/family/alerts` with agreement, in international form (`set_my_phone`, which records or withdraws call consent). Without any number, alerts say no call was placed instead of recording a failure. Numbers are not verified and live calls remain out of scope.
+- Family phone number: added and removed on the `/family` dashboard with agreement, in international form (`set_my_phone`, which records or withdraws call consent). Without any number, alerts say no call was placed instead of recording a failure. Numbers are not verified and live calls remain out of scope. The form now sits in the "Alert settings" section at the foot of the `/family` dashboard.
 - A note is shown as saved only once the server has accepted it; otherwise the typed text stays for another try.
 - Grace period choices are 30, 60 and 120 minutes.
 - Signed-in screens and the Supabase client load separately from the landing page.
@@ -275,7 +276,7 @@ Conventions for the other branches:
 
 - `/patient/medicines` is the companion screen of section 5.5. With no medicines it says so and offers setup.
 - Setup has two steps: add medicines by searching a built-in list (`catalog.ts`) with an amount, then fill the 14 compartments of the weekly organizer (Monday to Sunday, morning and evening) with them. The week is shown as 14 tiles; saving writes medication records through the same schedule rules as the family's Medications page (`dispenser.ts`).
-- Family still add and stop medicines on `/family/medications`.
+- The family can no longer add or stop medicines: `/family/medications` redirects to `/family` (section 5.4).
 
 **Done when:** a patient with no medicines can add some, place them in compartments and see them in today's list.
 
